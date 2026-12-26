@@ -792,7 +792,7 @@
   'use strict';
 
   const STORAGE_KEY = 'dmps_meta_analyzer_v5';
-  const LEGACY_KEYS = ['dmps_meta_analyzer_v4', 'dmps_meta_analyzer_v3', 'dmps_meta_analyzer_v2'];
+  const LEGACY_KEYS = ['dmps_meta_analyzer_v4', 'dmps_meta_analyzer_v3', 'dmps_meta_analyzer_v2', 'dmps_analyzer_state'];
   const MAX_HISTORY = 30;
 
   /* =====================================================================
@@ -1531,99 +1531,15 @@
     const gHtml = groupOpts.map(o => `<option value="${escapeHtml(o.v)}">${escapeHtml(o.t)}</option>`).join('');
     const rgSel = document.getElementById('rowGroupSelect');
     const cgSel = document.getElementById('colGroupSelect');
-    rgSel.innerHTML = gHtml; cgSel.innerHTML = gHtml;
-    if (!groupOpts.some(o => o.v === p.rowGroup)) p.rowGroup = 'none';
-    if (!groupOpts.some(o => o.v === p.colGroup)) p.colGroup = 'none';
-    rgSel.value = p.rowGroup; cgSel.value = p.colGroup;
-
-    const rowSortOpts = [
-      { v: 'expectedWR', t: '期待勝率' },
-      { v: 'share', t: '環境シェア(%)' },
-      { v: 'name', t: 'デッキ名' },
-      ...env.fields.map(f => ({ v: f.id, t: f.name })),
-      { v: 'vsDeck', t: '特定相手への勝率' },
-      { v: 'manual', t: '手動順' }
-    ];
-    const rsSel = document.getElementById('rowSortSelect');
-    rsSel.innerHTML = rowSortOpts.map(o => `<option value="${escapeHtml(o.v)}">${escapeHtml(o.t)}</option>`).join('');
-    if (!rowSortOpts.some(o => o.v === p.rowSort)) p.rowSort = 'expectedWR';
-    rsSel.value = p.rowSort;
-
-    const vsOptionsHtml = env.decks.map(d => `<option value="${escapeHtml(d.id)}">vs ${escapeHtml(d.name)}</option>`).join('')
-      + `<option value="__misc__">vs 雑多</option>`;
-
-    const vsSel = document.getElementById('rowSortVsSelect');
-    vsSel.style.display = p.rowSort === 'vsDeck' ? 'inline-block' : 'none';
-    vsSel.innerHTML = vsOptionsHtml;
-    if (p.rowSortVsId !== '__misc__' && !env.decks.some(d => d.id === p.rowSortVsId)) p.rowSortVsId = env.decks[0]?.id || '__misc__';
-    vsSel.value = p.rowSortVsId;
-    document.getElementById('btnRowSortDir').textContent = p.rowSortDir === 'asc' ? '昇順 ↑' : '降順 ↓';
-
-    const colSortOpts = [
-      { v: 'sync', t: '行と同期' },
-      { v: 'expectedWR', t: '期待勝率' },
-      { v: 'share', t: '環境シェア(%)' },
-      { v: 'name', t: 'デッキ名' },
-      ...env.fields.map(f => ({ v: f.id, t: f.name })),
-      { v: 'vsDeck', t: '特定相手への勝率' },
-      { v: 'manual', t: '手動順（独立）' }
-    ];
-    const csSel = document.getElementById('colSortSelect');
-    csSel.innerHTML = colSortOpts.map(o => `<option value="${escapeHtml(o.v)}">${escapeHtml(o.t)}</option>`).join('');
-    if (!colSortOpts.some(o => o.v === p.colSort)) p.colSort = 'sync';
-    csSel.value = p.colSort;
-
-    const colVsSel = document.getElementById('colSortVsSelect');
-    colVsSel.style.display = p.colSort === 'vsDeck' ? 'inline-block' : 'none';
-    colVsSel.innerHTML = vsOptionsHtml;
-    if (p.colSortVsId !== '__misc__' && !env.decks.some(d => d.id === p.colSortVsId)) p.colSortVsId = env.decks[0]?.id || '__misc__';
-    colVsSel.value = p.colSortVsId;
-
-    const csDirBtn = document.getElementById('btnColSortDir');
-    csDirBtn.disabled = p.colSort === 'sync';
-    csDirBtn.textContent = p.colSortDir === 'asc' ? '昇順 ↑' : '降順 ↓';
-
-    document.getElementById('chkShowMiscCol').checked = p.showMiscCol !== false;
-
-    const chipsEl = document.getElementById('summaryConfigChips');
-    chipsEl.innerHTML = p.summaryCols.map((sc, idx) => {
-      const meta = getSummaryColMeta(env, sc.key);
-      if (!meta) return '';
-      const isCustom = sc.key !== 'expectedWR' && sc.key !== 'share';
-      const editBtn = isCustom ? `<button type="button" class="btn btn-xs btn-icon" data-edit-field="${escapeHtml(sc.key)}" title="項目を編集・削除">✎</button>` : '';
-      return `
-        <div class="summary-chip ${sc.visible ? '' : 'is-off'}" draggable="true" data-sum-idx="${idx}">
-          <span class="drag-handle" title="ドラッグで順序変更">⠿</span>
-          <label>
-            <input type="checkbox" data-sum-vis="${escapeHtml(sc.key)}" ${sc.visible ? 'checked' : ''}>
-            <strong>${escapeHtml(meta.name)}</strong>
-          </label>
-          ${editBtn}
-          <button type="button" class="btn btn-xs btn-icon" data-sum-move="${idx}" data-dir="-1" ${idx === 0 ? 'disabled' : ''}>◀</button>
-          <button type="button" class="btn btn-xs btn-icon" data-sum-move="${idx}" data-dir="1" ${idx === p.summaryCols.length - 1 ? 'disabled' : ''}>▶</button>
-        </div>
-      `;
-    }).join('');
-  }
-
-  function renderMatrixView() {
-    const env = getActiveEnv();
-    const mode = appState.mode;
-    const isRank = mode === 'rank';
-    const { miscShare, isOver } = getShareSummary(env);
-
-    document.getElementById('modeHintText').textContent = isRank
-      ? '【ランクマ】行＝自分・列＝相手で独立入力（ミラーも編集可）'
-      : '【大会】対称モード：(A, B)=x% 入力で (B, A)=(100-x)% 自動反転';
-    document.getElementById('btnCopyTourneyToRank').style.display = isRank ? 'inline-flex' : 'none';
-    document.getElementById('btnCopyRankToTourney').style.display = !isRank ? 'inline-flex' : 'none';
-    document.getElementById('displayModeSelect').value = appState.displayMode;
-    renderPivotControls(env);
-
-    const container = document.getElementById('matrixContainer');
-    if (env.decks.length === 0) {
-      container.innerHTML = renderEmptyStateHtml();
-      return;
+    if (rgSel) {
+      rgSel.innerHTML = gHtml;
+      if (!groupOpts.some(o => o.v === p.rowGroup)) p.rowGroup = 'none';
+      rgSel.value = p.rowGroup;
+    }
+    if (cgSel) {
+      cgSel.innerHTML = gHtml;
+      if (!groupOpts.some(o => o.v === p.colGroup)) p.colGroup = 'none';
+      cgSel.value = p.colGroup;
     }
 
     const leftSumCols = env.pivot.summaryCols.filter(c => c.visible);
@@ -3369,70 +3285,27 @@
     }
   });
 
-  // VIEW 4 操作（設定）
-  document.getElementById('addFieldForm').addEventListener('submit', e => {
-    e.preventDefault();
-    const env = getActiveEnv(), nEl = document.getElementById('newFieldName'), uEl = document.getElementById('newFieldUnit'), name = nEl.value.trim(); if (!name) return;
-    commitChange(() => {
-      const id = uid('col');
-      env.fields.push({ id, name, type: document.getElementById('newFieldType').value, unit: uEl.value.trim() });
-      env.pivot.summaryCols.push({ key: id, visible: true });
-    }, `項目「${name}」を追加しました`);
-    nEl.value = ''; uEl.value = ''; renderSettingsView();
-  });
-  const fieldManageTable = document.getElementById('fieldManageTable');
-  fieldManageTable.addEventListener('change', e => {
-    const env = getActiveEnv(), t = e.target;
-    if (t.dataset.fieldRename) { const f = env.fields.find(x => x.id === t.dataset.fieldRename); if (f && t.value.trim()) { commitChange(() => { f.name = t.value.trim(); }); renderSettingsView(); } }
-    else if (t.dataset.fieldType) { const f = env.fields.find(x => x.id === t.dataset.fieldType); if (f) { commitChange(() => { f.type = t.value; }); renderSettingsView(); } }
-    else if (t.dataset.fieldUnit !== undefined) { const f = env.fields.find(x => x.id === t.dataset.fieldUnit); if (f) { commitChange(() => { f.unit = t.value.trim(); }); renderSettingsView(); } }
-  });
-  fieldManageTable.addEventListener('click', e => {
-    const env = getActiveEnv(), { fieldUp, fieldDown, fieldDel } = e.target.dataset;
-    if (fieldUp) { const i = env.fields.findIndex(f => f.id === fieldUp); if (i > 0) { commitChange(() => { [env.fields[i - 1], env.fields[i]] = [env.fields[i], env.fields[i - 1]]; }); renderSettingsView(); } }
-    else if (fieldDown) { const i = env.fields.findIndex(f => f.id === fieldDown); if (i >= 0 && i < env.fields.length - 1) { commitChange(() => { [env.fields[i], env.fields[i + 1]] = [env.fields[i + 1], env.fields[i]]; }); renderSettingsView(); } }
-    else if (fieldDel) {
-      const f = env.fields.find(x => x.id === fieldDel); if (!f) return;
-      showModal({
-        title: '項目削除', bodyHtml: `項目「<strong>${escapeHtml(f.name)}</strong>」を削除しますか？`,
-        buttons: [{ label: 'キャンセル' }, { label: '削除', cls: 'btn-danger', onClick: () => { commitChange(() => { env.fields = env.fields.filter(x => x.id !== fieldDel); env.decks.forEach(d => { if (d.values) delete d.values[fieldDel]; }); }); renderSettingsView(); } }]
-      });
-    }
-  });
-
-  document.getElementById('addDeckForm').addEventListener('submit', e => {
-    e.preventDefault();
-    const env = getActiveEnv(), inp = document.getElementById('newDeckName'), name = inp.value.trim(); if (!name) return;
-    commitChange(() => { const id = uid('deck'); env.decks.push({ id, name, share: 0, values: {} }); env.pivot.rowOrder.push(id); env.pivot.colOrder.push(id); }, `「${name}」を追加しました`);
-    inp.value = ''; renderAll();
-  });
-  const deckManageTable = document.getElementById('deckManageTable');
-  deckManageTable.addEventListener('change', e => {
-    const env = getActiveEnv(), t = e.target;
-    if (t.dataset.deckName) { const d = env.decks.find(x => x.id === t.dataset.deckName); if (d && t.value.trim()) commitChange(() => { d.name = t.value.trim(); }); }
-    else if (t.dataset.deckShare) { const d = env.decks.find(x => x.id === t.dataset.deckShare); if (d) { commitChange(() => { d.share = Math.max(0, round1(Number(t.value) || 0)); }); renderHeaderAndSheetBar(); renderSettingsView(); } }
-    else if (t.dataset.deckVal && t.dataset.fieldId) {
-      const d = env.decks.find(x => x.id === t.dataset.deckVal), f = env.fields.find(x => x.id === t.dataset.fieldId);
-      if (d && f) commitChange(() => { if (!d.values) d.values = {}; if (t.value === '') delete d.values[f.id]; else d.values[f.id] = f.type === 'number' ? Number(t.value) : t.value; });
-    }
-  });
-  deckManageTable.addEventListener('click', e => {
-    const env = getActiveEnv(), { deckUp, deckDown, deckDel } = e.target.dataset;
-    if (deckUp) { const i = env.decks.findIndex(d => d.id === deckUp); if (i > 0) { commitChange(() => { [env.decks[i - 1], env.decks[i]] = [env.decks[i], env.decks[i - 1]]; }); renderSettingsView(); } }
-    else if (deckDown) { const i = env.decks.findIndex(d => d.id === deckDown); if (i >= 0 && i < env.decks.length - 1) { commitChange(() => { [env.decks[i], env.decks[i + 1]] = [env.decks[i + 1], env.decks[i]]; }); renderSettingsView(); } }
-    else if (deckDel) {
-      const d = env.decks.find(x => x.id === deckDel); if (!d) return;
   // カスタム項目追加（ピボット設定内）
-  document.getElementById('addFieldForm').addEventListener('submit', e => {
-    e.preventDefault();
-    const env = getActiveEnv(), nEl = document.getElementById('newFieldName'), uEl = document.getElementById('newFieldUnit'), name = nEl.value.trim(); if (!name) return;
-    commitChange(() => {
-      const id = uid('col');
-      env.fields.push({ id, name, type: document.getElementById('newFieldType').value, unit: uEl.value.trim() });
-      env.pivot.summaryCols.push({ key: id, visible: true });
-    }, `項目「${name}」を追加しました`);
-    nEl.value = ''; uEl.value = ''; renderMatrixView();
-  });
+  const addFieldFormEl = document.getElementById('addFieldForm');
+  if (addFieldFormEl) {
+    addFieldFormEl.addEventListener('submit', e => {
+      e.preventDefault();
+      const env = getActiveEnv();
+      const nEl = document.getElementById('newFieldName');
+      const uEl = document.getElementById('newFieldUnit');
+      const tEl = document.getElementById('newFieldType');
+      const name = (nEl?.value || '').trim();
+      if (!name) return;
+      commitChange(() => {
+        const id = uid('col');
+        env.fields.push({ id, name, type: tEl ? tEl.value : 'number', unit: (uEl?.value || '').trim() });
+        env.pivot.summaryCols.push({ key: id, visible: true });
+      }, `項目「${name}」を追加しました`);
+      if (nEl) nEl.value = '';
+      if (uEl) uEl.value = '';
+      renderMatrixView();
+    });
+  }
 
   // JSON / CSV / ヘルプ
   document.getElementById('btnJsonExport').addEventListener('click', () => {
