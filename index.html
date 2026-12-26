@@ -239,6 +239,7 @@
       overflow: auto; max-height: calc(100vh - 235px);
       background: #fff; border: 1px solid var(--border);
       border-radius: var(--radius); box-shadow: var(--shadow-sm);
+      -webkit-overflow-scrolling: touch;
     }
     table.matrix-table {
       border-collapse: separate; border-spacing: 0; width: max-content; min-width: 100%;
@@ -260,20 +261,15 @@
     }
     .matrix-table thead th.sticky-left { z-index: 15; background: var(--bg-sub); }
     .matrix-table .sticky-left-last { box-shadow: 2px 0 4px rgba(15, 23, 42, 0.06); }
-    .matrix-table th.sticky-right, .matrix-table td.sticky-right {
-      position: sticky; right: 0; z-index: 8;
-      box-shadow: -2px 0 4px rgba(15, 23, 42, 0.06);
-    }
-    .matrix-table thead th.sticky-right { z-index: 15; background: #f1f5f9; }
 
-    .deck-col-cell { min-width: 145px; max-width: 190px; text-align: left !important; }
+    .deck-col-cell { min-width: 138px; max-width: 185px; text-align: left !important; }
     .deck-name-wrap { display: flex; align-items: center; gap: 5px; }
     .deck-name-text { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .col-header-deck { min-width: 66px; max-width: 92px; }
-    .col-header-wr { background: var(--primary-soft) !important; color: var(--primary-hover) !important; min-width: 72px; }
-    .col-header-misc { min-width: 68px; }
+    .col-header-wr { background: var(--primary-soft) !important; color: var(--primary-hover) !important; min-width: 70px; }
+    .col-header-misc { min-width: 66px; color: var(--text-sub); }
 
-    .stat-col { font-weight: 700; color: var(--text-sub); min-width: 62px; white-space: nowrap; }
+    .stat-col { font-weight: 700; color: var(--text-sub); min-width: 58px; white-space: nowrap; }
     .wr-col { background: #f8fbff !important; color: var(--primary-hover) !important; font-weight: 800; }
     .wr-err { background: var(--danger-soft) !important; color: var(--danger) !important; }
     .wr-sub { display: block; font-size: 10px; font-weight: 600; color: var(--text-muted); }
@@ -324,7 +320,7 @@
     @media (max-width: 900px) { .analysis-grid { grid-template-columns: 1fr; } }
 
     .kpi-strip {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(115px, 1fr)); gap: 8px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px;
       margin-bottom: 10px;
     }
     .kpi-pill {
@@ -373,11 +369,11 @@
     .lab-row-mix td, .lab-row-mix th { background: #eff6ff !important; font-weight: 700; }
 
     .lab-sub-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px;
       margin-top: 12px;
     }
     .wf-row {
-      display: grid; grid-template-columns: 145px 1fr 62px; align-items: center; gap: 8px;
+      display: grid; grid-template-columns: 140px 1fr 62px; align-items: center; gap: 8px;
       margin-bottom: 6px; font-size: 11.5px;
     }
     .wf-track {
@@ -388,7 +384,7 @@
     .wf-bar-neg { position: absolute; right: 50%; top: 2px; bottom: 2px; background: #60a5fa; border-radius: 2px 0 0 2px; }
 
     .sim-slider-row {
-      display: grid; grid-template-columns: 115px 1fr 86px; align-items: center; gap: 8px;
+      display: grid; grid-template-columns: 110px 1fr 84px; align-items: center; gap: 8px;
       margin-bottom: 6px; font-size: 11.5px;
     }
     .sim-result-row {
@@ -449,6 +445,32 @@
       font-size: 12px; font-weight: 600; box-shadow: var(--shadow-md);
     }
     .toast.toast-error { background: var(--danger); }
+
+    /* ===== Mobile Responsive (max-width: 640px) ===== */
+    @media (max-width: 640px) {
+      .app-header { padding: 6px 10px; gap: 6px; }
+      .app-title { font-size: 13px; }
+      .env-bar { padding: 5px 10px; }
+      .nav-bar { padding: 0 8px; }
+      .nav-tab { padding: 8px 10px; font-size: 12.5px; }
+      .main-wrap { padding: 8px 8px 24px; }
+      .card { padding: 10px 10px; }
+
+      /* 左固定列をスリム化し、中央の相性マスを広く確保 */
+      .matrix-table th, .matrix-table td { padding: 4px 5px; font-size: 11px; }
+      .deck-col-cell { min-width: 96px; max-width: 118px; }
+      .deck-name-wrap { gap: 3px; }
+      .drag-handle { font-size: 10px; }
+      .col-header-wr { min-width: 52px; }
+      .stat-col { min-width: 44px; font-size: 11px; }
+      .wr-sub { font-size: 9px; }
+      .col-header-deck { min-width: 56px; max-width: 76px; font-size: 10.5px; }
+      .col-header-misc { min-width: 54px; font-size: 10.5px; }
+      .mu-cell { min-width: 54px; height: 34px; }
+      .mu-main { font-size: 11px; }
+      .mu-sub { font-size: 9.5px; }
+      .table-scroll { max-height: calc(100vh - 210px); }
+    }
   </style>
 </head>
 <body>
@@ -484,7 +506,7 @@
   <div class="env-bar">
     <div class="env-tabs" id="envTabsContainer"></div>
     <div class="env-tools">
-      <span id="shareStatusPill" class="share-pill">シェア合計: 0.0%（雑多: 100.0%）</span>
+      <span id="shareStatusPill" class="share-pill">シェア合計: 0.0%（残 100.0%）</span>
       <button type="button" id="btnEnvRename" class="btn btn-xs">名称変更</button>
       <button type="button" id="btnEnvMemo" class="btn btn-xs">メモ</button>
       <button type="button" id="btnEnvDuplicate" class="btn btn-xs">複製</button>
@@ -492,7 +514,7 @@
     </div>
   </div>
 
-  <!-- Main Navigation Tabs (Exact Order: 相性表 → 単体デッキ分析 → 派生比較 → 設定) -->
+  <!-- Main Navigation Tabs -->
   <nav class="nav-bar" role="tablist">
     <button type="button" class="nav-tab active" data-view="matrix">相性表</button>
     <button type="button" class="nav-tab" data-view="detail">単体デッキ分析</button>
@@ -522,6 +544,7 @@
             <option value="label">ラベルのみ</option>
           </select>
           <button type="button" id="btnCopyTourneyToRank" class="btn btn-sm">大会→ランクマへコピー</button>
+          <button type="button" id="btnCopyRankToTourney" class="btn btn-sm" style="display:none;">ランクマ→大会へ反映</button>
           <button type="button" id="btnTouchOrderModal" class="btn btn-sm">↕ 手動順編集</button>
           <button type="button" id="btnMatrixPng" class="btn btn-sm btn-primary">PNG保存</button>
         </div>
@@ -566,11 +589,11 @@
             </div>
           </div>
           <div class="pivot-box">
-            <div class="pivot-box-title">サマリー列の表示＆順序（左固定：期待勝率・シェア・カスタム項目 ／ 右固定：対雑多）</div>
+            <div class="pivot-box-title">サマリー列の表示＆順序（左固定：期待勝率・シェア・カスタム項目）</div>
             <div class="summary-chips" id="summaryConfigChips"></div>
             <div style="margin-top:8px; padding-top:6px; border-top:1px dashed var(--border);">
-              <label style="display:inline-flex; align-items:center; gap:5px; font-size:11.5px; font-weight:700; cursor:pointer;">
-                <input type="checkbox" id="chkShowMiscCol" checked> 右端に「対雑多」列を表示する
+              <label style="display:inline-flex; align-items:center; gap:5px; font-size:11px; color:var(--text-sub); cursor:pointer;">
+                <input type="checkbox" id="chkShowMiscCol" checked> 末尾に雑多列を表示
               </label>
             </div>
           </div>
@@ -585,7 +608,7 @@
       <div class="toolbar-row">
         <div class="toolbar-group">
           <label for="detailDeckSelect" style="font-weight:700; font-size:12px;">分析対象:</label>
-          <select id="detailDeckSelect" class="select" style="min-width:190px;"></select>
+          <select id="detailDeckSelect" class="select" style="min-width:185px;"></select>
           <span id="detailContextBadge" class="share-pill"></span>
         </div>
         <div class="toolbar-group">
@@ -600,12 +623,12 @@
       <div class="toolbar-row">
         <div class="toolbar-group">
           <label for="labParentSelect" style="font-weight:700; font-size:12px;">親デッキ:</label>
-          <select id="labParentSelect" class="select" style="min-width:180px;"></select>
+          <select id="labParentSelect" class="select" style="min-width:175px;"></select>
           <span id="labRatioStatus" class="ratio-pill">比率合計: 0%</span>
         </div>
         <div class="toolbar-group">
           <form id="addVariantForm" style="display:flex; gap:5px; align-items:center;">
-            <input type="text" id="newVariantName" class="input" placeholder="新しい派生名（例: 設計図型）" style="width:170px;">
+            <input type="text" id="newVariantName" class="input" placeholder="新しい派生名（例: 設計図型）" style="width:165px;">
             <button type="submit" class="btn btn-sm btn-primary">＋ 派生を追加</button>
           </form>
           <button type="button" id="btnLabPng" class="btn btn-sm">PNG保存</button>
@@ -625,12 +648,12 @@
           </div>
         </div>
         <form id="addFieldForm" style="display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-bottom:10px;">
-          <input type="text" id="newFieldName" class="input" placeholder="項目名（例: MAXキル）" style="width:165px;" required>
+          <input type="text" id="newFieldName" class="input" placeholder="項目名（例: MAXキル）" style="width:160px;" required>
           <select id="newFieldType" class="select">
             <option value="number">数値型</option>
             <option value="text">テキスト型</option>
           </select>
-          <input type="text" id="newFieldUnit" class="input" placeholder="単位（例: T）" style="width:85px;">
+          <input type="text" id="newFieldUnit" class="input" placeholder="単位（例: T）" style="width:82px;">
           <button type="submit" class="btn btn-primary btn-sm">＋ 項目を追加</button>
         </form>
         <div style="overflow-x:auto;">
@@ -638,12 +661,11 @@
         </div>
       </div>
 
-      <!-- BOTTOM Card: デッキ一覧 -->
+      <!-- BOTTOM Card: デッキ一覧（対雑多勝率列・注記は完全削除） -->
       <div class="card">
         <div class="card-header">
           <div>
-            <h2 class="card-title">デッキ一覧（環境シェア・対雑多勝率・各項目値）</h2>
-            <div class="card-sub">※ 対雑多勝率は現在のモード（<strong id="manageModeName">ランクマ</strong>）に紐づいて保存されます。</div>
+            <h2 class="card-title">デッキ一覧（環境シェア・各項目値）</h2>
           </div>
           <div id="settingsShareMeter" class="share-pill"></div>
         </div>
@@ -732,7 +754,7 @@
   const MAX_HISTORY = 30;
 
   /* =====================================================================
-     1. 初期状態（公開安全のため完全空スタート）＆正規化・マイグレーション
+     1. 初期状態（完全空スタート）＆正規化・マイグレーション
      ===================================================================== */
   function nowIso() {
     const d = new Date();
@@ -786,7 +808,7 @@
   function createInitialAppState() {
     const env = createEmptyEnvironment('新規環境');
     return {
-      version: 5.4,
+      version: 5.5,
       activeEnvId: env.id,
       mode: 'rank', // 左=ランクマ（デフォルト）, 右=大会
       displayMode: 'both',
@@ -798,7 +820,6 @@
     };
   }
 
-  // v5.2 / v5.3 / 旧フォーマットからの安全なマイグレーション
   function normalizeStore(raw) {
     const src = (raw && typeof raw === 'object') ? raw : {};
     return {
@@ -815,7 +836,6 @@
     if (typeof env.memo !== 'string') env.memo = '';
     if (!env.updatedAt) env.updatedAt = nowIso();
 
-    // fields / customFields 互換
     if (!Array.isArray(env.fields)) {
       env.fields = Array.isArray(env.customFields) ? env.customFields : [];
     }
@@ -834,7 +854,6 @@
       values: (d.values && typeof d.values === 'object') ? d.values : {}
     }));
 
-    // rank/asymmetric, tourney/symmetric 互換
     env.rank = normalizeStore(env.rank || env.asymmetric);
     env.tourney = normalizeStore(env.tourney || env.symmetric);
 
@@ -909,7 +928,7 @@
     if (mode !== 'rank' && mode !== 'tourney') mode = 'rank';
 
     return {
-      version: 5.4,
+      version: 5.5,
       activeEnvId,
       mode,
       displayMode: ['both', 'percent', 'label'].includes(parsed.displayMode) ? parsed.displayMode : 'both',
@@ -1254,7 +1273,6 @@
   function getSummaryColMeta(env, key) {
     if (key === 'expectedWR') return { key, name: '期待勝率' };
     if (key === 'share') return { key, name: 'シェア' };
-    if (key === 'miscWR') return { key, name: '対雑多' };
     const f = env.fields.find(x => x.id === key);
     return f ? { key, name: f.name, unit: f.unit || '', type: f.type } : null;
   }
@@ -1440,13 +1458,13 @@
       banner.classList.add('show');
     } else {
       pill.className = 'share-pill';
-      pill.textContent = `シェア合計: ${totalShare.toFixed(1)}%（雑多: ${miscShare.toFixed(1)}%）`;
+      pill.textContent = `シェア合計: ${totalShare.toFixed(1)}%（残 ${miscShare.toFixed(1)}%）`;
       banner.classList.remove('show');
     }
   }
 
   /* =====================================================================
-     6. UI描画：VIEW 1 相性表
+     6. UI描画：VIEW 1 相性表（雑多列のsticky撤廃・通常末尾列化）
      ===================================================================== */
   function formatCellInner(val, isLockedMirror, delta = null) {
     if (isLockedMirror) return `<span class="mu-main">M</span><span class="mu-sub">50%</span>`;
@@ -1550,6 +1568,7 @@
       ? '【ランクマ】行＝自分・列＝相手で独立入力（ミラーも編集可）'
       : '【大会】対称モード：(A, B)=x% 入力で (B, A)=(100-x)% 自動反転';
     document.getElementById('btnCopyTourneyToRank').style.display = isRank ? 'inline-flex' : 'none';
+    document.getElementById('btnCopyRankToTourney').style.display = !isRank ? 'inline-flex' : 'none';
     document.getElementById('displayModeSelect').value = appState.displayMode;
     renderPivotControls(env);
 
@@ -1564,6 +1583,7 @@
     const pivotRows = buildPivotRows(env);
     const { hasGroupHeader, topGroups, leafCols } = buildPivotCols(env);
     const rowSpanAttr = hasGroupHeader ? ' rowspan="2"' : '';
+    const miscSubLabel = isOver ? '超過' : `${miscShare}%`;
 
     let thead = '<thead>';
     if (hasGroupHeader) {
@@ -1579,7 +1599,7 @@
         const btn = g.collapsible ? `<button type="button" class="toggle-btn" data-toggle-col="${escapeHtml(g.groupKey)}" style="margin-right:4px;">${g.collapsed ? '▶' : '▼'}</button>` : '';
         thead += `<th colspan="${g.colspan}">${btn}${escapeHtml(g.label)} <span style="font-weight:500;">(${escapeHtml(g.sub)})</span></th>`;
       });
-      if (showMisc) thead += `<th class="sticky-right col-header-misc"${rowSpanAttr}>対雑多<br><span style="font-weight:500;">(残${isOver ? '超過' : miscShare + '%'})</span></th>`;
+      if (showMisc) thead += `<th class="col-header-misc"${rowSpanAttr}>雑多<br><span style="font-weight:500; font-size:10px;">(${miscSubLabel})</span></th>`;
       thead += '</tr><tr class="col-sub-row">';
       leafCols.forEach(c => {
         if (c.type === 'deck') thead += `<th class="col-header-deck" draggable="true" data-dnd-col="${escapeHtml(c.deck.id)}"><span class="drag-handle">⠿</span> ${escapeHtml(c.deck.name)}</th>`;
@@ -1600,7 +1620,7 @@
       leafCols.forEach(c => {
         thead += `<th class="col-header-deck" draggable="true" data-dnd-col="${escapeHtml(c.deck.id)}"><span class="drag-handle">⠿</span> ${escapeHtml(c.deck.name)}</th>`;
       });
-      if (showMisc) thead += `<th class="sticky-right col-header-misc">対雑多<br><span style="font-weight:500;">(残${isOver ? '超過' : miscShare + '%'})</span></th>`;
+      if (showMisc) thead += `<th class="col-header-misc">雑多<br><span style="font-weight:500; font-size:10px;">(${miscSubLabel})</span></th>`;
       thead += '</tr>';
     }
     thead += '</thead>';
@@ -1653,14 +1673,15 @@
       return `<td class="stat-col ${stickyCls}">-</td>`;
     };
 
+    // 雑多セル（通常列・右端stickyなし）
     const renderMiscCell = (rowItem) => {
       if (rowItem.type === 'deck') {
         const v = getMiscWR(env, mode, rowItem.deck.id);
-        return `<td class="mu-cell sticky-right ${getHeatmapClass(v, false)}" data-row="${escapeHtml(rowItem.deck.id)}" data-misc="1">${formatCellInner(v, false)}</td>`;
+        return `<td class="mu-cell ${getHeatmapClass(v, false)}" data-row="${escapeHtml(rowItem.deck.id)}" data-misc="1">${formatCellInner(v, false)}</td>`;
       }
       if (rowItem.type === 'variant') {
         const eff = getVariantEffectiveWR(env, mode, rowItem.parent.id, rowItem.variant.id, '__misc__');
-        return `<td class="mu-cell sticky-right ${getHeatmapClass(eff.value, false)} ${eff.isOverride ? '' : 'inherited-cell'}" data-var-parent="${escapeHtml(rowItem.parent.id)}" data-var-id="${escapeHtml(rowItem.variant.id)}" data-var-opp="__misc__">${formatCellInner(eff.value, false, eff.isOverride ? eff.delta : null)}</td>`;
+        return `<td class="mu-cell ${getHeatmapClass(eff.value, false)} ${eff.isOverride ? '' : 'inherited-cell'}" data-var-parent="${escapeHtml(rowItem.parent.id)}" data-var-id="${escapeHtml(rowItem.variant.id)}" data-var-opp="__misc__">${formatCellInner(eff.value, false, eff.isOverride ? eff.delta : null)}</td>`;
       }
       let num = 0, den = 0;
       for (const d of rowItem.decks) {
@@ -1669,7 +1690,7 @@
         if (v !== null) { num += v * sh; den += sh; }
       }
       const avg = den > 0 ? round1(num / den) : null;
-      return `<td class="mu-cell sticky-right agg-cell ${getHeatmapClass(avg, false)}">${formatCellInner(avg, false)}</td>`;
+      return `<td class="mu-cell agg-cell ${getHeatmapClass(avg, false)}">${formatCellInner(avg, false)}</td>`;
     };
 
     let tbody = '<tbody>';
@@ -1757,7 +1778,7 @@
     }
     if (!isOver && miscShare > 0) {
       const mWR = isVar ? getVariantEffectiveWR(env, mode, parentId, varId, '__misc__').value : getMiscWR(env, mode, parentId);
-      rows.push({ id: '__misc__', name: '雑多対面', share: miscShare, wr: mWR, isMirror: false, isMisc: true });
+      rows.push({ id: '__misc__', name: '雑多', share: miscShare, wr: mWR, isMirror: false, isMisc: true });
     }
 
     const activeEntered = rows.filter(r => r.share > 0 && r.wr !== null).sort((a, b) => b.wr - a.wr || b.share - a.share);
@@ -1918,7 +1939,7 @@
   }
 
   /* =====================================================================
-     8. UI描画：VIEW 3 派生比較
+     8. UI描画：VIEW 3 派生比較（左側に型名・期待勝率・比率・操作、右側に相手列＋末尾雑多通常列）
      ===================================================================== */
   function renderLabView() {
     const env = getActiveEnv();
@@ -1958,72 +1979,86 @@
     }
 
     const cols = [...env.decks].sort((a, b) => (Number(b.share) || 0) - (Number(a.share) || 0));
-    let thead = '<thead><tr><th class="sticky-left deck-col-cell sticky-left-last" style="min-width:205px;">派生型・使用比率・メモ</th>';
+    const miscSubLabel = shareOver ? '超過' : `${miscShare}%`;
+
+    let thead = '<thead><tr>'
+      + '<th class="sticky-left deck-col-cell" style="min-width:170px;">派生型・メモ</th>'
+      + '<th class="sticky-left col-header-wr">期待勝率</th>'
+      + '<th class="sticky-left" style="min-width:64px;">比率(%)</th>'
+      + '<th class="sticky-left sticky-left-last" style="min-width:108px;">操作</th>';
     for (const c of cols) thead += `<th class="col-header-deck">${escapeHtml(c.name)}<br><span style="font-weight:500;">(${c.share ?? 0}%)</span></th>`;
-    thead += `<th class="col-header-misc">対雑多<br>(${shareOver ? '超過' : miscShare + '%'})</th><th class="col-header-wr">期待勝率<br>(ベース比)</th><th style="min-width:125px;">操作</th></tr></thead>`;
+    thead += `<th class="col-header-misc">雑多<br><span style="font-weight:500; font-size:10px;">(${miscSubLabel})</span></th></tr></thead>`;
 
     let tbody = '<tbody>';
-    tbody += `<tr><th class="sticky-left deck-col-cell sticky-left-last">
-      <div class="deck-name-text">📌 ベース（${escapeHtml(parent.name)}）${bestId === '__base__' && bestWR >= 0 ? '<span class="rank1-badge">★1位</span>' : ''}</div>
-      <div style="font-size:10.5px; color:var(--text-muted);">補完比率: ${ratioInfo.isOver ? '超過' : ratioInfo.baseRatio + '%'}</div>
-    </th>`;
+    tbody += `<tr>
+      <th class="sticky-left deck-col-cell">
+        <div class="deck-name-text">📌 ベース（${escapeHtml(parent.name)}）${bestId === '__base__' && bestWR >= 0 ? '<span class="rank1-badge">★1位</span>' : ''}</div>
+      </th>
+      <td class="sticky-left stat-col wr-col ${baseExp.error ? 'wr-err' : ''}">${baseExp.error ? 'ERR' : (baseExp.expectedWR !== null ? baseExp.expectedWR.toFixed(1) + '%' : '-')}</td>
+      <td class="sticky-left stat-col">${ratioInfo.isOver ? '超過' : ratioInfo.baseRatio + '%'}</td>
+      <td class="sticky-left sticky-left-last" style="font-size:10.5px; color:var(--text-muted);">メイン表の値</td>`;
     for (const c of cols) {
       const val = getMatchupVal(env, mode, parent.id, c.id);
       tbody += `<td class="${getHeatmapClass(val, c.id === parent.id && mode === 'tourney')}" style="font-weight:700;">${val !== null ? val + '%' : '?'}</td>`;
     }
     const baseMisc = getMiscWR(env, mode, parent.id);
-    tbody += `<td class="${getHeatmapClass(baseMisc, false)}" style="font-weight:700;">${baseMisc !== null ? baseMisc + '%' : '?'}</td>`;
-    tbody += `<td class="stat-col wr-col ${baseExp.error ? 'wr-err' : ''}">${baseExp.error ? 'ERR' : (baseExp.expectedWR !== null ? baseExp.expectedWR.toFixed(2) + '%' : '-')}</td>`;
-    tbody += `<td style="font-size:11px; color:var(--text-muted);">メイン表の値</td></tr>`;
+    tbody += `<td class="${getHeatmapClass(baseMisc, false)}" style="font-weight:700;">${baseMisc !== null ? baseMisc + '%' : '?'}</td></tr>`;
 
     variants.forEach((v, idx) => {
       const vExp = varExps[idx].exp;
       const diff = (!vExp.error && !baseExp.error && vExp.expectedWR !== null && baseExp.expectedWR !== null) ? round2(vExp.expectedWR - baseExp.expectedWR) : null;
-      tbody += `<tr><th class="sticky-left deck-col-cell sticky-left-last" style="padding:6px 8px;">
-        <div style="display:flex; align-items:center; gap:4px; margin-bottom:4px;">
-          <input class="input" type="text" data-var-name="${escapeHtml(v.id)}" value="${escapeHtml(v.name)}" style="padding:2px 6px; font-size:12px; font-weight:700; width:115px;">
-          ${bestId === v.id && bestWR >= 0 ? '<span class="rank1-badge">★1位</span>' : ''}
-        </div>
-        <div style="display:flex; align-items:center; gap:5px; margin-bottom:4px;">
-          <span style="font-size:10.5px; color:var(--text-muted);">比率:</span>
-          <input class="input ${ratioInfo.isOver ? 'input-error' : ''}" type="number" min="0" max="100" step="1" data-var-ratio="${escapeHtml(v.id)}" value="${v.ratio ?? 0}" style="width:52px; padding:2px 4px; font-size:11.5px; text-align:right; font-weight:700;">
-          <span style="font-size:10.5px; color:var(--text-muted);">%</span>
-        </div>
-        <input class="input" type="text" data-var-memo="${escapeHtml(v.id)}" value="${escapeHtml(v.memo || '')}" placeholder="採用カード差分メモ" style="width:100%; padding:2px 5px; font-size:10.5px;">
-      </th>`;
+      const wrCellHtml = vExp.error
+        ? `<td class="sticky-left stat-col wr-col wr-err">ERR</td>`
+        : (vExp.expectedWR === null
+          ? `<td class="sticky-left stat-col wr-col">-</td>`
+          : `<td class="sticky-left stat-col wr-col">${vExp.expectedWR.toFixed(1)}%${diff !== null ? `<span class="wr-sub ${diff >= 0 ? 'delta-pos' : 'delta-neg'}">(${diff >= 0 ? '+' : ''}${diff.toFixed(1)}%)</span>` : ''}</td>`);
+
+      tbody += `<tr>
+        <th class="sticky-left deck-col-cell" style="padding:5px 7px;">
+          <div style="display:flex; align-items:center; gap:4px; margin-bottom:3px;">
+            <input class="input" type="text" data-var-name="${escapeHtml(v.id)}" value="${escapeHtml(v.name)}" style="padding:2px 5px; font-size:11.5px; font-weight:700; width:115px;">
+            ${bestId === v.id && bestWR >= 0 ? '<span class="rank1-badge">★1位</span>' : ''}
+          </div>
+          <input class="input" type="text" data-var-memo="${escapeHtml(v.id)}" value="${escapeHtml(v.memo || '')}" placeholder="採用カード差分メモ" style="width:100%; padding:2px 5px; font-size:10.5px;">
+        </th>
+        ${wrCellHtml}
+        <td class="sticky-left stat-col">
+          <input class="input ${ratioInfo.isOver ? 'input-error' : ''}" type="number" min="0" max="100" step="1" data-var-ratio="${escapeHtml(v.id)}" value="${v.ratio ?? 0}" style="width:48px; padding:2px 4px; font-size:11.5px; text-align:right; font-weight:700;">
+        </td>
+        <td class="sticky-left sticky-left-last">
+          <div style="display:flex; flex-direction:column; gap:3px;">
+            <button class="btn btn-xs btn-primary" type="button" data-apply-var="${escapeHtml(v.id)}">👑 メイン反映</button>
+            <button class="btn btn-xs btn-danger" type="button" data-del-var="${escapeHtml(v.id)}">削除</button>
+          </div>
+        </td>`;
 
       for (const c of cols) {
         const eff = getVariantEffectiveWR(env, mode, parent.id, v.id, c.id);
         tbody += `<td class="mu-cell ${getHeatmapClass(eff.value, false)} ${eff.isOverride ? '' : 'inherited-cell'}" data-lab-var="${escapeHtml(v.id)}" data-lab-opp="${escapeHtml(c.id)}">${formatCellInner(eff.value, false, eff.isOverride ? eff.delta : null)}</td>`;
       }
       const effM = getVariantEffectiveWR(env, mode, parent.id, v.id, '__misc__');
-      tbody += `<td class="mu-cell ${getHeatmapClass(effM.value, false)} ${effM.isOverride ? '' : 'inherited-cell'}" data-lab-var="${escapeHtml(v.id)}" data-lab-opp="__misc__">${formatCellInner(effM.value, false, effM.isOverride ? effM.delta : null)}</td>`;
-
-      if (vExp.error) tbody += `<td class="stat-col wr-col wr-err">ERR</td>`;
-      else if (vExp.expectedWR === null) tbody += `<td class="stat-col wr-col">-</td>`;
-      else {
-        const dHtml = diff !== null ? `<span class="wr-sub ${diff >= 0 ? 'delta-pos' : 'delta-neg'}">(${diff >= 0 ? '+' : ''}${diff.toFixed(2)}%)</span>` : '';
-        tbody += `<td class="stat-col wr-col">${vExp.expectedWR.toFixed(2)}%${dHtml}</td>`;
-      }
-
-      tbody += `<td><div style="display:flex; flex-direction:column; gap:4px;">
-        <button class="btn btn-xs btn-primary" type="button" data-apply-var="${escapeHtml(v.id)}">👑 メイン表へ反映</button>
-        <button class="btn btn-xs btn-danger" type="button" data-del-var="${escapeHtml(v.id)}">削除</button>
-      </div></td></tr>`;
+      tbody += `<td class="mu-cell ${getHeatmapClass(effM.value, false)} ${effM.isOverride ? '' : 'inherited-cell'}" data-lab-var="${escapeHtml(v.id)}" data-lab-opp="__misc__">${formatCellInner(effM.value, false, effM.isOverride ? effM.delta : null)}</td></tr>`;
     });
 
     const mixExp = calcMixExpectedWR(env, mode, parent.id);
     const mixDiff = (!mixExp.error && !baseExp.error && mixExp.expectedWR !== null && baseExp.expectedWR !== null) ? round2(mixExp.expectedWR - baseExp.expectedWR) : null;
-    tbody += `<tr class="lab-row-mix"><th class="sticky-left deck-col-cell sticky-left-last">
-      <div class="deck-name-text" style="color:var(--primary-hover);">📊 比率ミックス（環境分布平均）</div>
-      <div style="font-size:10.5px; color:var(--text-muted); font-weight:500;">${ratioInfo.isOver ? '比率超過エラー' : `派生${ratioInfo.totalRatio}% + ベース${ratioInfo.baseRatio}%`}</div>
-    </th>`;
+    const mixWrCell = mixExp.error
+      ? `<td class="sticky-left stat-col wr-col wr-err">ERR</td>`
+      : `<td class="sticky-left stat-col wr-col">${mixExp.expectedWR !== null ? mixExp.expectedWR.toFixed(1) + '%' : '-'}${mixDiff !== null ? `<span class="wr-sub ${mixDiff >= 0 ? 'delta-pos' : 'delta-neg'}">(${mixDiff >= 0 ? '+' : ''}${mixDiff.toFixed(1)}%)</span>` : ''}</td>`;
+
+    tbody += `<tr class="lab-row-mix">
+      <th class="sticky-left deck-col-cell">
+        <div class="deck-name-text" style="color:var(--primary-hover);">📊 比率ミックス</div>
+        <div style="font-size:10px; color:var(--text-muted); font-weight:500;">${ratioInfo.isOver ? '比率超過エラー' : `派生${ratioInfo.totalRatio}%+ベース${ratioInfo.baseRatio}%`}</div>
+      </th>
+      ${mixWrCell}
+      <td class="sticky-left stat-col">100%</td>
+      <td class="sticky-left sticky-left-last">
+        <button class="btn btn-xs btn-success" type="button" id="btnApplyMixToMain" ${ratioInfo.isOver ? 'disabled' : ''}>${mode === 'rank' ? '相手列をミックス更新' : '📊 ミックス反映'}</button>
+      </td>`;
     for (const c of cols) { const mw = getMixEffectiveWR(env, mode, parent.id, c.id); tbody += `<td>${ratioInfo.isOver ? '-' : (mw !== null ? mw + '%' : '?')}</td>`; }
     const mm = getMixEffectiveWR(env, mode, parent.id, '__misc__');
-    tbody += `<td>${ratioInfo.isOver ? '-' : (mm !== null ? mm + '%' : '?')}</td>`;
-    if (mixExp.error) tbody += `<td class="stat-col wr-col wr-err">ERR</td>`;
-    else tbody += `<td class="stat-col wr-col">${mixExp.expectedWR !== null ? mixExp.expectedWR.toFixed(2) + '%' : '-'}${mixDiff !== null ? `<span class="wr-sub ${mixDiff >= 0 ? 'delta-pos' : 'delta-neg'}">(${mixDiff >= 0 ? '+' : ''}${mixDiff.toFixed(2)}%)</span>` : ''}</td>`;
-    tbody += `<td><button class="btn btn-xs btn-success" type="button" id="btnApplyMixToMain" ${ratioInfo.isOver ? 'disabled' : ''}>${mode === 'rank' ? '相手列のみ比率ミックスで更新' : '📊 ミックス反映'}</button></td></tr></tbody>`;
+    tbody += `<td>${ratioInfo.isOver ? '-' : (mm !== null ? mm + '%' : '?')}</td></tr></tbody>`;
 
     area.innerHTML = `
       <div class="table-scroll"><table class="matrix-table" id="labMatrixTable">${thead}${tbody}</table></div>
@@ -2051,6 +2086,8 @@
       </div>
     `;
 
+    const labTbl = document.getElementById('labMatrixTable');
+    if (labTbl) requestAnimationFrame(() => updateStickyLeftOffsets(labTbl));
     renderWaterfallPanel(env, mode, parent, variants, cols, miscShare, shareOver);
     renderSimulatorPanel(env, mode, parent, variants);
   }
@@ -2131,7 +2168,7 @@
         <input type="range" min="-15" max="15" step="1" value="${delta}" data-sim-deck="${escapeHtml(d.id)}">
         <span style="text-align:right; font-weight:700;">${customShares[d.id].toFixed(1)}% <span style="font-size:10px; color:var(--text-muted);">(${delta >= 0 ? '+' : ''}${delta})</span></span>
       </div>`;
-    }).join('') + `<div style="font-size:11px; color:var(--text-muted);">仮環境 雑多シェア: <strong>${customShares.__misc__.toFixed(1)}%</strong></div>`;
+    }).join('') + `<div style="font-size:11px; color:var(--text-muted);">仮環境 残シェア: <strong>${customShares.__misc__.toFixed(1)}%</strong></div>`;
 
     const candidates = [
       { name: `ベース（${parent.name}）`, wr: calcExpectedWR(env, mode, parent.id, customShares).expectedWR },
@@ -2149,13 +2186,11 @@
      ===================================================================== */
   function renderSettingsView() {
     const env = getActiveEnv();
-    const mode = appState.mode;
     const { totalShare, miscShare, isOver, overBy } = getShareSummary(env);
 
-    document.getElementById('manageModeName').textContent = mode === 'rank' ? 'ランクマ' : '大会';
     const meter = document.getElementById('settingsShareMeter');
     meter.className = `share-pill ${isOver ? 'error' : ''}`;
-    meter.textContent = isOver ? `合計 ${totalShare.toFixed(1)}%（+${overBy.toFixed(1)}% 超過）` : `合計 ${totalShare.toFixed(1)}%（雑多 ${miscShare.toFixed(1)}%）`;
+    meter.textContent = isOver ? `シェア超過: ${totalShare.toFixed(1)}% (+${overBy.toFixed(1)}%)` : `シェア合計: ${totalShare.toFixed(1)}%（残 ${miscShare.toFixed(1)}%）`;
 
     // 上段：カスタム項目管理
     const fTable = document.getElementById('fieldManageTable');
@@ -2181,25 +2216,23 @@
     }
     fTable.innerHTML = fHtml + '</tbody>';
 
-    // 下段：デッキ一覧
+    // 下段：デッキ一覧（対雑多勝率列なし）
     const dTable = document.getElementById('deckManageTable');
-    let dHtml = '<thead><tr><th style="width:68px;">順序</th><th style="min-width:150px;">デッキ名</th><th style="width:92px;">シェア(%)</th><th style="width:96px;">対雑多勝率(%)</th>';
+    let dHtml = '<thead><tr><th style="width:68px;">順序</th><th style="min-width:150px;">デッキ名</th><th style="width:92px;">シェア(%)</th>';
     for (const f of env.fields) dHtml += `<th>${escapeHtml(f.name)}${f.unit ? ` (${escapeHtml(f.unit)})` : ''}</th>`;
     dHtml += '<th style="width:58px; text-align:center;">削除</th></tr></thead><tbody>';
 
     if (env.decks.length === 0) {
-      dHtml += `<tr><td colspan="${5 + env.fields.length}" style="text-align:center; color:var(--text-muted); padding:18px;">デッキがまだ登録されていません。上のフォームから追加してください。</td></tr>`;
+      dHtml += `<tr><td colspan="${4 + env.fields.length}" style="text-align:center; color:var(--text-muted); padding:18px;">デッキがまだ登録されていません。上のフォームから追加してください。</td></tr>`;
     } else {
       env.decks.forEach((d, idx) => {
-        const mVal = getMiscWR(env, mode, d.id);
         dHtml += `<tr>
           <td style="white-space:nowrap;">
             <button class="btn btn-xs btn-icon" type="button" data-deck-up="${escapeHtml(d.id)}" ${idx === 0 ? 'disabled' : ''}>↑</button>
             <button class="btn btn-xs btn-icon" type="button" data-deck-down="${escapeHtml(d.id)}" ${idx === env.decks.length - 1 ? 'disabled' : ''}>↓</button>
           </td>
           <td><input class="cell-input" type="text" data-deck-name="${escapeHtml(d.id)}" value="${escapeHtml(d.name)}"></td>
-          <td><input class="cell-input ${isOver ? 'input-error' : ''}" type="number" min="0" max="100" step="0.5" data-deck-share="${escapeHtml(d.id)}" value="${d.share ?? 0}"></td>
-          <td><input class="cell-input" type="number" min="0" max="100" step="0.5" placeholder="?" data-deck-misc="${escapeHtml(d.id)}" value="${mVal !== null ? mVal : ''}"></td>`;
+          <td><input class="cell-input ${isOver ? 'input-error' : ''}" type="number" min="0" max="100" step="0.5" data-deck-share="${escapeHtml(d.id)}" value="${d.share ?? 0}"></td>`;
         for (const f of env.fields) {
           const val = d.values?.[f.id] ?? '';
           const typeAttr = f.type === 'number' ? 'number" step="any' : 'text';
@@ -2277,7 +2310,7 @@
     drawCell(x, startY, nameW, headerH, '#f1f5f9', '#0f172a', '自分↓ / 相手→', '', 'left'); x += nameW;
     leftSum.forEach(sc => { const m = getSummaryColMeta(env, sc.key); drawCell(x, startY, sumW, headerH, sc.key === 'expectedWR' ? '#eff6ff' : '#f1f5f9', sc.key === 'expectedWR' ? '#1d4ed8' : '#0f172a', m.name); x += sumW; });
     leafCols.forEach(c => { const lbl = c.type === 'deck' ? c.deck.name : (c.type === 'colVariant' ? c.variant.name : (c.type === 'colGroupAgg' ? c.groupName : 'ベース')); drawCell(x, startY, colW, headerH, '#f1f5f9', '#0f172a', lbl); x += colW; });
-    if (showMisc) drawCell(x, startY, sumW, headerH, '#f1f5f9', '#0f172a', '対雑多');
+    if (showMisc) drawCell(x, startY, sumW, headerH, '#f1f5f9', '#475569', '雑多');
 
     pivotRows.forEach((rItem, ri) => {
       const y = startY + headerH + ri * rowH; let cx = pad;
@@ -2385,8 +2418,8 @@
     if (!parent) { showToast('親デッキがありません', true); return; }
     const variants = env.variantsByDeck?.[parent.id] || [];
     const cols = [...env.decks].sort((a, b) => (Number(b.share) || 0) - (Number(a.share) || 0));
-    const nameW = 165, colW = 66, wrW = 84, rowH = 35, headerH = 44, titleH = 42, pad = 14;
-    const totalW = pad * 2 + nameW + cols.length * colW + wrW;
+    const nameW = 165, wrW = 78, colW = 66, rowH = 35, headerH = 44, titleH = 42, pad = 14;
+    const totalW = pad * 2 + nameW + wrW + (cols.length + 1) * colW;
     const totalH = pad * 2 + titleH + headerH + (variants.length + 2) * rowH;
 
     const canvas = document.createElement('canvas'); canvas.width = totalW * 2; canvas.height = totalH * 2;
@@ -2405,28 +2438,35 @@
 
     let y = titleH + pad, x = pad;
     drawCell(x, y, nameW, headerH, '#f1f5f9', '#0f172a', '派生型', 'left'); x += nameW;
+    drawCell(x, y, wrW, headerH, '#eff6ff', '#1d4ed8', '期待勝率'); x += wrW;
     cols.forEach(c => { drawCell(x, y, colW, headerH, '#f1f5f9', '#0f172a', c.name); x += colW; });
-    drawCell(x, y, wrW, headerH, '#eff6ff', '#1d4ed8', '期待勝率');
+    drawCell(x, y, colW, headerH, '#f1f5f9', '#475569', '雑多');
 
     const baseExp = calcExpectedWR(env, mode, parent.id);
     y += headerH; x = pad;
     drawCell(x, y, nameW, rowH, '#ffffff', '#0f172a', `ベース(${parent.name})`, 'left'); x += nameW;
+    drawCell(x, y, wrW, rowH, '#eff6ff', '#1d4ed8', baseExp.expectedWR !== null ? `${baseExp.expectedWR.toFixed(1)}%` : '-'); x += wrW;
     cols.forEach(c => { const v = getMatchupVal(env, mode, parent.id, c.id); const col = getHeatmapHex(v, c.id === parent.id && mode === 'tourney'); drawCell(x, y, colW, rowH, col.bg, col.fg, v !== null ? `${v}%` : '?'); x += colW; });
-    drawCell(x, y, wrW, rowH, '#eff6ff', '#1d4ed8', baseExp.expectedWR !== null ? `${baseExp.expectedWR.toFixed(1)}%` : '-');
+    const bm = getMiscWR(env, mode, parent.id), bmc = getHeatmapHex(bm, false);
+    drawCell(x, y, colW, rowH, bmc.bg, bmc.fg, bm !== null ? `${bm}%` : '?');
 
     variants.forEach(v => {
       y += rowH; x = pad;
       drawCell(x, y, nameW, rowH, '#ffffff', '#0f172a', `${v.name} (${v.ratio ?? 0}%)`, 'left'); x += nameW;
-      cols.forEach(c => { const eff = getVariantEffectiveWR(env, mode, parent.id, v.id, c.id); const col = getHeatmapHex(eff.value, false); drawCell(x, y, colW, rowH, col.bg, col.fg, eff.value !== null ? `${eff.value}%` : '?'); x += colW; });
       const ve = calcVariantExpectedWR(env, mode, parent.id, v.id);
-      drawCell(x, y, wrW, rowH, '#eff6ff', '#1d4ed8', ve.expectedWR !== null ? `${ve.expectedWR.toFixed(1)}%` : '-');
+      drawCell(x, y, wrW, rowH, '#eff6ff', '#1d4ed8', ve.expectedWR !== null ? `${ve.expectedWR.toFixed(1)}%` : '-'); x += wrW;
+      cols.forEach(c => { const eff = getVariantEffectiveWR(env, mode, parent.id, v.id, c.id); const col = getHeatmapHex(eff.value, false); drawCell(x, y, colW, rowH, col.bg, col.fg, eff.value !== null ? `${eff.value}%` : '?'); x += colW; });
+      const em = getVariantEffectiveWR(env, mode, parent.id, v.id, '__misc__'), emc = getHeatmapHex(em.value, false);
+      drawCell(x, y, colW, rowH, emc.bg, emc.fg, em.value !== null ? `${em.value}%` : '?');
     });
 
     y += rowH; x = pad;
     drawCell(x, y, nameW, rowH, '#eff6ff', '#1d4ed8', '比率ミックス平均', 'left'); x += nameW;
-    cols.forEach(c => { const mw = getMixEffectiveWR(env, mode, parent.id, c.id); drawCell(x, y, colW, rowH, '#eff6ff', '#1e293b', mw !== null ? `${mw}%` : '-'); x += colW; });
     const me = calcMixExpectedWR(env, mode, parent.id);
-    drawCell(x, y, wrW, rowH, '#eff6ff', '#1d4ed8', me.expectedWR !== null ? `${me.expectedWR.toFixed(1)}%` : '-');
+    drawCell(x, y, wrW, rowH, '#eff6ff', '#1d4ed8', me.expectedWR !== null ? `${me.expectedWR.toFixed(1)}%` : '-'); x += wrW;
+    cols.forEach(c => { const mw = getMixEffectiveWR(env, mode, parent.id, c.id); drawCell(x, y, colW, rowH, '#eff6ff', '#1e293b', mw !== null ? `${mw}%` : '-'); x += colW; });
+    const mm = getMixEffectiveWR(env, mode, parent.id, '__misc__');
+    drawCell(x, y, colW, rowH, '#eff6ff', '#1e293b', mm !== null ? `${mm}%` : '-');
 
     const a = document.createElement('a'); a.download = `dmps_lab_${parent.name}_${dateStamp()}.png`; a.href = canvas.toDataURL('image/png'); a.click();
     showToast('派生比較表をPNG保存しました');
@@ -2446,7 +2486,7 @@
     const rows = [[
       '自分↓ / 相手→', '期待勝率(%)', '環境シェア(%)',
       ...env.fields.map(f => f.unit ? `${f.name}(${f.unit})` : f.name),
-      ...sorted.map(d => d.name), `対雑多(残${isOver ? '超過' : miscShare + '%'})`
+      ...sorted.map(d => d.name), `雑多(${isOver ? '超過' : miscShare + '%'})`
     ].map(csvCell).join(',')];
     for (const r of sorted) {
       const wr = calcExpectedWR(env, mode, r.id);
@@ -2466,7 +2506,7 @@
         rows.push([env.name, mode === 'rank' ? 'ランクマ' : '大会', r.name, c.name, v ?? '', getLabel(v), c.share ?? 0].map(csvCell).join(','));
       }
       const mv = getMiscWR(env, mode, r.id);
-      rows.push([env.name, mode === 'rank' ? 'ランクマ' : '大会', r.name, '雑多対面', mv ?? '', getLabel(mv), isOver ? '超過' : miscShare].map(csvCell).join(','));
+      rows.push([env.name, mode === 'rank' ? 'ランクマ' : '大会', r.name, '雑多', mv ?? '', getLabel(mv), isOver ? '超過' : miscShare].map(csvCell).join(','));
     }
     downloadFile('\uFEFF' + rows.join('\r\n'), `dmps_long_${env.name}_${mode}_${dateStamp()}.csv`, 'text/csv;charset=utf-8');
     showToast('分析用ロング形式CSVを出力しました');
@@ -2504,7 +2544,7 @@
 
     editingCell = { rowId, colId, isMisc, tdEl };
     tdEl.classList.add('active-cell');
-    document.getElementById('popTitleText').textContent = isMisc ? `${rD.name} vs 雑多対面` : `${rD.name} vs ${cD.name}`;
+    document.getElementById('popTitleText').textContent = isMisc ? `${rD.name} vs 雑多` : `${rD.name} vs ${cD.name}`;
     const cur = isMisc ? getMiscWR(env, appState.mode, rowId) : getMatchupVal(env, appState.mode, rowId, colId);
     popInput.value = cur !== null ? cur : '';
     positionPopover(popover, tdEl);
@@ -2544,7 +2584,7 @@
     closeAllPopovers();
     editingLabCell = { parentId, variantId, oppKey, tdEl, fromMatrix };
     tdEl.classList.add('active-cell');
-    const oppName = oppKey === '__misc__' ? '雑多対面' : (env.decks.find(d => d.id === oppKey)?.name || '');
+    const oppName = oppKey === '__misc__' ? '雑多' : (env.decks.find(d => d.id === oppKey)?.name || '');
     const eff = getVariantEffectiveWR(env, appState.mode, parentId, variantId, oppKey);
     document.getElementById('labPopTitle').textContent = `${v.name} vs ${oppName}`;
     document.getElementById('labPopBaseInfo').textContent = `ベース: ${eff.baseWR !== null ? eff.baseWR + '%' : '未入力'} / 現在: ${eff.value !== null ? eff.value + '%' : '?'}`;
@@ -2592,7 +2632,6 @@
     tab.addEventListener('click', () => switchTab(tab.dataset.view));
   });
 
-  // 空状態カード内のショートカットボタン（イベント委譲）
   document.addEventListener('click', e => {
     if (e.target.closest('[data-jump-settings]')) { switchTab('settings'); return; }
     if (e.target.closest('[data-trigger-import]')) { document.getElementById('jsonFileInput').click(); return; }
@@ -2629,6 +2668,50 @@
       buttons: [
         { label: 'キャンセル' },
         { label: 'コピーする', cls: 'btn-primary', onClick: () => { commitChange(() => { env.rank = deepClone(env.tourney); }, '大会データをランクマへコピーしました'); renderAll(); } }
+      ]
+    });
+  });
+
+  document.getElementById('btnCopyRankToTourney').addEventListener('click', () => {
+    const env = getActiveEnv();
+    showModal({
+      title: 'ランクマ → 大会（対称）へ反映',
+      bodyHtml: `非対称のランクマデータを対称の大会データへ反映します。整合方法を選んでください：
+        <div style="margin-top:10px; display:flex; flex-direction:column; gap:6px;">
+          <label style="cursor:pointer;"><input type="radio" name="symMethod" value="avg" checked> <strong>平均化</strong>：(A→B と 100 - B→A の平均)</label>
+          <label style="cursor:pointer;"><input type="radio" name="symMethod" value="upper"> <strong>上三角優先</strong>：表の上側 (A→B) を基準に反転</label>
+        </div>`,
+      buttons: [
+        { label: 'キャンセル' },
+        {
+          label: '反映する', cls: 'btn-primary',
+          onClick: () => {
+            const method = document.querySelector('input[name="symMethod"]:checked')?.value || 'avg';
+            commitChange(() => {
+              env.tourney.matchups = {};
+              env.tourney.miscWR = deepClone(env.rank.miscWR || {});
+              env.tourney.variantOverrides = deepClone(env.rank.variantOverrides || {});
+              const ids = env.decks.map(d => d.id);
+              for (let i = 0; i < ids.length; i++) {
+                for (let j = i + 1; j < ids.length; j++) {
+                  const a = ids[i], b = ids[j];
+                  const ab = getMatchupVal(env, 'rank', a, b);
+                  const ba = getMatchupVal(env, 'rank', b, a);
+                  let val = null;
+                  if (method === 'upper') {
+                    val = ab !== null ? ab : (ba !== null ? round1(100 - ba) : null);
+                  } else {
+                    if (ab !== null && ba !== null) val = round1((ab + (100 - ba)) / 2);
+                    else if (ab !== null) val = ab;
+                    else if (ba !== null) val = round1(100 - ba);
+                  }
+                  if (val !== null) setMatchupVal(env, 'tourney', a, b, val);
+                }
+              }
+            }, 'ランクマデータを大会データへ反映しました');
+            renderAll();
+          }
+        }
       ]
     });
   });
@@ -2802,7 +2885,7 @@
   });
   matrixContainer.addEventListener('dragend', () => { matrixContainer.querySelectorAll('.dnd-over-row,.dnd-over-col').forEach(x => x.classList.remove('dnd-over-row', 'dnd-over-col')); dndType = null; dndId = null; });
 
-  // 面積チャート ツールチップ（イベント委譲）
+  // 面積チャート ツールチップ
   const detailArea = document.getElementById('detailContentArea');
   const tooltip = document.getElementById('chartTooltip');
   const showBandTip = (band, clientX, clientY) => {
@@ -3040,7 +3123,6 @@
     const env = getActiveEnv(), t = e.target;
     if (t.dataset.deckName) { const d = env.decks.find(x => x.id === t.dataset.deckName); if (d && t.value.trim()) commitChange(() => { d.name = t.value.trim(); }); }
     else if (t.dataset.deckShare) { const d = env.decks.find(x => x.id === t.dataset.deckShare); if (d) { commitChange(() => { d.share = Math.max(0, round1(Number(t.value) || 0)); }); renderHeaderAndSheetBar(); renderSettingsView(); } }
-    else if (t.dataset.deckMisc) { const raw = t.value.trim(); commitChange(() => setMiscWR(env, appState.mode, t.dataset.deckMisc, raw === '' ? null : Number(raw))); }
     else if (t.dataset.deckVal && t.dataset.fieldId) {
       const d = env.decks.find(x => x.id === t.dataset.deckVal), f = env.fields.find(x => x.id === t.dataset.fieldId);
       if (d && f) commitChange(() => { if (!d.values) d.values = {}; if (t.value === '') delete d.values[f.id]; else d.values[f.id] = f.type === 'number' ? Number(t.value) : t.value; });
@@ -3094,10 +3176,10 @@
       title: '使い方ガイド',
       bodyHtml: `<ul style="padding-left:18px; line-height:1.7; margin:0;">
         <li><strong>ランクマ / 大会</strong>：左「ランクマ」（非対称・デフォルト）と右「大会」（対称 100-x 自動反転）で独立保存されます。</li>
-        <li><strong>相性表</strong>：期待勝率・シェア・カスタム項目は左固定、対雑多は右端固定。ピボット設定から表示ON/OFF・並び替え・グループ化が可能です。</li>
+        <li><strong>相性表</strong>：期待勝率・シェア・カスタム項目は左固定、雑多列は相手デッキ列の末尾（通常スクロール列）に配置されます。勝率入力は相性表のセルクリックで行います。</li>
         <li><strong>単体デッキ分析</strong>：閲覧専用の階段状面積チャートで、長方形に対する色付き面積＝期待総合勝率を確認できます。</li>
         <li><strong>派生比較</strong>：親デッキを継承し、変わる対面だけΔ差分で比較・比率ミックス計算ができます。</li>
-        <li><strong>設定</strong>：上段でカスタム項目、下段でデッキ一覧・環境シェア・対雑多勝率を管理します。</li>
+        <li><strong>設定</strong>：上段でカスタム項目、下段でデッキ一覧・環境シェア・各項目値を管理します。</li>
       </ul>`,
       buttons: [{ label: '閉じる', cls: 'btn-primary' }]
     });
@@ -3113,6 +3195,8 @@
   window.addEventListener('resize', () => {
     const t = document.getElementById('matrixTable');
     if (activeView === 'matrix' && t) updateStickyLeftOffsets(t);
+    const lt = document.getElementById('labMatrixTable');
+    if (activeView === 'lab' && lt) updateStickyLeftOffsets(lt);
   });
 
   // 初回描画
