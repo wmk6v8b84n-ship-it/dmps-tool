@@ -5,19 +5,755 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="DMPSメタ分析">
+  <meta name="apple-mobile-web-app-title" content="DMPS分析">
   <meta name="theme-color" content="#ffffff">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ffffff' stroke='%23e2e8f0' stroke-width='2'/%3E%3Crect x='8' y='8' width='21' height='21' rx='5' fill='%23fca5a5'/%3E%3Crect x='35' y='8' width='21' height='21' rx='5' fill='%23fed7aa'/%3E%3Crect x='8' y='35' width='21' height='21' rx='5' fill='%23bae6fd'/%3E%3Crect x='35' y='35' width='21' height='21' rx='5' fill='%2393c5fd'/%3E%3C/svg%3E">
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='36' fill='%23ffffff'/%3E%3Crect x='24' y='24' width='60' height='60' rx='14' fill='%23fca5a5'/%3E%3Crect x='96' y='24' width='60' height='60' rx='14' fill='%23fed7aa'/%3E%3Crect x='24' y='96' width='60' height='60' rx='14' fill='%23bae6fd'/%3E%3Crect x='96' y='96' width='60' height='60' rx='14' fill='%2393c5fd'/%3E%3C/svg%3E">
-  <title>デュエプレ 環境相性表＆メタ分析ツール v5.3</title>
+  <title>デュエプレ 環境相性表＆メタ分析ツール</title>
   <style>
-    /* =====================================================================
-     1. 初回起動用シードデータ（公開安全のため完全空スタート）
+    :root {
+      --bg-page: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-sub: #f1f5f9;
+      --bg-hover: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-main: #0f172a;
+      --text-sub: #475569;
+      --text-muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --radius: 10px;
+      --radius-sm: 6px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 10px 28px rgba(15, 23, 42, 0.14);
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", Meiryo, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg-page);
+      color: var(--text-main);
+      font-family: var(--font);
+      font-size: 13px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, select, textarea { font-family: inherit; font-size: inherit; color: inherit; }
+
+    /* ===== Buttons & Inputs ===== */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+      padding: 5px 10px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong); background: var(--bg-card);
+      color: var(--text-main); font-weight: 600; font-size: 12px;
+      cursor: pointer; transition: background 0.12s, border-color 0.12s;
+      white-space: nowrap;
+    }
+    .btn:hover:not(:disabled) { background: var(--bg-sub); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-success { background: var(--success); border-color: var(--success); color: #fff; }
+    .btn-success:hover:not(:disabled) { background: #047857; }
+    .btn-danger { background: #fff; border-color: #fecaca; color: var(--danger); }
+    .btn-danger:hover:not(:disabled) { background: var(--danger-soft); }
+    .btn-sm { padding: 4px 8px; font-size: 11.5px; }
+    .btn-xs { padding: 2px 6px; font-size: 11px; }
+    .btn-icon { padding: 3px 6px; min-width: 26px; }
+
+    .input, .select {
+      padding: 5px 8px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong); background: #fff;
+      color: var(--text-main); font-size: 12px;
+    }
+    .input:focus, .select:focus { outline: 2px solid #bfdbfe; border-color: var(--primary); }
+    .input-error { border-color: var(--danger) !important; background: var(--danger-soft) !important; color: var(--danger) !important; }
+
+    /* ===== Top Header ===== */
+    .app-header {
+      position: sticky; top: 0; z-index: 40;
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      padding: 7px 14px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .header-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .app-title {
+      font-size: 14px; font-weight: 800; color: var(--text-main);
+      letter-spacing: -0.01em; display: flex; align-items: center; gap: 6px;
+    }
+    .mode-toggle {
+      display: inline-flex; background: var(--bg-sub);
+      border: 1px solid var(--border-strong); border-radius: 999px; padding: 2px;
+    }
+    .mode-toggle button {
+      border: none; background: transparent; padding: 3px 12px;
+      border-radius: 999px; font-size: 11.5px; font-weight: 700;
+      color: var(--text-sub); cursor: pointer; transition: all 0.15s;
+    }
+    .mode-toggle button.active-rank { background: var(--primary); color: #fff; box-shadow: var(--shadow-sm); }
+    .mode-toggle button.active-tourney { background: #334155; color: #fff; box-shadow: var(--shadow-sm); }
+
+    .header-actions { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .save-status { font-size: 11px; color: var(--text-muted); margin-right: 4px; }
+
+    /* Dropdown */
+    .dropdown { position: relative; display: inline-block; }
+    .dropdown-menu {
+      display: none; position: absolute; right: 0; top: calc(100% + 4px);
+      background: #fff; border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm); box-shadow: var(--shadow-md);
+      min-width: 175px; z-index: 60; padding: 4px;
+    }
+    .dropdown.open .dropdown-menu { display: block; }
+    .dropdown-item {
+      display: block; width: 100%; text-align: left; border: none; background: transparent;
+      padding: 7px 10px; border-radius: 4px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .dropdown-item:hover { background: var(--bg-sub); }
+
+    /* ===== Environment Sheet Bar ===== */
+    .env-bar {
+      background: #f1f5f9; border-bottom: 1px solid var(--border);
+      padding: 5px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    .env-tabs { display: flex; align-items: center; gap: 4px; overflow-x: auto; max-width: 100%; padding-bottom: 1px; }
+    .sheet-tab {
+      border: 1px solid var(--border-strong); background: #e2e8f0;
+      color: var(--text-sub); padding: 4px 10px; border-radius: 6px;
+      font-size: 11.5px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .sheet-tab.active { background: #fff; color: var(--primary); border-color: var(--primary); box-shadow: var(--shadow-sm); }
+    .sheet-add-btn {
+      border: 1px dashed var(--border-strong); background: transparent;
+      color: var(--text-sub); padding: 4px 9px; border-radius: 6px;
+      font-size: 11.5px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .sheet-add-btn:hover { background: #fff; color: var(--primary); border-color: var(--primary); }
+    .env-tools { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .share-pill {
+      font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px;
+      background: #fff; border: 1px solid var(--border-strong); color: var(--text-sub);
+    }
+    .share-pill.error { background: var(--danger-soft); border-color: #fca5a5; color: var(--danger); }
+
+    /* ===== Main Nav Tabs ===== */
+    .nav-bar {
+      background: #fff; border-bottom: 1px solid var(--border);
+      padding: 0 14px; display: flex; gap: 4px; overflow-x: auto;
+    }
+    .nav-tab {
+      border: none; background: transparent; padding: 9px 14px;
+      font-size: 13px; font-weight: 700; color: var(--text-muted);
+      cursor: pointer; border-bottom: 2.5px solid transparent; white-space: nowrap;
+    }
+    .nav-tab:hover { color: var(--text-main); }
+    .nav-tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+
+    /* ===== Share Error Banner ===== */
+    .error-banner {
+      display: none; background: var(--danger-soft); border-bottom: 1px solid #fecaca;
+      color: var(--danger); padding: 7px 14px; font-size: 12px; font-weight: 700;
+      align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    .error-banner.show { display: flex; }
+
+    /* ===== Main Content Container ===== */
+    .main-wrap { padding: 12px 14px 28px; max-width: 1600px; margin: 0 auto; }
+    .view-panel { display: none; }
+    .view-panel.active { display: block; }
+
+    .card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius); box-shadow: var(--shadow-sm);
+      padding: 12px 14px; margin-bottom: 12px;
+    }
+    .card-header {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; flex-wrap: wrap; margin-bottom: 10px;
+    }
+    .card-title { font-size: 13.5px; font-weight: 800; color: var(--text-main); margin: 0; }
+    .card-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+
+    /* Empty State */
+    .empty-state-card {
+      background: #fff; border: 1px dashed var(--border-strong);
+      border-radius: var(--radius); padding: 40px 20px; text-align: center;
+      max-width: 540px; margin: 24px auto;
+    }
+    .empty-state-title { font-size: 15px; font-weight: 800; color: var(--text-main); margin-bottom: 8px; }
+    .empty-state-desc { font-size: 12.5px; color: var(--text-sub); margin-bottom: 16px; line-height: 1.7; }
+    .empty-state-actions { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+
+    /* ===== Toolbar & Pivot Panel ===== */
+    .toolbar-row {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; flex-wrap: wrap; margin-bottom: 8px;
+    }
+    .toolbar-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+    .pivot-details {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius); margin-bottom: 10px; box-shadow: var(--shadow-sm);
+    }
+    .pivot-details summary {
+      padding: 8px 12px; font-weight: 700; font-size: 12px; color: var(--text-sub);
+      cursor: pointer; user-select: none; list-style: none; display: flex; align-items: center; justify-content: space-between;
+    }
+    .pivot-details summary::-webkit-details-marker { display: none; }
+    .pivot-body {
+      padding: 10px 12px 12px; border-top: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .pivot-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px;
+    }
+    .pivot-box {
+      background: var(--bg-page); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 8px 10px;
+    }
+    .pivot-box-title { font-size: 11px; font-weight: 800; color: var(--text-muted); margin-bottom: 6px; }
+    .pivot-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
+    .pivot-row:last-child { margin-bottom: 0; }
+
+    .summary-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .summary-chip {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 7px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong); background: #fff; font-size: 11.5px;
+    }
+    .summary-chip.is-off { opacity: 0.55; background: var(--bg-sub); }
+    .summary-chip label { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
+    .drag-handle { cursor: grab; color: var(--text-muted); font-weight: 700; user-select: none; }
+
+    /* ===== Matrix Table ===== */
+    .table-scroll {
+      overflow: auto; max-height: calc(100vh - 235px);
+      background: #fff; border: 1px solid var(--border);
+      border-radius: var(--radius); box-shadow: var(--shadow-sm);
+    }
+    table.matrix-table {
+      border-collapse: separate; border-spacing: 0; width: max-content; min-width: 100%;
+      font-size: 12px;
+    }
+    .matrix-table th, .matrix-table td {
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 5px 7px; text-align: center; vertical-align: middle;
+    }
+    .matrix-table thead th {
+      position: sticky; top: 0; z-index: 10;
+      background: var(--bg-sub); color: var(--text-main);
+      font-weight: 700; font-size: 11.5px; line-height: 1.25;
+    }
+    .matrix-table thead tr.col-sub-row th { top: 32px; z-index: 9; }
+    .matrix-table th.sticky-left, .matrix-table td.sticky-left {
+      position: sticky; left: 0; z-index: 8; background: #fff;
+    }
+    .matrix-table thead th.sticky-left { z-index: 15; background: var(--bg-sub); }
+    .matrix-table .sticky-left-last { box-shadow: 2px 0 4px rgba(15, 23, 42, 0.06); }
+    .matrix-table th.sticky-right, .matrix-table td.sticky-right {
+      position: sticky; right: 0; z-index: 8;
+      box-shadow: -2px 0 4px rgba(15, 23, 42, 0.06);
+    }
+    .matrix-table thead th.sticky-right { z-index: 15; background: #f1f5f9; }
+
+    .deck-col-cell { min-width: 145px; max-width: 190px; text-align: left !important; }
+    .deck-name-wrap { display: flex; align-items: center; gap: 5px; }
+    .deck-name-text { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .col-header-deck { min-width: 66px; max-width: 92px; }
+    .col-header-wr { background: var(--primary-soft) !important; color: var(--primary-hover) !important; min-width: 72px; }
+    .col-header-misc { min-width: 68px; }
+
+    .stat-col { font-weight: 700; color: var(--text-sub); min-width: 62px; white-space: nowrap; }
+    .wr-col { background: #f8fbff !important; color: var(--primary-hover) !important; font-weight: 800; }
+    .wr-err { background: var(--danger-soft) !important; color: var(--danger) !important; }
+    .wr-sub { display: block; font-size: 10px; font-weight: 600; color: var(--text-muted); }
+
+    .mu-cell {
+      cursor: pointer; min-width: 62px; height: 36px;
+      transition: filter 0.1s; user-select: none;
+    }
+    .mu-cell:hover { filter: brightness(0.95); }
+    .mu-cell.active-cell { outline: 2px solid var(--primary); outline-offset: -2px; }
+    .mu-cell.locked-cell { cursor: default; }
+    .mu-cell.agg-cell { cursor: default; font-style: italic; }
+    .mu-cell.inherited-cell { opacity: 0.72; font-style: italic; }
+    .mu-main { display: block; font-weight: 800; font-size: 12px; line-height: 1.15; }
+    .mu-sub { display: block; font-size: 10px; font-weight: 600; opacity: 0.85; }
+
+    .row-group-header th, .row-group-header td { background: #f1f5f9 !important; font-weight: 800; }
+    .row-variant-child th.deck-col-cell { padding-left: 16px; background: #fafcff; }
+    .variant-badge {
+      font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 4px;
+      background: var(--primary-soft); color: var(--primary);
+    }
+    .toggle-btn {
+      border: 1px solid var(--border-strong); background: #fff; border-radius: 4px;
+      width: 18px; height: 18px; font-size: 9px; line-height: 1; padding: 0;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+    }
+    .dnd-over-row td, .dnd-over-row th { border-top: 2.5px solid var(--primary) !important; }
+    .dnd-over-col { border-left: 2.5px solid var(--primary) !important; }
+
+    /* High-Contrast Warm/Cool Heatmap */
+    .hm-win-strong { background: #fca5a5 !important; color: #7f1d1d !important; }
+    .hm-win-slight { background: #fed7aa !important; color: #7c2d12 !important; }
+    .hm-even       { background: #f8fafc !important; color: #334155 !important; }
+    .hm-lose-slight{ background: #bae6fd !important; color: #0c4a6e !important; }
+    .hm-lose-strong{ background: #93c5fd !important; color: #1e3a8a !important; }
+    .hm-mirror     { background: #e2e8f0 !important; color: #475569 !important; }
+    .hm-empty      { background: #ffffff !important; color: #94a3b8 !important; }
+
+    .delta-pos { color: #b91c1c !important; font-weight: 700; }
+    .delta-neg { color: #1d4ed8 !important; font-weight: 700; }
+
+    /* ===== Tab 2: Single Deck Analysis (Stepped Area Chart) ===== */
+    .analysis-grid {
+      display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(290px, 1fr); gap: 12px;
+      align-items: start;
+    }
+    @media (max-width: 900px) { .analysis-grid { grid-template-columns: 1fr; } }
+
+    .kpi-strip {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(115px, 1fr)); gap: 8px;
+      margin-bottom: 10px;
+    }
+    .kpi-pill {
+      background: var(--bg-page); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 7px 10px;
+    }
+    .kpi-pill.kpi-accent { background: var(--primary-soft); border-color: #bfdbfe; }
+    .kpi-pill-label { font-size: 10.5px; font-weight: 700; color: var(--text-muted); }
+    .kpi-pill-val { font-size: 16px; font-weight: 800; color: var(--text-main); margin-top: 2px; }
+    .kpi-pill.kpi-accent .kpi-pill-val { color: var(--primary-hover); }
+
+    .area-chart-wrap { width: 100%; overflow-x: auto; }
+    .area-chart-wrap svg { width: 100%; height: auto; display: block; }
+    .area-band { cursor: pointer; }
+    .area-band:hover rect:first-of-type { stroke: var(--text-main); stroke-width: 1.5; }
+
+    .chart-tooltip {
+      position: fixed; z-index: 120; pointer-events: none; display: none;
+      background: rgba(15, 23, 42, 0.94); color: #fff;
+      padding: 8px 10px; border-radius: var(--radius-sm); font-size: 11.5px;
+      box-shadow: var(--shadow-lg); line-height: 1.5; max-width: 240px;
+    }
+    .chart-tooltip.show { display: block; }
+
+    .breakdown-table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+    .breakdown-table th, .breakdown-table td {
+      padding: 5px 6px; border-bottom: 1px solid var(--border); text-align: right;
+    }
+    .breakdown-table th:first-child, .breakdown-table td:first-child { text-align: left; }
+    .breakdown-table th { background: var(--bg-sub); font-weight: 700; color: var(--text-sub); }
+    .wr-chip {
+      display: inline-block; padding: 1px 6px; border-radius: 4px; font-weight: 800; min-width: 40px; text-align: center;
+    }
+    .zero-share-row { opacity: 0.55; }
+
+    /* ===== Tab 3: Variant Lab ===== */
+    .ratio-pill {
+      font-size: 11.5px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+      background: var(--bg-sub); border: 1px solid var(--border-strong); color: var(--text-sub);
+    }
+    .ratio-pill.error { background: var(--danger-soft); border-color: #fca5a5; color: var(--danger); }
+    .rank1-badge {
+      display: inline-block; font-size: 10px; font-weight: 800;
+      padding: 1px 5px; border-radius: 4px; background: #fef08a; color: #854d0e; margin-left: 4px;
+    }
+    .lab-row-mix td, .lab-row-mix th { background: #eff6ff !important; font-weight: 700; }
+
+    .lab-sub-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px;
+      margin-top: 12px;
+    }
+    .wf-row {
+      display: grid; grid-template-columns: 145px 1fr 62px; align-items: center; gap: 8px;
+      margin-bottom: 6px; font-size: 11.5px;
+    }
+    .wf-track {
+      position: relative; height: 14px; background: var(--bg-sub); border-radius: 3px; overflow: hidden;
+    }
+    .wf-zero { position: absolute; left: 50%; top: 0; bottom: 0; width: 1.5px; background: #94a3b8; }
+    .wf-bar-pos { position: absolute; left: 50%; top: 2px; bottom: 2px; background: #f87171; border-radius: 0 2px 2px 0; }
+    .wf-bar-neg { position: absolute; right: 50%; top: 2px; bottom: 2px; background: #60a5fa; border-radius: 2px 0 0 2px; }
+
+    .sim-slider-row {
+      display: grid; grid-template-columns: 115px 1fr 86px; align-items: center; gap: 8px;
+      margin-bottom: 6px; font-size: 11.5px;
+    }
+    .sim-result-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 6px 9px; border: 1px solid var(--border); border-radius: var(--radius-sm);
+      margin-bottom: 5px; background: #fff; font-size: 12px;
+    }
+    .sim-result-row.is-top { background: #fefce8; border-color: #fde047; }
+
+    /* ===== Tab 4: Settings ===== */
+    .manage-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .manage-table th, .manage-table td {
+      padding: 6px 8px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle;
+    }
+    .manage-table th { background: var(--bg-sub); font-weight: 700; color: var(--text-sub); white-space: nowrap; }
+    .cell-input {
+      width: 100%; padding: 4px 6px; border: 1px solid var(--border-strong);
+      border-radius: 4px; background: #fff; font-size: 12px;
+    }
+    .cell-input:focus { outline: 2px solid #bfdbfe; border-color: var(--primary); }
+
+    /* ===== Popovers & Modals ===== */
+    .popover {
+      position: fixed; z-index: 90; display: none;
+      background: #fff; border: 1px solid var(--border-strong);
+      border-radius: var(--radius); box-shadow: var(--shadow-lg);
+      padding: 10px 12px; width: 256px;
+    }
+    .popover.open { display: block; }
+    .pop-head {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 8px; font-weight: 800; font-size: 12px;
+    }
+    .quick-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: 8px; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 100; display: none;
+      background: rgba(15, 23, 42, 0.45); align-items: center; justify-content: center; padding: 14px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: #fff; border-radius: var(--radius); box-shadow: var(--shadow-lg);
+      width: 100%; max-width: 440px; padding: 16px; max-height: 85vh; overflow-y: auto;
+    }
+    .modal-title { font-size: 14.5px; font-weight: 800; margin: 0 0 10px; }
+    .modal-body { font-size: 12.5px; color: var(--text-sub); line-height: 1.6; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 6px; margin-top: 14px; }
+    .modal-field { margin-bottom: 10px; }
+    .modal-field label { display: block; font-size: 11.5px; font-weight: 700; margin-bottom: 4px; color: var(--text-main); }
+
+    /* ===== Toast ===== */
+    .toast-container {
+      position: fixed; bottom: 16px; right: 16px; z-index: 150;
+      display: flex; flex-direction: column; gap: 6px; pointer-events: none;
+    }
+    .toast {
+      background: #0f172a; color: #fff; padding: 8px 13px; border-radius: var(--radius-sm);
+      font-size: 12px; font-weight: 600; box-shadow: var(--shadow-md);
+    }
+    .toast.toast-error { background: var(--danger); }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="header-left">
+      <div class="app-title">デュエプレ 環境相性表＆メタ分析ツール</div>
+      <div class="mode-toggle" role="group" aria-label="モード切替">
+        <button type="button" id="btnModeRank" class="active-rank">ランクマ</button>
+        <button type="button" id="btnModeTourney">大会</button>
+      </div>
+    </div>
+    <div class="header-actions">
+      <span id="saveStatus" class="save-status"></span>
+      <button type="button" id="btnUndo" class="btn btn-sm" title="元に戻す (Ctrl+Z)" disabled>↩</button>
+      <button type="button" id="btnRedo" class="btn btn-sm" title="やり直す (Ctrl+Y)" disabled>↪</button>
+      <button type="button" id="btnJsonExport" class="btn btn-sm">JSON保存</button>
+      <button type="button" id="btnJsonImport" class="btn btn-sm">JSON読込</button>
+      <input type="file" id="jsonFileInput" accept=".json,application/json" style="display:none;">
+      <div class="dropdown" id="csvDropdown">
+        <button type="button" id="btnCsvMenu" class="btn btn-sm">CSV出力 ▾</button>
+        <div class="dropdown-menu">
+          <button type="button" id="btnCsvMatrix" class="dropdown-item">マトリクスCSV出力</button>
+          <button type="button" id="btnCsvLong" class="dropdown-item">分析用ロング形式CSV出力</button>
+        </div>
+      </div>
+      <button type="button" id="btnHelp" class="btn btn-sm">ヘルプ</button>
+    </div>
+  </header>
+
+  <!-- Environment Sheet Bar -->
+  <div class="env-bar">
+    <div class="env-tabs" id="envTabsContainer"></div>
+    <div class="env-tools">
+      <span id="shareStatusPill" class="share-pill">シェア合計: 0.0%（雑多: 100.0%）</span>
+      <button type="button" id="btnEnvRename" class="btn btn-xs">名称変更</button>
+      <button type="button" id="btnEnvMemo" class="btn btn-xs">メモ</button>
+      <button type="button" id="btnEnvDuplicate" class="btn btn-xs">複製</button>
+      <button type="button" id="btnEnvDelete" class="btn btn-xs btn-danger">削除</button>
+    </div>
+  </div>
+
+  <!-- Main Navigation Tabs (Exact Order: 相性表 → 単体デッキ分析 → 派生比較 → 設定) -->
+  <nav class="nav-bar" role="tablist">
+    <button type="button" class="nav-tab active" data-view="matrix">相性表</button>
+    <button type="button" class="nav-tab" data-view="detail">単体デッキ分析</button>
+    <button type="button" class="nav-tab" data-view="lab">派生比較</button>
+    <button type="button" class="nav-tab" data-view="settings">設定</button>
+  </nav>
+
+  <!-- Share Error Banner -->
+  <div id="shareErrorBanner" class="error-banner">
+    <span id="shareErrorText"></span>
+    <button type="button" id="btnGoToShareFix" class="btn btn-xs btn-danger">「設定」タブで修正</button>
+  </div>
+
+  <!-- Main Content -->
+  <main class="main-wrap">
+
+    <!-- VIEW 1: 相性表 -->
+    <section id="view-matrix" class="view-panel active">
+      <div class="toolbar-row">
+        <div class="toolbar-group">
+          <span id="modeHintText" style="font-size:11.5px; font-weight:700; color:var(--text-sub);"></span>
+        </div>
+        <div class="toolbar-group">
+          <select id="displayModeSelect" class="select" aria-label="セル表示形式">
+            <option value="both">ラベル＋%</option>
+            <option value="percent">%のみ</option>
+            <option value="label">ラベルのみ</option>
+          </select>
+          <button type="button" id="btnCopyTourneyToRank" class="btn btn-sm">大会→ランクマへコピー</button>
+          <button type="button" id="btnTouchOrderModal" class="btn btn-sm">↕ 手動順編集</button>
+          <button type="button" id="btnMatrixPng" class="btn btn-sm btn-primary">PNG保存</button>
+        </div>
+      </div>
+
+      <details class="pivot-details">
+        <summary>
+          <span>⚙ ピボット設定（グループ化・並び替え・サマリー列）</span>
+          <span style="font-size:11px; color:var(--text-muted);">クリックで開閉</span>
+        </summary>
+        <div class="pivot-body">
+          <div class="pivot-grid">
+            <div class="pivot-box">
+              <div class="pivot-box-title">行（自分）のグループ化＆並び替え</div>
+              <div class="pivot-row">
+                <span style="font-size:11.5px;">グループ:</span>
+                <select id="rowGroupSelect" class="select"></select>
+                <button type="button" id="btnRowExpandAll" class="btn btn-xs">全展開</button>
+                <button type="button" id="btnRowCollapseAll" class="btn btn-xs">全折畳</button>
+              </div>
+              <div class="pivot-row">
+                <span style="font-size:11.5px;">並び替え:</span>
+                <select id="rowSortSelect" class="select"></select>
+                <select id="rowSortVsSelect" class="select" style="display:none;"></select>
+                <button type="button" id="btnRowSortDir" class="btn btn-xs">降順 ↓</button>
+              </div>
+            </div>
+            <div class="pivot-box">
+              <div class="pivot-box-title">列（相手）のグループ化＆並び替え</div>
+              <div class="pivot-row">
+                <span style="font-size:11.5px;">グループ:</span>
+                <select id="colGroupSelect" class="select"></select>
+                <button type="button" id="btnColExpandAll" class="btn btn-xs">全展開</button>
+                <button type="button" id="btnColCollapseAll" class="btn btn-xs">全折畳</button>
+              </div>
+              <div class="pivot-row">
+                <span style="font-size:11.5px;">並び替え:</span>
+                <select id="colSortSelect" class="select"></select>
+                <select id="colSortVsSelect" class="select" style="display:none;"></select>
+                <button type="button" id="btnColSortDir" class="btn btn-xs">降順 ↓</button>
+              </div>
+            </div>
+          </div>
+          <div class="pivot-box">
+            <div class="pivot-box-title">サマリー列の表示＆順序（左固定：期待勝率・シェア・カスタム項目 ／ 右固定：対雑多）</div>
+            <div class="summary-chips" id="summaryConfigChips"></div>
+            <div style="margin-top:8px; padding-top:6px; border-top:1px dashed var(--border);">
+              <label style="display:inline-flex; align-items:center; gap:5px; font-size:11.5px; font-weight:700; cursor:pointer;">
+                <input type="checkbox" id="chkShowMiscCol" checked> 右端に「対雑多」列を表示する
+              </label>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <div id="matrixContainer"></div>
+    </section>
+
+    <!-- VIEW 2: 単体デッキ分析（閲覧専用・階段状面積チャート） -->
+    <section id="view-detail" class="view-panel">
+      <div class="toolbar-row">
+        <div class="toolbar-group">
+          <label for="detailDeckSelect" style="font-weight:700; font-size:12px;">分析対象:</label>
+          <select id="detailDeckSelect" class="select" style="min-width:190px;"></select>
+          <span id="detailContextBadge" class="share-pill"></span>
+        </div>
+        <div class="toolbar-group">
+          <button type="button" id="btnAnalysisPng" class="btn btn-sm btn-primary">PNG保存</button>
+        </div>
+      </div>
+      <div id="detailContentArea"></div>
+    </section>
+
+    <!-- VIEW 3: 派生比較 -->
+    <section id="view-lab" class="view-panel">
+      <div class="toolbar-row">
+        <div class="toolbar-group">
+          <label for="labParentSelect" style="font-weight:700; font-size:12px;">親デッキ:</label>
+          <select id="labParentSelect" class="select" style="min-width:180px;"></select>
+          <span id="labRatioStatus" class="ratio-pill">比率合計: 0%</span>
+        </div>
+        <div class="toolbar-group">
+          <form id="addVariantForm" style="display:flex; gap:5px; align-items:center;">
+            <input type="text" id="newVariantName" class="input" placeholder="新しい派生名（例: 設計図型）" style="width:170px;">
+            <button type="submit" class="btn btn-sm btn-primary">＋ 派生を追加</button>
+          </form>
+          <button type="button" id="btnLabPng" class="btn btn-sm">PNG保存</button>
+        </div>
+      </div>
+      <div id="labContentArea"></div>
+    </section>
+
+    <!-- VIEW 4: 設定（上段：カスタム項目管理 ／ 下段：デッキ一覧） -->
+    <section id="view-settings" class="view-panel">
+      <!-- TOP Card: カスタム項目管理 -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">カスタム項目管理</h2>
+            <div class="card-sub">キルターン・タイプなど、デッキに紐づく自由項目を管理します（不変ID管理のためリネームしてもデータは壊れません）。</div>
+          </div>
+        </div>
+        <form id="addFieldForm" style="display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-bottom:10px;">
+          <input type="text" id="newFieldName" class="input" placeholder="項目名（例: MAXキル）" style="width:165px;" required>
+          <select id="newFieldType" class="select">
+            <option value="number">数値型</option>
+            <option value="text">テキスト型</option>
+          </select>
+          <input type="text" id="newFieldUnit" class="input" placeholder="単位（例: T）" style="width:85px;">
+          <button type="submit" class="btn btn-primary btn-sm">＋ 項目を追加</button>
+        </form>
+        <div style="overflow-x:auto;">
+          <table class="manage-table" id="fieldManageTable"></table>
+        </div>
+      </div>
+
+      <!-- BOTTOM Card: デッキ一覧 -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">デッキ一覧（環境シェア・対雑多勝率・各項目値）</h2>
+            <div class="card-sub">※ 対雑多勝率は現在のモード（<strong id="manageModeName">ランクマ</strong>）に紐づいて保存されます。</div>
+          </div>
+          <div id="settingsShareMeter" class="share-pill"></div>
+        </div>
+        <form id="addDeckForm" style="display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-bottom:10px;">
+          <input type="text" id="newDeckName" class="input" placeholder="新しいデッキ名" style="width:200px;" required>
+          <button type="submit" class="btn btn-primary btn-sm">＋ デッキを追加</button>
+        </form>
+        <div style="overflow-x:auto;">
+          <table class="manage-table" id="deckManageTable"></table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Matrix Cell Popover -->
+  <div id="cellPopover" class="popover" role="dialog" aria-label="勝率入力">
+    <div class="pop-head">
+      <span id="popTitleText">勝率入力</span>
+      <button type="button" id="popCloseBtn" class="btn btn-xs">✕</button>
+    </div>
+    <div style="display:flex; gap:5px; align-items:center;">
+      <input type="number" id="popInput" class="input" min="0" max="100" step="0.5" placeholder="0〜100" style="width:100%; font-weight:700;">
+      <button type="button" id="popApplyBtn" class="btn btn-primary btn-sm">決定</button>
+    </div>
+    <div class="quick-grid">
+      <button type="button" class="btn btn-xs quick-btn" data-val="30">30%</button>
+      <button type="button" class="btn btn-xs quick-btn" data-val="40">40%</button>
+      <button type="button" class="btn btn-xs quick-btn" data-val="45">45%</button>
+      <button type="button" class="btn btn-xs quick-btn" data-val="50">50%</button>
+      <button type="button" class="btn btn-xs quick-btn" data-val="55">55%</button>
+      <button type="button" class="btn btn-xs quick-btn" data-val="60">60%</button>
+      <button type="button" class="btn btn-xs quick-btn" data-val="70">70%</button>
+      <button type="button" class="btn btn-xs btn-danger quick-btn" data-val="">クリア</button>
+    </div>
+    <div style="font-size:10.5px; color:var(--text-muted); margin-top:7px;">Enter/矢印キーで連続移動できます</div>
+  </div>
+
+  <!-- Variant Lab Popover -->
+  <div id="labPopover" class="popover" role="dialog" aria-label="派生勝率編集">
+    <div class="pop-head">
+      <span id="labPopTitle">派生勝率</span>
+      <button type="button" id="labPopCloseBtn" class="btn btn-xs">✕</button>
+    </div>
+    <div id="labPopBaseInfo" style="font-size:11px; color:var(--text-muted); margin-bottom:7px;"></div>
+    <div style="font-size:11px; font-weight:700; margin-bottom:4px;">ベースからの差分（Δ）</div>
+    <div class="quick-grid" style="margin-top:0; margin-bottom:7px;">
+      <button type="button" class="btn btn-xs" data-lab-delta="-15">-15</button>
+      <button type="button" class="btn btn-xs" data-lab-delta="-10">-10</button>
+      <button type="button" class="btn btn-xs" data-lab-delta="-5">-5</button>
+      <button type="button" class="btn btn-xs" data-lab-delta="5">+5</button>
+      <button type="button" class="btn btn-xs" data-lab-delta="10">+10</button>
+      <button type="button" class="btn btn-xs" data-lab-delta="15">+15</button>
+    </div>
+    <div style="display:flex; gap:4px; margin-bottom:7px;">
+      <input type="number" id="labPopDeltaInput" class="input" step="0.5" placeholder="Δ差分 (例: +5)" style="width:100%;">
+      <button type="button" id="labPopDeltaApply" class="btn btn-sm">Δ適用</button>
+    </div>
+    <div style="font-size:11px; font-weight:700; margin-bottom:4px;">または直接勝率で上書き（%）</div>
+    <div style="display:flex; gap:4px; margin-bottom:8px;">
+      <input type="number" id="labPopAbsInput" class="input" min="0" max="100" step="0.5" placeholder="0〜100" style="width:100%;">
+      <button type="button" id="labPopAbsApply" class="btn btn-primary btn-sm">上書き</button>
+    </div>
+    <button type="button" id="labPopInheritBtn" class="btn btn-xs btn-danger" style="width:100%;">親（ベース）を継承に戻す</button>
+  </div>
+
+  <!-- Generic Modal -->
+  <div id="modalBackdrop" class="modal-backdrop">
+    <div class="modal-box" role="dialog" aria-modal="true">
+      <h3 id="modalTitle" class="modal-title"></h3>
+      <div id="modalBody" class="modal-body"></div>
+      <div id="modalActions" class="modal-actions"></div>
+    </div>
+  </div>
+
+  <!-- Tooltip & Toasts -->
+  <div id="chartTooltip" class="chart-tooltip"></div>
+  <div id="toastContainer" class="toast-container"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const STORAGE_KEY = 'dmps_meta_analyzer_v5';
+  const LEGACY_KEYS = ['dmps_meta_analyzer_v4', 'dmps_meta_analyzer_v3', 'dmps_meta_analyzer_v2'];
+  const MAX_HISTORY = 30;
+
+  /* =====================================================================
+     1. 初期状態（公開安全のため完全空スタート）＆正規化・マイグレーション
      ===================================================================== */
-  function createInitialEnvironment() {
+  function nowIso() {
+    const d = new Date();
+    return `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  }
+  function uid(prefix) { return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`; }
+  function round1(n) { return Math.round(n * 10) / 10; }
+  function round2(n) { return Math.round(n * 100) / 100; }
+  function deepClone(obj) { return JSON.parse(JSON.stringify(obj)); }
+  function escapeHtml(str) {
+    return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function dateStamp() {
+    const d = new Date();
+    return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  function createEmptyEnvironment(name = '新規環境') {
     return {
-      id: 'env_initial',
-      name: '新規環境',
+      id: uid('env'),
+      name,
       memo: '',
       updatedAt: nowIso(),
       fields: [],
@@ -39,28 +775,20 @@
         showMiscCol: true,
         summaryCols: [
           { key: 'expectedWR', visible: true },
-          { key: 'share',      visible: true }
+          { key: 'share', visible: true }
         ]
       },
-      symmetric: {
-        matchups: {},
-        miscWR: {},
-        variantOverrides: {}
-      },
-      asymmetric: {
-        matchups: {},
-        miscWR: {},
-        variantOverrides: {}
-      }
+      rank: { matchups: {}, miscWR: {}, variantOverrides: {} },
+      tourney: { matchups: {}, miscWR: {}, variantOverrides: {} }
     };
   }
 
   function createInitialAppState() {
-    const env = createInitialEnvironment();
+    const env = createEmptyEnvironment('新規環境');
     return {
-      version: 5,
+      version: 5.4,
       activeEnvId: env.id,
-      mode: 'asymmetric', // 初期表示はランクマ
+      mode: 'rank', // 左=ランクマ（デフォルト）, 右=大会
       displayMode: 'both',
       detailTarget: '',
       labParentId: '',
@@ -70,8 +798,147 @@
     };
   }
 
+  // v5.2 / v5.3 / 旧フォーマットからの安全なマイグレーション
+  function normalizeStore(raw) {
+    const src = (raw && typeof raw === 'object') ? raw : {};
+    return {
+      matchups: (src.matchups && typeof src.matchups === 'object') ? src.matchups : {},
+      miscWR: (src.miscWR && typeof src.miscWR === 'object') ? src.miscWR : ((src.misc && typeof src.misc === 'object') ? src.misc : {}),
+      variantOverrides: (src.variantOverrides && typeof src.variantOverrides === 'object') ? src.variantOverrides : {}
+    };
+  }
+
+  function normalizeEnv(env) {
+    if (!env || typeof env !== 'object') return createEmptyEnvironment();
+    if (!env.id) env.id = uid('env');
+    if (!env.name) env.name = '新規環境';
+    if (typeof env.memo !== 'string') env.memo = '';
+    if (!env.updatedAt) env.updatedAt = nowIso();
+
+    // fields / customFields 互換
+    if (!Array.isArray(env.fields)) {
+      env.fields = Array.isArray(env.customFields) ? env.customFields : [];
+    }
+    env.fields = env.fields.filter(f => f && f.id).map(f => ({
+      id: String(f.id),
+      name: String(f.name || '項目'),
+      type: f.type === 'text' ? 'text' : 'number',
+      unit: String(f.unit || '')
+    }));
+
+    if (!Array.isArray(env.decks)) env.decks = [];
+    env.decks = env.decks.filter(d => d && d.id).map(d => ({
+      id: String(d.id),
+      name: String(d.name || 'デッキ'),
+      share: Number.isFinite(Number(d.share)) ? Math.max(0, round1(Number(d.share))) : 0,
+      values: (d.values && typeof d.values === 'object') ? d.values : {}
+    }));
+
+    // rank/asymmetric, tourney/symmetric 互換
+    env.rank = normalizeStore(env.rank || env.asymmetric);
+    env.tourney = normalizeStore(env.tourney || env.symmetric);
+
+    if (!env.variantsByDeck || typeof env.variantsByDeck !== 'object') {
+      env.variantsByDeck = (env.variants && typeof env.variants === 'object') ? env.variants : {};
+    }
+
+    const p = (env.pivot && typeof env.pivot === 'object') ? env.pivot : {};
+    const deckIds = new Set(env.decks.map(d => d.id));
+    const rowOrder = (Array.isArray(p.rowOrder) ? p.rowOrder : []).filter(id => deckIds.has(id));
+    const colOrder = (Array.isArray(p.colOrder) ? p.colOrder : []).filter(id => deckIds.has(id));
+    env.decks.forEach(d => {
+      if (!rowOrder.includes(d.id)) rowOrder.push(d.id);
+      if (!colOrder.includes(d.id)) colOrder.push(d.id);
+    });
+
+    let rowSort = p.rowSort || 'expectedWR';
+    let rowSortVsId = p.rowSortVsId || env.decks[0]?.id || '__misc__';
+    if (rowSort === 'miscWR') { rowSort = 'vsDeck'; rowSortVsId = '__misc__'; }
+
+    let colSort = p.colSort || 'sync';
+    let colSortVsId = p.colSortVsId || env.decks[0]?.id || '__misc__';
+    if (colSort === 'miscWR') { colSort = 'vsDeck'; colSortVsId = '__misc__'; }
+
+    const validSumKeys = new Set(['expectedWR', 'share', ...env.fields.map(f => f.id)]);
+    const rawSumCols = Array.isArray(p.summaryCols) ? p.summaryCols : [];
+    const summaryCols = rawSumCols
+      .filter(c => c && validSumKeys.has(c.key))
+      .map(c => ({ key: c.key, visible: typeof c.visible === 'boolean' ? c.visible : (c.pos !== 'hidden') }));
+    for (const k of validSumKeys) {
+      if (!summaryCols.some(c => c.key === k)) {
+        summaryCols.push({ key: k, visible: (k === 'expectedWR' || k === 'share') });
+      }
+    }
+
+    let showMiscCol = true;
+    if (typeof p.showMiscCol === 'boolean') showMiscCol = p.showMiscCol;
+    else {
+      const oldMisc = rawSumCols.find(c => c && c.key === 'miscWR');
+      if (oldMisc) showMiscCol = oldMisc.pos !== 'hidden';
+    }
+
+    env.pivot = {
+      rowGroup: p.rowGroup || 'none',
+      colGroup: p.colGroup || 'none',
+      rowSort,
+      rowSortDir: p.rowSortDir === 'asc' ? 'asc' : 'desc',
+      rowSortVsId,
+      colSort,
+      colSortDir: p.colSortDir === 'asc' ? 'asc' : 'desc',
+      colSortVsId,
+      rowOrder,
+      colOrder,
+      collapsedRowGroups: (p.collapsedRowGroups && typeof p.collapsedRowGroups === 'object') ? p.collapsedRowGroups : {},
+      collapsedColGroups: (p.collapsedColGroups && typeof p.collapsedColGroups === 'object') ? p.collapsedColGroups : {},
+      showMiscCol,
+      summaryCols
+    };
+    return env;
+  }
+
+  function normalizeAppState(parsed) {
+    if (!parsed || typeof parsed !== 'object') return createInitialAppState();
+    const envsRaw = Array.isArray(parsed.environments) ? parsed.environments
+      : (Array.isArray(parsed.sheets) ? parsed.sheets : []);
+    if (envsRaw.length === 0) return createInitialAppState();
+    const environments = envsRaw.map(normalizeEnv);
+    const activeEnvId = environments.some(e => e.id === parsed.activeEnvId) ? parsed.activeEnvId : environments[0].id;
+    let mode = parsed.mode || parsed.activeMode || 'rank';
+    if (mode === 'asymmetric') mode = 'rank';
+    if (mode === 'symmetric') mode = 'tourney';
+    if (mode !== 'rank' && mode !== 'tourney') mode = 'rank';
+
+    return {
+      version: 5.4,
+      activeEnvId,
+      mode,
+      displayMode: ['both', 'percent', 'label'].includes(parsed.displayMode) ? parsed.displayMode : 'both',
+      detailTarget: typeof parsed.detailTarget === 'string' ? parsed.detailTarget : '',
+      labParentId: typeof parsed.labParentId === 'string' ? parsed.labParentId : '',
+      wfBaseId: typeof parsed.wfBaseId === 'string' ? parsed.wfBaseId : '__base__',
+      wfTargetId: typeof parsed.wfTargetId === 'string' ? parsed.wfTargetId : '__base__',
+      environments
+    };
+  }
+
+  function loadAppState() {
+    try {
+      let raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        for (const k of LEGACY_KEYS) {
+          raw = localStorage.getItem(k);
+          if (raw) break;
+        }
+      }
+      if (!raw) return createInitialAppState();
+      return normalizeAppState(JSON.parse(raw));
+    } catch (e) {
+      return createInitialAppState();
+    }
+  }
+
   /* =====================================================================
-     2. 状態管理・Undo/Redo・永続化・ユーティリティ
+     2. 状態管理・Undo/Redo・永続化
      ===================================================================== */
   let appState = loadAppState();
   let activeView = 'matrix';
@@ -81,69 +948,18 @@
   let redoStack = [];
   let simDeltas = {};
 
-  function normalizeEnv(env) {
-    if (!env.variantsByDeck) env.variantsByDeck = {};
-    if (!env.symmetric.variantOverrides) env.symmetric.variantOverrides = {};
-    if (!env.asymmetric.variantOverrides) env.asymmetric.variantOverrides = {};
-    if (!env.pivot) {
-      env.pivot = {
-        rowGroup: 'none', colGroup: 'none',
-        rowSort: 'expectedWR', rowSortDir: 'desc', rowSortVsId: env.decks[0]?.id || '__misc__',
-        colSort: 'sync', colSortDir: 'desc', colSortVsId: env.decks[0]?.id || '__misc__',
-        rowOrder: env.decks.map(d => d.id),
-        colOrder: env.decks.map(d => d.id),
-        collapsedRowGroups: {}, collapsedColGroups: {},
-        showMiscCol: true,
-        summaryCols: [
-          { key: 'expectedWR', visible: true },
-          { key: 'share', visible: true },
-          ...env.fields.map(f => ({ key: f.id, visible: false }))
-        ]
-      };
+  function getActiveEnv() {
+    let env = appState.environments.find(e => e.id === appState.activeEnvId);
+    if (!env) {
+      if (appState.environments.length === 0) appState.environments.push(createEmptyEnvironment());
+      env = appState.environments[0];
+      appState.activeEnvId = env.id;
     }
-    // v5.1以前からの安全なマイグレーション
-    if (env.pivot.rowSort === 'miscWR') { env.pivot.rowSort = 'vsDeck'; env.pivot.rowSortVsId = '__misc__'; }
-    if (env.pivot.colSort === 'miscWR') { env.pivot.colSort = 'vsDeck'; env.pivot.colSortVsId = '__misc__'; }
-    if (env.pivot.colSortVsId === undefined) env.pivot.colSortVsId = env.decks[0]?.id || '__misc__';
-    if (typeof env.pivot.showMiscCol !== 'boolean') {
-      const oldMisc = (env.pivot.summaryCols || []).find(c => c.key === 'miscWR');
-      env.pivot.showMiscCol = oldMisc ? oldMisc.pos !== 'hidden' : true;
-    }
-
-    const deckIds = new Set(env.decks.map(d => d.id));
-    env.pivot.rowOrder = (env.pivot.rowOrder || []).filter(id => deckIds.has(id));
-    env.pivot.colOrder = (env.pivot.colOrder || []).filter(id => deckIds.has(id));
-    for (const d of env.decks) {
-      if (!env.pivot.rowOrder.includes(d.id)) env.pivot.rowOrder.push(d.id);
-      if (!env.pivot.colOrder.includes(d.id)) env.pivot.colOrder.push(d.id);
-    }
-    // 左固定サマリー列（miscWRは除外し、visible boolean形式に正規化）
-    const validKeys = new Set(['expectedWR', 'share', ...env.fields.map(f => f.id)]);
-    env.pivot.summaryCols = (env.pivot.summaryCols || [])
-      .filter(c => validKeys.has(c.key))
-      .map(c => ({
-        key: c.key,
-        visible: typeof c.visible === 'boolean' ? c.visible : (c.pos !== 'hidden')
-      }));
-    for (const k of validKeys) {
-      if (!env.pivot.summaryCols.some(c => c.key === k)) {
-        env.pivot.summaryCols.push({ key: k, visible: (k === 'expectedWR' || k === 'share') });
-      }
-    }
+    return normalizeEnv(env);
   }
 
-  function loadAppState() {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_KEY_V4);
-      if (!raw) return createInitialAppState();
-      const parsed = JSON.parse(raw);
-      if (!Array.isArray(parsed.environments) || parsed.environments.length === 0) return createInitialAppState();
-      parsed.environments.forEach(normalizeEnv);
-      parsed.version = 5;
-      return parsed;
-    } catch (e) {
-      return createInitialAppState();
-    }
+  function getStore(env, mode = appState.mode) {
+    return mode === 'tourney' ? env.tourney : env.rank;
   }
 
   function pushHistory() {
@@ -157,7 +973,7 @@
     if (undoStack.length === 0) return;
     closeAllPopovers();
     redoStack.push(JSON.stringify(appState));
-    appState = JSON.parse(undoStack.pop());
+    appState = normalizeAppState(JSON.parse(undoStack.pop()));
     persistOnly('元に戻しました');
     updateUndoRedoButtons();
     renderAll();
@@ -167,7 +983,7 @@
     if (redoStack.length === 0) return;
     closeAllPopovers();
     undoStack.push(JSON.stringify(appState));
-    appState = JSON.parse(redoStack.pop());
+    appState = normalizeAppState(JSON.parse(redoStack.pop()));
     persistOnly('やり直しました');
     updateUndoRedoButtons();
     renderAll();
@@ -182,7 +998,7 @@
 
   function persistOnly(toastMsg, isError = false) {
     const env = getActiveEnv();
-    if (env) { normalizeEnv(env); env.updatedAt = nowIso(); }
+    env.updatedAt = nowIso();
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
       const el = document.getElementById('saveStatus');
@@ -202,36 +1018,14 @@
     persistOnly(toastMsg, isError);
   }
 
-  function getActiveEnv() {
-    let env = appState.environments.find(e => e.id === appState.activeEnvId);
-    if (!env && appState.environments.length > 0) {
-      env = appState.environments[0];
-      appState.activeEnvId = env.id;
-    }
-    if (env) normalizeEnv(env);
-    return env;
-  }
-
-  function uid(prefix) { return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`; }
-  function round1(n) { return Math.round(n * 10) / 10; }
-  function round2(n) { return Math.round(n * 100) / 100; }
-  function deepClone(obj) { return JSON.parse(JSON.stringify(obj)); }
-  function nowIso() {
-    const d = new Date();
-    return `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-  }
-  function escapeHtml(str) {
-    return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-  }
-
   /* =====================================================================
-     3. 相性・シェア・期待勝率・派生計算ロジック
+     3. 計算ロジック（シェア・相性・期待勝率・派生）
      ===================================================================== */
   function getShareSummary(env = getActiveEnv()) {
     let sum = 0;
     for (const d of env.decks) {
       const s = Number(d.share);
-      if (!Number.isNaN(s) && s > 0) sum += s;
+      if (Number.isFinite(s) && s > 0) sum += s;
     }
     const totalShare = round1(sum);
     const isOver = totalShare > 100;
@@ -241,23 +1035,23 @@
   }
 
   function getMatchupVal(env, mode, rowId, colId) {
-    const store = mode === 'symmetric' ? env.symmetric : env.asymmetric;
-    if (rowId === colId) return 50; // ミラーはM(50%)固定
+    if (mode === 'tourney' && rowId === colId) return 50;
+    const store = getStore(env, mode);
     const v = store.matchups?.[rowId]?.[colId];
-    return (typeof v === 'number' && !Number.isNaN(v)) ? v : null;
+    return (typeof v === 'number' && Number.isFinite(v)) ? v : (rowId === colId ? 50 : null);
   }
 
   function setMatchupVal(env, mode, rowId, colId, rawVal) {
-    const store = mode === 'symmetric' ? env.symmetric : env.asymmetric;
-    if (rowId === colId) return;
+    if (mode === 'tourney' && rowId === colId) return;
+    const store = getStore(env, mode);
     if (!store.matchups[rowId]) store.matchups[rowId] = {};
-    if (rawVal === null || rawVal === '' || Number.isNaN(Number(rawVal))) {
+    if (rawVal === null || rawVal === '' || !Number.isFinite(Number(rawVal))) {
       delete store.matchups[rowId][colId];
-      if (mode === 'symmetric' && store.matchups[colId]) delete store.matchups[colId][rowId];
+      if (mode === 'tourney' && store.matchups[colId]) delete store.matchups[colId][rowId];
     } else {
       const clamped = round1(Math.max(0, Math.min(100, Number(rawVal))));
       store.matchups[rowId][colId] = clamped;
-      if (mode === 'symmetric') {
+      if (mode === 'tourney') {
         if (!store.matchups[colId]) store.matchups[colId] = {};
         store.matchups[colId][rowId] = round1(100 - clamped);
       }
@@ -265,15 +1059,15 @@
   }
 
   function getMiscWR(env, mode, deckId) {
-    const store = mode === 'symmetric' ? env.symmetric : env.asymmetric;
+    const store = getStore(env, mode);
     const v = store.miscWR?.[deckId];
-    return (typeof v === 'number' && !Number.isNaN(v)) ? v : null;
+    return (typeof v === 'number' && Number.isFinite(v)) ? v : null;
   }
 
   function setMiscWR(env, mode, deckId, rawVal) {
-    const store = mode === 'symmetric' ? env.symmetric : env.asymmetric;
+    const store = getStore(env, mode);
     if (!store.miscWR) store.miscWR = {};
-    if (rawVal === null || rawVal === '' || Number.isNaN(Number(rawVal))) delete store.miscWR[deckId];
+    if (rawVal === null || rawVal === '' || !Number.isFinite(Number(rawVal))) delete store.miscWR[deckId];
     else store.miscWR[deckId] = round1(Math.max(0, Math.min(100, Number(rawVal))));
   }
 
@@ -284,7 +1078,7 @@
     for (const opp of env.decks) {
       const sh = customShares ? (customShares[opp.id] || 0) : (Number(opp.share) || 0);
       if (sh <= 0) continue;
-      const w = opp.id === deckId ? 50 : getMatchupVal(env, mode, deckId, opp.id);
+      const w = getMatchupVal(env, mode, deckId, opp.id);
       if (w !== null) { num += sh * w; den += sh; }
     }
     if (s.miscShare > 0) {
@@ -295,22 +1089,18 @@
   }
 
   function getVariantEffectiveWR(env, mode, parentId, variantId, oppKey) {
-    const store = mode === 'symmetric' ? env.symmetric : env.asymmetric;
+    const store = getStore(env, mode);
     const isMisc = oppKey === '__misc__';
-    const baseWR = isMisc
-      ? getMiscWR(env, mode, parentId)
-      : (oppKey === parentId ? 50 : getMatchupVal(env, mode, parentId, oppKey));
-
+    const baseWR = isMisc ? getMiscWR(env, mode, parentId) : getMatchupVal(env, mode, parentId, oppKey);
     const ov = store.variantOverrides?.[variantId]?.[oppKey];
     if (!ov) return { value: baseWR, isOverride: false, delta: 0, baseWR };
     if (ov.type === 'abs') {
       const val = round1(Math.max(0, Math.min(100, Number(ov.value))));
       return { value: val, isOverride: true, delta: baseWR !== null ? round1(val - baseWR) : null, baseWR };
-    } else {
-      const d = round1(Number(ov.value));
-      const val = baseWR !== null ? round1(Math.max(0, Math.min(100, baseWR + d))) : null;
-      return { value: val, isOverride: true, delta: d, baseWR };
     }
+    const d = round1(Number(ov.value));
+    const val = baseWR !== null ? round1(Math.max(0, Math.min(100, baseWR + d))) : null;
+    return { value: val, isOverride: true, delta: d, baseWR };
   }
 
   function calcVariantExpectedWR(env, mode, parentId, variantId, customShares = null) {
@@ -321,8 +1111,7 @@
       const sh = customShares ? (customShares[opp.id] || 0) : (Number(opp.share) || 0);
       if (sh <= 0) continue;
       const eff = getVariantEffectiveWR(env, mode, parentId, variantId, opp.id);
-      const w = eff.value !== null ? eff.value : (opp.id === parentId ? 50 : null);
-      if (w !== null) { num += sh * w; den += sh; }
+      if (eff.value !== null) { num += sh * eff.value; den += sh; }
     }
     if (s.miscShare > 0) {
       const effM = getVariantEffectiveWR(env, mode, parentId, variantId, '__misc__');
@@ -334,7 +1123,7 @@
   function getVariantRatioSummary(env, parentId) {
     const list = env.variantsByDeck?.[parentId] || [];
     let sum = 0;
-    for (const v of list) { const r = Number(v.ratio); if (!Number.isNaN(r) && r > 0) sum += r; }
+    for (const v of list) { const r = Number(v.ratio); if (Number.isFinite(r) && r > 0) sum += r; }
     const totalRatio = round1(sum);
     const isOver = totalRatio > 100;
     return { totalRatio, baseRatio: isOver ? 0 : round1(Math.max(0, 100 - totalRatio)), isOver, overBy: isOver ? round1(totalRatio - 100) : 0 };
@@ -352,9 +1141,7 @@
       if (eff.value !== null) { num += r * eff.value; den += r; }
     }
     if (baseRatio > 0) {
-      const baseWR = oppKey === '__misc__'
-        ? getMiscWR(env, mode, parentId)
-        : (oppKey === parentId ? 50 : getMatchupVal(env, mode, parentId, oppKey));
+      const baseWR = oppKey === '__misc__' ? getMiscWR(env, mode, parentId) : getMatchupVal(env, mode, parentId, oppKey);
       if (baseWR !== null) { num += baseRatio * baseWR; den += baseRatio; }
     }
     return den > 0 ? round1(num / den) : null;
@@ -387,8 +1174,8 @@
     if (val >= 36) return '微不';
     return '不利';
   }
-  function getHeatmapClass(val, isMirror) {
-    if (isMirror) return 'hm-mirror';
+  function getHeatmapClass(val, isLockedMirror) {
+    if (isLockedMirror) return 'hm-mirror';
     if (val === null) return 'hm-empty';
     if (val >= 65) return 'hm-win-strong';
     if (val >= 55) return 'hm-win-slight';
@@ -396,14 +1183,30 @@
     if (val >= 36) return 'hm-lose-slight';
     return 'hm-lose-strong';
   }
-  function getHeatmapHex(val, isMirror) {
-    if (isMirror) return { bg: '#e2e8f0', fg: '#64748b' };
+  function getHeatmapHex(val, isLockedMirror) {
+    if (isLockedMirror) return { bg: '#e2e8f0', fg: '#475569' };
     if (val === null) return { bg: '#ffffff', fg: '#94a3b8' };
     if (val >= 65) return { bg: '#fca5a5', fg: '#7f1d1d' };
     if (val >= 55) return { bg: '#fed7aa', fg: '#7c2d12' };
-    if (val >= 46) return { bg: '#f1f5f9', fg: '#334155' };
+    if (val >= 46) return { bg: '#f8fafc', fg: '#334155' };
     if (val >= 36) return { bg: '#bae6fd', fg: '#0c4a6e' };
     return { bg: '#93c5fd', fg: '#1e3a8a' };
+  }
+
+  function renderEmptyStateHtml(title = 'まだデッキが登録されていません') {
+    return `
+      <div class="empty-state-card">
+        <div class="empty-state-title">${escapeHtml(title)}</div>
+        <div class="empty-state-desc">
+          「<strong>設定</strong>」タブでデッキを追加するか、<br>
+          「<strong>JSON読込</strong>」から保存済みデータを取り込んでください。
+        </div>
+        <div class="empty-state-actions">
+          <button type="button" class="btn btn-primary" data-jump-settings="1">設定タブを開く</button>
+          <button type="button" class="btn" data-trigger-import="1">JSON読込</button>
+        </div>
+      </div>
+    `;
   }
 
   /* =====================================================================
@@ -416,6 +1219,7 @@
 
     const getVal = (deck, key) => {
       if (key === 'manual') return manualIdx.get(deck.id) ?? 9999;
+      if (key === 'name') return deck.name;
       if (key === 'share') return Number(deck.share) || 0;
       if (key === 'expectedWR') {
         const res = calcExpectedWR(env, mode, deck.id);
@@ -448,18 +1252,17 @@
   }
 
   function getSummaryColMeta(env, key) {
-    if (key === 'expectedWR') return { key, name: '期待勝率', isSystem: true };
-    if (key === 'share') return { key, name: 'シェア', isSystem: true };
-    if (key === 'miscWR') return { key, name: '対雑多', isSystem: true };
+    if (key === 'expectedWR') return { key, name: '期待勝率' };
+    if (key === 'share') return { key, name: 'シェア' };
+    if (key === 'miscWR') return { key, name: '対雑多' };
     const f = env.fields.find(x => x.id === key);
-    return f ? { key, name: f.name, unit: f.unit || '', type: f.type, isSystem: false } : null;
+    return f ? { key, name: f.name, unit: f.unit || '', type: f.type } : null;
   }
 
   function buildPivotRows(env) {
     const p = env.pivot;
     const sorted = sortDecksBy(env, p.rowSort, p.rowSortDir, p.rowOrder, p.rowSortVsId);
     const rows = [];
-
     if (p.rowGroup === 'none') {
       sorted.forEach(d => rows.push({ type: 'deck', deck: d }));
     } else if (p.rowGroup === 'variants') {
@@ -509,14 +1312,14 @@
         const gKey = `cvar_${d.id}`;
         const collapsed = !!p.collapsedColGroups[gKey];
         if (!hasVars || collapsed) {
-          topGroups.push({ groupKey: gKey, label: d.name, sub: `${d.share ?? 0}%`, colspan: 1, collapsible: hasVars, collapsed, deckId: d.id });
+          topGroups.push({ groupKey: gKey, label: d.name, sub: `${d.share ?? 0}%`, colspan: 1, collapsible: hasVars, collapsed });
           leafCols.push({ type: 'deck', deck: d });
         } else {
           const rInfo = getVariantRatioSummary(env, d.id);
           const children = [];
           if (rInfo.baseRatio > 0) children.push({ type: 'colBase', parent: d, ratio: rInfo.baseRatio });
           vars.forEach(v => children.push({ type: 'colVariant', parent: d, variant: v }));
-          topGroups.push({ groupKey: gKey, label: d.name, sub: `${d.share ?? 0}%`, colspan: children.length, collapsible: true, collapsed: false, deckId: d.id });
+          topGroups.push({ groupKey: gKey, label: d.name, sub: `${d.share ?? 0}%`, colspan: children.length, collapsible: true, collapsed: false });
           children.forEach(ch => leafCols.push(ch));
         }
       });
@@ -546,56 +1349,6 @@
     return { hasGroupHeader, topGroups, leafCols };
   }
 
-  function evalPivotCell(env, mode, rowItem, colItem) {
-    if (rowItem.type === 'deck') {
-      const rId = rowItem.deck.id;
-      if (colItem.type === 'deck') {
-        const isMirror = rId === colItem.deck.id;
-        return {
-          val: getMatchupVal(env, mode, rId, colItem.deck.id),
-          isMirror, editable: !isMirror, editKind: 'matrix',
-          rowId: rId, colId: colItem.deck.id
-        };
-      }
-      if (colItem.type === 'colBase') {
-        const isMirror = rId === colItem.parent.id;
-        return { val: getMatchupVal(env, mode, rId, colItem.parent.id), isMirror, editable: false, agg: true };
-      }
-      if (colItem.type === 'colVariant') {
-        const oppEff = getVariantEffectiveWR(env, mode, colItem.parent.id, colItem.variant.id, rId);
-        return { val: oppEff.value !== null ? round1(100 - oppEff.value) : null, isMirror: false, editable: false, agg: true };
-      }
-      if (colItem.type === 'colGroupAgg') {
-        return { val: weightedAvgMatchup(env, mode, [rowItem.deck], colItem.decks), isMirror: false, editable: false, agg: true };
-      }
-    }
-    if (rowItem.type === 'variant') {
-      const pId = rowItem.parent.id, vId = rowItem.variant.id;
-      if (colItem.type === 'deck') {
-        const eff = getVariantEffectiveWR(env, mode, pId, vId, colItem.deck.id);
-        return { val: eff.value, isOverride: eff.isOverride, delta: eff.delta, isMirror: false, editable: true, editKind: 'variant', parentId: pId, variantId: vId, oppKey: colItem.deck.id };
-      }
-      if (colItem.type === 'colBase' || colItem.type === 'colVariant') {
-        const eff = getVariantEffectiveWR(env, mode, pId, vId, colItem.parent.id);
-        return { val: eff.value, isMirror: false, editable: false, agg: true };
-      }
-      if (colItem.type === 'colGroupAgg') {
-        let num = 0, den = 0;
-        for (const opp of colItem.decks) {
-          const w = getVariantEffectiveWR(env, mode, pId, vId, opp.id).value;
-          const sh = Number(opp.share) || 0.001;
-          if (w !== null) { num += w * sh; den += sh; }
-        }
-        return { val: den > 0 ? round1(num / den) : null, isMirror: false, editable: false, agg: true };
-      }
-    }
-    if (rowItem.type === 'group') {
-      const targetDecks = colItem.type === 'deck' ? [colItem.deck] : (colItem.type === 'colGroupAgg' ? colItem.decks : [colItem.parent]);
-      return { val: weightedAvgMatchup(env, mode, rowItem.decks, targetDecks), isMirror: false, editable: false, agg: true };
-    }
-    return { val: null, isMirror: false, editable: false };
-  }
-
   function weightedAvgMatchup(env, mode, rowDecks, colDecks) {
     let num = 0, den = 0;
     for (const r of rowDecks) {
@@ -609,46 +1362,102 @@
     return den > 0 ? round1(num / den) : null;
   }
 
+  function evalPivotCell(env, mode, rowItem, colItem) {
+    if (rowItem.type === 'deck') {
+      const rId = rowItem.deck.id;
+      if (colItem.type === 'deck') {
+        const isMirror = rId === colItem.deck.id;
+        const isLockedMirror = isMirror && mode === 'tourney';
+        return {
+          val: getMatchupVal(env, mode, rId, colItem.deck.id),
+          isLockedMirror, editable: !isLockedMirror, editKind: 'matrix',
+          rowId: rId, colId: colItem.deck.id
+        };
+      }
+      if (colItem.type === 'colBase') {
+        const isLockedMirror = rId === colItem.parent.id && mode === 'tourney';
+        return { val: getMatchupVal(env, mode, rId, colItem.parent.id), isLockedMirror, editable: false, agg: true };
+      }
+      if (colItem.type === 'colVariant') {
+        const oppEff = getVariantEffectiveWR(env, mode, colItem.parent.id, colItem.variant.id, rId);
+        return { val: oppEff.value !== null ? round1(100 - oppEff.value) : null, isLockedMirror: false, editable: false, agg: true };
+      }
+      if (colItem.type === 'colGroupAgg') {
+        return { val: weightedAvgMatchup(env, mode, [rowItem.deck], colItem.decks), isLockedMirror: false, editable: false, agg: true };
+      }
+    }
+    if (rowItem.type === 'variant') {
+      const pId = rowItem.parent.id, vId = rowItem.variant.id;
+      if (colItem.type === 'deck') {
+        const eff = getVariantEffectiveWR(env, mode, pId, vId, colItem.deck.id);
+        return { val: eff.value, isOverride: eff.isOverride, delta: eff.delta, isLockedMirror: false, editable: true, editKind: 'variant', parentId: pId, variantId: vId, oppKey: colItem.deck.id };
+      }
+      if (colItem.type === 'colBase' || colItem.type === 'colVariant') {
+        const eff = getVariantEffectiveWR(env, mode, pId, vId, colItem.parent.id);
+        return { val: eff.value, isLockedMirror: false, editable: false, agg: true };
+      }
+      if (colItem.type === 'colGroupAgg') {
+        let num = 0, den = 0;
+        for (const opp of colItem.decks) {
+          const w = getVariantEffectiveWR(env, mode, pId, vId, opp.id).value;
+          const sh = Number(opp.share) || 0.001;
+          if (w !== null) { num += w * sh; den += sh; }
+        }
+        return { val: den > 0 ? round1(num / den) : null, isLockedMirror: false, editable: false, agg: true };
+      }
+    }
+    if (rowItem.type === 'group') {
+      const targetDecks = colItem.type === 'deck' ? [colItem.deck] : (colItem.type === 'colGroupAgg' ? colItem.decks : [colItem.parent]);
+      return { val: weightedAvgMatchup(env, mode, rowItem.decks, targetDecks), isLockedMirror: false, editable: false, agg: true };
+    }
+    return { val: null, isLockedMirror: false, editable: false };
+  }
+
   /* =====================================================================
-     5. UI描画：ヘッダー・環境シートバー・シェアステータス
+     5. UI描画：ヘッダー・環境シートバー
      ===================================================================== */
   function renderHeaderAndSheetBar() {
     const env = getActiveEnv();
-    const isSym = appState.mode === 'symmetric';
-    document.getElementById('btnModeSym').className = isSym ? 'active-sym' : '';
-    document.getElementById('btnModeAsym').className = !isSym ? 'active-asym' : '';
+    const isRank = appState.mode === 'rank';
+    document.getElementById('btnModeRank').className = isRank ? 'active-rank' : '';
+    document.getElementById('btnModeTourney').className = !isRank ? 'active-tourney' : '';
     updateUndoRedoButtons();
 
     const container = document.getElementById('envTabsContainer');
-    let html = appState.environments.map(e => `
-      <button type="button" class="sheet-tab ${e.id === env.id ? 'active' : ''}" data-env-id="${escapeHtml(e.id)}">
-        <span>${escapeHtml(e.name)}</span>
-      </button>
-    `).join('');
-    html += `<button type="button" id="btnAddEnv" class="sheet-add-btn">＋ 新規環境</button>`;
-    container.innerHTML = html;
+    container.innerHTML = appState.environments.map(e => `
+      <button type="button" class="sheet-tab ${e.id === env.id ? 'active' : ''}" data-env-id="${escapeHtml(e.id)}">${escapeHtml(e.name)}</button>
+    `).join('') + `<button type="button" id="btnAddEnv" class="sheet-add-btn">＋ 新規環境</button>`;
 
-    document.getElementById('envUpdatedInfo').textContent = `更新: ${env.updatedAt || '-'}`;
     document.getElementById('btnEnvDelete').disabled = appState.environments.length <= 1;
 
     const { totalShare, miscShare, isOver, overBy } = getShareSummary(env);
     const pill = document.getElementById('shareStatusPill');
     const banner = document.getElementById('shareErrorBanner');
     if (isOver) {
-      pill.className = 'share-status-pill error';
+      pill.className = 'share-pill error';
       pill.textContent = `シェア超過: ${totalShare.toFixed(1)}% (+${overBy.toFixed(1)}%)`;
-      document.getElementById('shareErrorText').textContent = `エラー: 環境シェア合計が 100% を超過しています（+${overBy.toFixed(1)}%）。100%以下に修正してください。`;
+      document.getElementById('shareErrorText').textContent = `環境シェアの合計が100%を超えています（現在 ${totalShare.toFixed(1)}%）。「設定」タブで調整してください。`;
       banner.classList.add('show');
     } else {
-      pill.className = 'share-status-pill';
+      pill.className = 'share-pill';
       pill.textContent = `シェア合計: ${totalShare.toFixed(1)}%（雑多: ${miscShare.toFixed(1)}%）`;
       banner.classList.remove('show');
     }
   }
 
   /* =====================================================================
-     6. UI描画：VIEW 1 相性表（ピボット対応）
+     6. UI描画：VIEW 1 相性表
      ===================================================================== */
+  function formatCellInner(val, isLockedMirror, delta = null) {
+    if (isLockedMirror) return `<span class="mu-main">M</span><span class="mu-sub">50%</span>`;
+    if (val === null) return `<span class="mu-main">?</span>`;
+    const lbl = getLabel(val);
+    const dStr = (delta !== null && delta !== 0) ? ` (${delta > 0 ? '+' : ''}${delta})` : '';
+    if (appState.displayMode === 'percent') return `<span class="mu-main">${val}%</span>${dStr ? `<span class="mu-sub">${dStr}</span>` : ''}`;
+    if (appState.displayMode === 'label') return `<span class="mu-main">${lbl}</span>${dStr ? `<span class="mu-sub">${dStr}</span>` : ''}`;
+    return `<span class="mu-main">${lbl}</span><span class="mu-sub">${val}%${dStr}</span>`;
+  }
+
   function renderPivotControls(env) {
     const p = env.pivot;
     const groupOpts = [
@@ -656,20 +1465,21 @@
       { v: 'variants', t: '派生を展開（親子グループ）' },
       ...env.fields.map(f => ({ v: `field:${f.id}`, t: `項目: ${f.name}` }))
     ];
+    const gHtml = groupOpts.map(o => `<option value="${escapeHtml(o.v)}">${escapeHtml(o.t)}</option>`).join('');
     const rgSel = document.getElementById('rowGroupSelect');
     const cgSel = document.getElementById('colGroupSelect');
-    const gHtml = groupOpts.map(o => `<option value="${escapeHtml(o.v)}">${escapeHtml(o.t)}</option>`).join('');
     rgSel.innerHTML = gHtml; cgSel.innerHTML = gHtml;
     if (!groupOpts.some(o => o.v === p.rowGroup)) p.rowGroup = 'none';
     if (!groupOpts.some(o => o.v === p.colGroup)) p.colGroup = 'none';
     rgSel.value = p.rowGroup; cgSel.value = p.colGroup;
 
     const rowSortOpts = [
-      { v: 'expectedWR', t: '期待勝率（加重平均）' },
+      { v: 'expectedWR', t: '期待勝率' },
       { v: 'share', t: '環境シェア(%)' },
+      { v: 'name', t: 'デッキ名' },
       ...env.fields.map(f => ({ v: f.id, t: f.name })),
-      { v: 'vsDeck', t: '特定相手への勝率 (vs 〇〇)' },
-      { v: 'manual', t: '手動順（ドラッグ対応）' }
+      { v: 'vsDeck', t: '特定相手への勝率' },
+      { v: 'manual', t: '手動順' }
     ];
     const rsSel = document.getElementById('rowSortSelect');
     rsSel.innerHTML = rowSortOpts.map(o => `<option value="${escapeHtml(o.v)}">${escapeHtml(o.t)}</option>`).join('');
@@ -688,11 +1498,12 @@
 
     const colSortOpts = [
       { v: 'sync', t: '行と同期' },
-      { v: 'expectedWR', t: '期待勝率（加重平均）' },
+      { v: 'expectedWR', t: '期待勝率' },
       { v: 'share', t: '環境シェア(%)' },
+      { v: 'name', t: 'デッキ名' },
       ...env.fields.map(f => ({ v: f.id, t: f.name })),
-      { v: 'vsDeck', t: '特定相手への勝率 (vs 〇〇)' },
-      { v: 'manual', t: '独立・手動順（ドラッグ対応）' }
+      { v: 'vsDeck', t: '特定相手への勝率' },
+      { v: 'manual', t: '手動順（独立）' }
     ];
     const csSel = document.getElementById('colSortSelect');
     csSel.innerHTML = colSortOpts.map(o => `<option value="${escapeHtml(o.v)}">${escapeHtml(o.t)}</option>`).join('');
@@ -716,7 +1527,7 @@
       const meta = getSummaryColMeta(env, sc.key);
       if (!meta) return '';
       return `
-        <div class="summary-chip ${sc.visible ? 'is-on' : 'is-off'}" draggable="true" data-sum-idx="${idx}" data-sum-key="${escapeHtml(sc.key)}">
+        <div class="summary-chip ${sc.visible ? '' : 'is-off'}" draggable="true" data-sum-idx="${idx}">
           <span class="drag-handle" title="ドラッグで順序変更">⠿</span>
           <label>
             <input type="checkbox" data-sum-vis="${escapeHtml(sc.key)}" ${sc.visible ? 'checked' : ''}>
@@ -732,65 +1543,49 @@
   function renderMatrixView() {
     const env = getActiveEnv();
     const mode = appState.mode;
-    const isSym = mode === 'symmetric';
+    const isRank = mode === 'rank';
     const { miscShare, isOver } = getShareSummary(env);
 
-    const mb = document.getElementById('modeBanner');
-    mb.className = `mode-banner ${isSym ? 'sym' : 'asym'}`;
-    mb.innerHTML = isSym
-      ? `<span>【大会（対称モード）】 (A, B) = x% 入力で (B, A) = (100-x)% 自動反転／ミラーM固定</span>`
-      : `<span>【ランクマ（非対称モード）】 行＝自分、列＝相手として独立入力／ミラーM固定</span>`;
-
+    document.getElementById('modeHintText').textContent = isRank
+      ? '【ランクマ】行＝自分・列＝相手で独立入力（ミラーも編集可）'
+      : '【大会】対称モード：(A, B)=x% 入力で (B, A)=(100-x)% 自動反転';
+    document.getElementById('btnCopyTourneyToRank').style.display = isRank ? 'inline-flex' : 'none';
     document.getElementById('displayModeSelect').value = appState.displayMode;
     renderPivotControls(env);
 
-    const table = document.getElementById('matrixTable');
+    const container = document.getElementById('matrixContainer');
     if (env.decks.length === 0) {
-      table.innerHTML = `<tbody><tr><td style="padding:48px 20px; text-align:center; color:var(--text-muted); line-height:1.8;">
-        <div style="font-size:14px; font-weight:700; color:var(--text-main); margin-bottom:6px;">デッキが登録されていません</div>
-        <div>「<strong>設定</strong>」タブからデッキを追加するか、ヘッダーの「<strong>読込</strong>」からJSONバックアップファイルを読み込んでください。</div>
-      </td></tr></tbody>`;
+      container.innerHTML = renderEmptyStateHtml();
       return;
     }
+
     const leftSumCols = env.pivot.summaryCols.filter(c => c.visible);
     const showMisc = env.pivot.showMiscCol !== false;
-    const rightSumCols = showMisc ? [{ key: 'miscWR' }] : [];
     const pivotRows = buildPivotRows(env);
     const { hasGroupHeader, topGroups, leafCols } = buildPivotCols(env);
     const rowSpanAttr = hasGroupHeader ? ' rowspan="2"' : '';
 
     let thead = '<thead>';
     if (hasGroupHeader) {
-      thead += '<tr class="col-group-row">';
+      thead += '<tr>';
       thead += `<th class="sticky-left deck-col-cell ${leftSumCols.length === 0 ? 'sticky-left-last' : ''}"${rowSpanAttr}>自分 ↓ / 相手 →</th>`;
       leftSumCols.forEach((sc, i) => {
         const meta = getSummaryColMeta(env, sc.key);
-        const cls = sc.key === 'expectedWR' ? 'col-header-wr' : (sc.key === 'miscWR' ? 'col-header-misc' : '');
+        const cls = sc.key === 'expectedWR' ? 'col-header-wr' : '';
         const last = i === leftSumCols.length - 1 ? 'sticky-left-last' : '';
-        const extra = sc.key === 'miscWR' ? `<br><span style="font-weight:500;">(残${isOver ? '超過' : miscShare + '%'})</span>` : '';
-        thead += `<th class="sticky-left ${cls} ${last}"${rowSpanAttr}>${escapeHtml(meta.name)}${extra}</th>`;
+        thead += `<th class="sticky-left ${cls} ${last}"${rowSpanAttr}>${escapeHtml(meta.name)}</th>`;
       });
       topGroups.forEach(g => {
         const btn = g.collapsible ? `<button type="button" class="toggle-btn" data-toggle-col="${escapeHtml(g.groupKey)}" style="margin-right:4px;">${g.collapsed ? '▶' : '▼'}</button>` : '';
-        thead += `<th colspan="${g.colspan}">${btn}${escapeHtml(g.label)} <span style="font-weight:500; opacity:0.8;">(${escapeHtml(g.sub)})</span></th>`;
+        thead += `<th colspan="${g.colspan}">${btn}${escapeHtml(g.label)} <span style="font-weight:500;">(${escapeHtml(g.sub)})</span></th>`;
       });
-      rightSumCols.forEach(sc => {
-        const meta = getSummaryColMeta(env, sc.key);
-        const cls = sc.key === 'expectedWR' ? 'col-header-wr' : (sc.key === 'miscWR' ? 'col-header-misc' : '');
-        const extra = sc.key === 'miscWR' ? `<br><span style="font-weight:500;">(残${isOver ? '超過' : miscShare + '%'})</span>` : '';
-        thead += `<th class="${cls}"${rowSpanAttr}>${escapeHtml(meta.name)}${extra}</th>`;
-      });
+      if (showMisc) thead += `<th class="sticky-right col-header-misc"${rowSpanAttr}>対雑多<br><span style="font-weight:500;">(残${isOver ? '超過' : miscShare + '%'})</span></th>`;
       thead += '</tr><tr class="col-sub-row">';
       leafCols.forEach(c => {
-        if (c.type === 'deck') {
-          thead += `<th class="col-header-deck" draggable="true" data-dnd-col="${escapeHtml(c.deck.id)}"><span class="drag-handle">⠿</span> ${escapeHtml(c.deck.name)}</th>`;
-        } else if (c.type === 'colBase') {
-          thead += `<th class="col-header-deck">ベース<br><span style="font-weight:500;">(${c.ratio}%)</span></th>`;
-        } else if (c.type === 'colVariant') {
-          thead += `<th class="col-header-deck">${escapeHtml(c.variant.name)}<br><span style="font-weight:500;">(${c.variant.ratio ?? 0}%)</span></th>`;
-        } else if (c.type === 'colGroupAgg') {
-          thead += `<th class="col-header-deck">グループ計</th>`;
-        }
+        if (c.type === 'deck') thead += `<th class="col-header-deck" draggable="true" data-dnd-col="${escapeHtml(c.deck.id)}"><span class="drag-handle">⠿</span> ${escapeHtml(c.deck.name)}</th>`;
+        else if (c.type === 'colBase') thead += `<th class="col-header-deck">ベース<br><span style="font-weight:500;">(${c.ratio}%)</span></th>`;
+        else if (c.type === 'colVariant') thead += `<th class="col-header-deck">${escapeHtml(c.variant.name)}<br><span style="font-weight:500;">(${c.variant.ratio ?? 0}%)</span></th>`;
+        else thead += `<th class="col-header-deck">グループ計</th>`;
       });
       thead += '</tr>';
     } else {
@@ -798,26 +1593,20 @@
       thead += `<th class="sticky-left deck-col-cell ${leftSumCols.length === 0 ? 'sticky-left-last' : ''}">自分 ↓ / 相手 →</th>`;
       leftSumCols.forEach((sc, i) => {
         const meta = getSummaryColMeta(env, sc.key);
-        const cls = sc.key === 'expectedWR' ? 'col-header-wr' : (sc.key === 'miscWR' ? 'col-header-misc' : '');
+        const cls = sc.key === 'expectedWR' ? 'col-header-wr' : '';
         const last = i === leftSumCols.length - 1 ? 'sticky-left-last' : '';
-        const extra = sc.key === 'miscWR' ? `<br><span style="font-weight:500;">(残${isOver ? '超過' : miscShare + '%'})</span>` : '';
-        thead += `<th class="sticky-left ${cls} ${last}">${escapeHtml(meta.name)}${extra}</th>`;
+        thead += `<th class="sticky-left ${cls} ${last}">${escapeHtml(meta.name)}</th>`;
       });
       leafCols.forEach(c => {
         thead += `<th class="col-header-deck" draggable="true" data-dnd-col="${escapeHtml(c.deck.id)}"><span class="drag-handle">⠿</span> ${escapeHtml(c.deck.name)}</th>`;
       });
-      rightSumCols.forEach(sc => {
-        const meta = getSummaryColMeta(env, sc.key);
-        const cls = sc.key === 'expectedWR' ? 'col-header-wr' : (sc.key === 'miscWR' ? 'col-header-misc' : '');
-        const extra = sc.key === 'miscWR' ? `<br><span style="font-weight:500;">(残${isOver ? '超過' : miscShare + '%'})</span>` : '';
-        thead += `<th class="${cls}">${escapeHtml(meta.name)}${extra}</th>`;
-      });
+      if (showMisc) thead += `<th class="sticky-right col-header-misc">対雑多<br><span style="font-weight:500;">(残${isOver ? '超過' : miscShare + '%'})</span></th>`;
       thead += '</tr>';
     }
     thead += '</thead>';
 
-    const renderSummaryCell = (rowItem, sc, isLeft, isLastLeft) => {
-      const stickyCls = isLeft ? `sticky-left ${isLastLeft ? 'sticky-left-last' : ''}` : '';
+    const renderLeftSummaryCell = (rowItem, sc, isLastLeft) => {
+      const stickyCls = `sticky-left ${isLastLeft ? 'sticky-left-last' : ''}`;
       if (sc.key === 'expectedWR') {
         let info;
         if (rowItem.type === 'deck') info = calcExpectedWR(env, mode, rowItem.deck.id);
@@ -846,7 +1635,6 @@
         }
         return `<td class="stat-col wr-col ${stickyCls}">${info.expectedWR.toFixed(1)}%${sub}</td>`;
       }
-
       if (sc.key === 'share') {
         if (rowItem.type === 'deck') return `<td class="stat-col ${stickyCls}">${Number(rowItem.deck.share || 0)}%</td>`;
         if (rowItem.type === 'variant') {
@@ -856,26 +1644,6 @@
         const sumS = round1(rowItem.decks.reduce((s, x) => s + (Number(x.share) || 0), 0));
         return `<td class="stat-col ${stickyCls}">${sumS}%</td>`;
       }
-
-      if (sc.key === 'miscWR') {
-        if (rowItem.type === 'deck') {
-          const v = getMiscWR(env, mode, rowItem.deck.id);
-          return `<td class="mu-cell ${getHeatmapClass(v, false)} ${stickyCls}" data-row="${escapeHtml(rowItem.deck.id)}" data-misc="1">${formatCellInner(v, false)}</td>`;
-        }
-        if (rowItem.type === 'variant') {
-          const eff = getVariantEffectiveWR(env, mode, rowItem.parent.id, rowItem.variant.id, '__misc__');
-          return `<td class="mu-cell ${getHeatmapClass(eff.value, false)} ${eff.isOverride ? '' : 'inherited-cell'} ${stickyCls}" data-var-parent="${escapeHtml(rowItem.parent.id)}" data-var-id="${escapeHtml(rowItem.variant.id)}" data-var-opp="__misc__">${formatCellInner(eff.value, false, eff.isOverride ? eff.delta : null)}</td>`;
-        }
-        let num = 0, den = 0;
-        for (const d of rowItem.decks) {
-          const v = getMiscWR(env, mode, d.id);
-          const sh = Number(d.share) > 0 ? Number(d.share) : 1;
-          if (v !== null) { num += v * sh; den += sh; }
-        }
-        const avg = den > 0 ? round1(num / den) : null;
-        return `<td class="mu-cell agg-cell ${getHeatmapClass(avg, false)} ${stickyCls}">${formatCellInner(avg, false)}</td>`;
-      }
-
       const f = env.fields.find(x => x.id === sc.key);
       if (rowItem.type === 'deck') {
         const val = rowItem.deck.values?.[sc.key];
@@ -883,6 +1651,25 @@
         return `<td class="stat-col ${stickyCls}">${escapeHtml(disp)}</td>`;
       }
       return `<td class="stat-col ${stickyCls}">-</td>`;
+    };
+
+    const renderMiscCell = (rowItem) => {
+      if (rowItem.type === 'deck') {
+        const v = getMiscWR(env, mode, rowItem.deck.id);
+        return `<td class="mu-cell sticky-right ${getHeatmapClass(v, false)}" data-row="${escapeHtml(rowItem.deck.id)}" data-misc="1">${formatCellInner(v, false)}</td>`;
+      }
+      if (rowItem.type === 'variant') {
+        const eff = getVariantEffectiveWR(env, mode, rowItem.parent.id, rowItem.variant.id, '__misc__');
+        return `<td class="mu-cell sticky-right ${getHeatmapClass(eff.value, false)} ${eff.isOverride ? '' : 'inherited-cell'}" data-var-parent="${escapeHtml(rowItem.parent.id)}" data-var-id="${escapeHtml(rowItem.variant.id)}" data-var-opp="__misc__">${formatCellInner(eff.value, false, eff.isOverride ? eff.delta : null)}</td>`;
+      }
+      let num = 0, den = 0;
+      for (const d of rowItem.decks) {
+        const v = getMiscWR(env, mode, d.id);
+        const sh = Number(d.share) > 0 ? Number(d.share) : 1;
+        if (v !== null) { num += v * sh; den += sh; }
+      }
+      const avg = den > 0 ? round1(num / den) : null;
+      return `<td class="mu-cell sticky-right agg-cell ${getHeatmapClass(avg, false)}">${formatCellInner(avg, false)}</td>`;
     };
 
     let tbody = '<tbody>';
@@ -899,15 +1686,15 @@
         tbody += `<th class="sticky-left deck-col-cell ${lastDeckSticky}"><div class="deck-name-wrap"><span class="drag-handle">⠿</span>${tBtn}<span class="deck-name-text" title="${escapeHtml(rItem.deck.name)}">${escapeHtml(rItem.deck.name)}</span></div></th>`;
       } else if (rItem.type === 'variant') {
         tbody += `<th class="sticky-left deck-col-cell ${lastDeckSticky}"><div class="deck-name-wrap"><span style="color:var(--text-muted);">└</span><span class="deck-name-text">${escapeHtml(rItem.variant.name)}</span><span class="variant-badge">${rItem.variant.ratio ?? 0}%</span></div></th>`;
-      } else if (rItem.type === 'group') {
+      } else {
         tbody += `<th class="sticky-left deck-col-cell ${lastDeckSticky}"><div class="deck-name-wrap"><button type="button" class="toggle-btn" data-toggle-row="${escapeHtml(rItem.groupKey)}">${rItem.collapsed ? '▶' : '▼'}</button><span class="deck-name-text">${escapeHtml(rItem.groupName)} (${rItem.decks.length})</span></div></th>`;
       }
 
-      leftSumCols.forEach((sc, i) => { tbody += renderSummaryCell(rItem, sc, true, i === leftSumCols.length - 1); });
+      leftSumCols.forEach((sc, i) => { tbody += renderLeftSummaryCell(rItem, sc, i === leftSumCols.length - 1); });
 
       for (const cItem of leafCols) {
         const res = evalPivotCell(env, mode, rItem, cItem);
-        const hm = getHeatmapClass(res.val, res.isMirror);
+        const hm = getHeatmapClass(res.val, res.isLockedMirror);
         const extraCls = [
           !res.editable ? (res.agg ? 'agg-cell' : 'locked-cell') : '',
           (res.editKind === 'variant' && !res.isOverride) ? 'inherited-cell' : ''
@@ -915,24 +1702,17 @@
         let dataAttrs = '';
         if (res.editable && res.editKind === 'matrix') dataAttrs = ` data-row="${escapeHtml(res.rowId)}" data-col="${escapeHtml(res.colId)}"`;
         else if (res.editable && res.editKind === 'variant') dataAttrs = ` data-var-parent="${escapeHtml(res.parentId)}" data-var-id="${escapeHtml(res.variantId)}" data-var-opp="${escapeHtml(res.oppKey)}"`;
-        tbody += `<td class="mu-cell ${hm} ${extraCls}"${dataAttrs}>${formatCellInner(res.val, res.isMirror, res.isOverride ? res.delta : null)}</td>`;
+        tbody += `<td class="mu-cell ${hm} ${extraCls}"${dataAttrs}>${formatCellInner(res.val, res.isLockedMirror, res.isOverride ? res.delta : null)}</td>`;
       }
 
-      rightSumCols.forEach(sc => { tbody += renderSummaryCell(rItem, sc, false, false); });
+      if (showMisc) tbody += renderMiscCell(rItem);
       tbody += '</tr>';
     }
-    table.innerHTML = thead + tbody + '</tbody>';
-    requestAnimationFrame(() => updateStickyLeftOffsets(table));
-  }
+    tbody += '</tbody>';
 
-  function formatCellInner(val, isMirror, delta = null) {
-    if (isMirror) return `<span class="mu-main">M</span><span class="mu-sub">50%</span>`;
-    if (val === null) return `<span class="mu-main">?</span>`;
-    const lbl = getLabel(val);
-    const dStr = (delta !== null && delta !== 0) ? ` (${delta > 0 ? '+' : ''}${delta})` : '';
-    if (appState.displayMode === 'percent') return `<span class="mu-main">${val}%</span>${dStr ? `<span class="mu-sub">${dStr}</span>` : ''}`;
-    if (appState.displayMode === 'label') return `<span class="mu-main">${lbl}</span>${dStr ? `<span class="mu-sub">${dStr}</span>` : ''}`;
-    return `<span class="mu-main">${lbl}</span><span class="mu-sub">${val}%${dStr}</span>`;
+    container.innerHTML = `<div class="table-scroll"><table class="matrix-table" id="matrixTable">${thead}${tbody}</table></div>`;
+    const tableEl = document.getElementById('matrixTable');
+    if (tableEl) requestAnimationFrame(() => updateStickyLeftOffsets(tableEl));
   }
 
   function updateStickyLeftOffsets(table) {
@@ -950,64 +1730,7 @@
   }
 
   /* =====================================================================
-     7. UI描画：VIEW 2 項目管理
-     ===================================================================== */
-  function renderManageView() {
-    const env = getActiveEnv();
-    const mode = appState.mode;
-    const { isOver } = getShareSummary(env);
-    document.getElementById('manageModeName').textContent = mode === 'symmetric' ? '大会' : 'ランクマ';
-
-    const deckTable = document.getElementById('deckManageTable');
-    let dHtml = '<thead><tr><th style="width:70px;">順序</th><th style="min-width:155px;">デッキ名</th><th style="width:90px;">環境シェア(%)</th><th style="width:95px;">対雑多勝率(%)</th>';
-    for (const f of env.fields) dHtml += `<th>${escapeHtml(f.name)}${f.unit ? ` (${escapeHtml(f.unit)})` : ''}</th>`;
-    dHtml += '<th style="width:60px; text-align:center;">削除</th></tr></thead><tbody>';
-
-    env.decks.forEach((d, idx) => {
-      const mVal = getMiscWR(env, mode, d.id);
-      dHtml += '<tr>';
-      dHtml += `<td style="white-space:nowrap;">
-        <button class="btn btn-xs btn-icon" type="button" data-deck-up="${escapeHtml(d.id)}" ${idx === 0 ? 'disabled' : ''}>↑</button>
-        <button class="btn btn-xs btn-icon" type="button" data-deck-down="${escapeHtml(d.id)}" ${idx === env.decks.length - 1 ? 'disabled' : ''}>↓</button>
-      </td>`;
-      dHtml += `<td><input class="cell-input" type="text" data-deck-name="${escapeHtml(d.id)}" value="${escapeHtml(d.name)}"></td>`;
-      dHtml += `<td><input class="cell-input ${isOver ? 'input-error' : ''}" type="number" min="0" max="100" step="0.5" data-deck-share="${escapeHtml(d.id)}" value="${d.share ?? 0}"></td>`;
-      dHtml += `<td><input class="cell-input" type="number" min="0" max="100" step="0.5" placeholder="?" data-deck-misc="${escapeHtml(d.id)}" value="${mVal !== null ? mVal : ''}"></td>`;
-      for (const f of env.fields) {
-        const val = d.values?.[f.id] ?? '';
-        const typeAttr = f.type === 'number' ? 'number" step="any' : 'text';
-        dHtml += `<td><input class="cell-input" type="${typeAttr}" data-deck-val="${escapeHtml(d.id)}" data-field-id="${escapeHtml(f.id)}" value="${escapeHtml(String(val))}"></td>`;
-      }
-      dHtml += `<td style="text-align:center;"><button class="btn btn-xs btn-danger" type="button" data-deck-del="${escapeHtml(d.id)}">削除</button></td></tr>`;
-    });
-    deckTable.innerHTML = dHtml + '</tbody>';
-
-    const fieldTable = document.getElementById('fieldManageTable');
-    let fHtml = '<thead><tr><th style="width:70px;">順序</th><th>項目名（リネーム可）</th><th style="width:105px;">型</th><th style="width:85px;">単位</th><th style="width:60px; text-align:center;">削除</th></tr></thead><tbody>';
-    if (env.fields.length === 0) {
-      fHtml += '<tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding:14px;">カスタム項目はありません。</td></tr>';
-    } else {
-      env.fields.forEach((f, idx) => {
-        fHtml += `<tr>
-          <td style="white-space:nowrap;">
-            <button class="btn btn-xs btn-icon" type="button" data-field-up="${escapeHtml(f.id)}" ${idx === 0 ? 'disabled' : ''}>↑</button>
-            <button class="btn btn-xs btn-icon" type="button" data-field-down="${escapeHtml(f.id)}" ${idx === env.fields.length - 1 ? 'disabled' : ''}>↓</button>
-          </td>
-          <td><input class="cell-input" type="text" data-field-rename="${escapeHtml(f.id)}" value="${escapeHtml(f.name)}"></td>
-          <td><select class="cell-input" data-field-type="${escapeHtml(f.id)}">
-            <option value="number" ${f.type === 'number' ? 'selected' : ''}>数値型</option>
-            <option value="text" ${f.type === 'text' ? 'selected' : ''}>テキスト型</option>
-          </select></td>
-          <td><input class="cell-input" type="text" placeholder="なし" data-field-unit="${escapeHtml(f.id)}" value="${escapeHtml(f.unit || '')}"></td>
-          <td style="text-align:center;"><button class="btn btn-xs btn-danger" type="button" data-field-del="${escapeHtml(f.id)}">削除</button></td>
-        </tr>`;
-      });
-    }
-    fieldTable.innerHTML = fHtml + '</tbody>';
-  }
-
-  /* =====================================================================
-     8. UI描画：VIEW 3 単体デッキ分析（階段状面積チャート・完全閲覧専用）
+     7. UI描画：VIEW 2 単体デッキ分析（閲覧専用・階段状面積チャート）
      ===================================================================== */
   function buildDetailData(env, mode, targetKey) {
     const { miscShare, isOver } = getShareSummary(env);
@@ -1030,226 +1753,201 @@
     for (const opp of env.decks) {
       const isMirror = !isVar && opp.id === parentId;
       const wr = isVar ? getVariantEffectiveWR(env, mode, parentId, varId, opp.id).value : getMatchupVal(env, mode, parentId, opp.id);
-      rows.push({
-        id: opp.id,
-        name: isMirror ? `${opp.name} (M)` : opp.name,
-        share: Number(opp.share) || 0,
-        wr,
-        isMirror,
-        isMisc: false
-      });
+      rows.push({ id: opp.id, name: isMirror ? `${opp.name} (M)` : opp.name, share: Number(opp.share) || 0, wr, isMirror, isMisc: false });
     }
     if (!isOver && miscShare > 0) {
       const mWR = isVar ? getVariantEffectiveWR(env, mode, parentId, varId, '__misc__').value : getMiscWR(env, mode, parentId);
       rows.push({ id: '__misc__', name: '雑多対面', share: miscShare, wr: mWR, isMirror: false, isMisc: true });
     }
 
-    // 勝率降順（未入力は最下段、シェア0%はさらに下）
     const activeEntered = rows.filter(r => r.share > 0 && r.wr !== null).sort((a, b) => b.wr - a.wr || b.share - a.share);
     const activeMissing = rows.filter(r => r.share > 0 && r.wr === null).sort((a, b) => b.share - a.share);
     const zeroShare = rows.filter(r => r.share <= 0).sort((a, b) => (b.wr ?? -1) - (a.wr ?? -1));
 
-    const winCnt = rows.filter(r => r.wr !== null && r.wr >= 55).length;
-    const evenCnt = rows.filter(r => r.wr !== null && r.wr >= 46 && r.wr < 55).length;
-    const loseCnt = rows.filter(r => r.wr !== null && r.wr < 46).length;
+    const favShare = round1(activeEntered.filter(r => r.wr >= 55).reduce((s, r) => s + r.share, 0));
+    const evenShare = round1(activeEntered.filter(r => r.wr >= 46 && r.wr < 55).reduce((s, r) => s + r.share, 0));
+    const unfavShare = round1(activeEntered.filter(r => r.wr < 46).reduce((s, r) => s + r.share, 0));
 
-    return { targetLabel, expInfo, isOver, miscShare, activeEntered, activeMissing, zeroShare, winCnt, evenCnt, loseCnt };
+    let topPos = null, topNeg = null;
+    for (const r of activeEntered) {
+      const delta50 = round2(((r.wr - 50) * r.share) / 100);
+      if (delta50 > 0 && (!topPos || delta50 > topPos.delta50)) topPos = { name: r.name, delta50 };
+      if (delta50 < 0 && (!topNeg || delta50 < topNeg.delta50)) topNeg = { name: r.name, delta50 };
+    }
+
+    return { targetLabel, expInfo, isOver, activeEntered, activeMissing, zeroShare, favShare, evenShare, unfavShare, topPos, topNeg };
   }
 
   function renderDetailView() {
     const env = getActiveEnv();
     const mode = appState.mode;
+    const sel = document.getElementById('detailDeckSelect');
+    const area = document.getElementById('detailContentArea');
+    document.getElementById('detailContextBadge').textContent = `${env.name} / ${mode === 'rank' ? 'ランクマ' : '大会'}`;
+
+    if (env.decks.length === 0) {
+      sel.innerHTML = '<option value="">（デッキ未登録）</option>';
+      area.innerHTML = renderEmptyStateHtml();
+      return;
+    }
+
     const options = [];
     env.decks.forEach(d => {
       options.push({ v: d.id, t: d.name });
       (env.variantsByDeck?.[d.id] || []).forEach(v => options.push({ v: `var:${d.id}:${v.id}`, t: `　└ ${d.name}【${v.name}】` }));
     });
-
-    const sel = document.getElementById('detailDeckSelect');
-    if (env.decks.length === 0) {
-      sel.innerHTML = '<option value="">（デッキ未登録）</option>';
-      document.getElementById('detailContextBadge').textContent = `${env.name} / ${mode === 'symmetric' ? '大会' : 'ランクマ'}`;
-      document.getElementById('detailKpiStrip').innerHTML = '';
-      document.getElementById('areaChartWrap').innerHTML = `<div style="padding:48px 16px; text-align:center; color:var(--text-muted); line-height:1.8;">
-        <div style="font-size:13.5px; font-weight:700; color:var(--text-main); margin-bottom:4px;">分析対象のデッキがありません</div>
-        <div>「<strong>設定</strong>」タブでデッキを追加するか、「<strong>読込</strong>」からJSONファイルを読み込んでください。</div>
-      </div>`;
-      document.getElementById('breakdownTable').innerHTML = '<tbody><tr><td style="text-align:center; padding:24px; color:var(--text-muted);">データなし</td></tr></tbody>';
-      return;
-    }
     sel.innerHTML = options.map(o => `<option value="${escapeHtml(o.v)}">${escapeHtml(o.t)}</option>`).join('');
-    if (!options.some(o => o.v === appState.detailTarget) && options.length) appState.detailTarget = options[0].v;
+    if (!options.some(o => o.v === appState.detailTarget)) appState.detailTarget = options[0].v;
     sel.value = appState.detailTarget;
 
-    document.getElementById('detailContextBadge').textContent = `${env.name} / ${mode === 'symmetric' ? '大会' : 'ランクマ'}`;
-
     const data = buildDetailData(env, mode, appState.detailTarget);
-    const { expInfo, isOver, activeEntered, activeMissing, zeroShare, winCnt, evenCnt, loseCnt } = data;
+    const { expInfo, isOver, activeEntered, activeMissing, zeroShare, favShare, evenShare, unfavShare, topPos, topNeg } = data;
+    const wrStr = expInfo.error ? '<span style="color:var(--danger);">ERR</span>' : (expInfo.expectedWR !== null ? `${expInfo.expectedWR.toFixed(1)}%` : '-');
 
-    // KPIバー
-    const wrStr = expInfo.error ? '<span style="color:#dc2626;">ERR (シェア超過)</span>' : (expInfo.expectedWR !== null ? `${expInfo.expectedWR.toFixed(1)}%` : '-');
-    const miscRow = [...activeEntered, ...activeMissing, ...zeroShare].find(r => r.isMisc);
-    const miscDisp = miscRow && miscRow.wr !== null ? `${miscRow.wr}%` : '-';
-    document.getElementById('detailKpiStrip').innerHTML = `
-      <div class="kpi-pill kpi-accent"><div class="kpi-pill-label">期待総合勝率</div><div class="kpi-pill-val">${wrStr}</div></div>
-      <div class="kpi-pill"><div class="kpi-pill-label">シェア網羅率</div><div class="kpi-pill-val">${expInfo.error ? '-' : expInfo.coverage.toFixed(1) + '%'}</div></div>
-      <div class="kpi-pill"><div class="kpi-pill-label">対雑多勝率</div><div class="kpi-pill-val">${miscDisp}</div></div>
-      <div class="kpi-pill"><div class="kpi-pill-label">有利(55%〜)</div><div class="kpi-pill-val" style="color:#7f1d1d;">${winCnt} 対面</div></div>
-      <div class="kpi-pill"><div class="kpi-pill-label">五分(46〜54%)</div><div class="kpi-pill-val" style="color:#334155;">${evenCnt} 対面</div></div>
-      <div class="kpi-pill"><div class="kpi-pill-label">不利(〜45%)</div><div class="kpi-pill-val" style="color:#1e3a8a;">${loseCnt} 対面</div></div>
-    `;
-
-    // 階段状面積チャート（SVG）
-    const chartWrap = document.getElementById('areaChartWrap');
+    let chartHtml = '';
     if (isOver) {
-      chartWrap.innerHTML = `<div style="padding:40px 16px; text-align:center; color:#dc2626; font-weight:700;">環境シェア合計が100%を超過しているため面積チャートを描画できません。「設定」で修正してください。</div>`;
+      chartHtml = `<div style="padding:36px 16px; text-align:center; color:var(--danger); font-weight:700;">環境シェア合計が100%を超過しているため描画できません。「設定」タブで修正してください。</div>`;
     } else {
-      const svgW = 620, padL = 36, padR = 16, padT = 30, padB = 26;
-      const plotW = svgW - padL - padR;
-      const plotH = 380;
-      const svgH = padT + plotH + padB;
-
+      const svgW = 620, padL = 36, padR = 16, padT = 30, padB = 26, plotW = svgW - padL - padR, plotH = 360, svgH = padT + plotH + padB;
       const bands = [...activeEntered, ...activeMissing];
       const totalBandShare = bands.reduce((s, b) => s + b.share, 0) || 100;
       const cov = expInfo.coverage || 100;
 
       let svg = `<svg viewBox="0 0 ${svgW} ${svgH}" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <pattern id="diagHatch" width="8" height="8" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
-            <rect width="8" height="8" fill="#f8fafc"/>
-            <line x1="0" y1="0" x2="0" y2="8" stroke="#cbd5e1" stroke-width="2"/>
-          </pattern>
-        </defs>`;
+        <defs><pattern id="diagHatch" width="8" height="8" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+          <rect width="8" height="8" fill="#f8fafc"/><line x1="0" y1="0" x2="0" y2="8" stroke="#cbd5e1" stroke-width="2"/>
+        </pattern></defs>
+        <rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>`;
 
-      // 外枠背景（敗北領域）
-      svg += `<rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>`;
-
-      // 横軸目盛り（0%, 25%, 50%, 75%, 100%）
       [0, 25, 50, 75, 100].forEach(pct => {
         const x = padL + (plotW * pct) / 100;
-        svg += `<line x1="${x}" y1="${padT}" x2="${x}" y2="${padT + plotH}" stroke="#e2e8f0" stroke-width="1"/>`;
-        svg += `<text x="${x}" y="${padT + plotH + 16}" text-anchor="middle" font-size="10.5" fill="#64748b" font-weight="600">${pct}%</text>`;
+        svg += `<line x1="${x}" y1="${padT}" x2="${x}" y2="${padT + plotH}" stroke="#e2e8f0" stroke-width="1"/>
+          <text x="${x}" y="${padT + plotH + 16}" text-anchor="middle" font-size="10.5" fill="#64748b" font-weight="600">${pct}%</text>`;
       });
-
-      // 縦軸ラベル（シェア%）
       [0, 50, 100].forEach(pct => {
         const y = padT + (plotH * pct) / 100;
         svg += `<text x="${padL - 6}" y="${y + 4}" text-anchor="end" font-size="10" fill="#64748b">${pct}%</text>`;
       });
 
-      // 各対面の帯を描画
       let curY = padT;
       bands.forEach(b => {
         const bh = (plotH * b.share) / totalBandShare;
         const isMissing = b.wr === null;
         const barW = isMissing ? plotW : (plotW * b.wr) / 100;
-        const col = getHeatmapHex(b.wr, b.isMirror);
-        const contrib = !isMissing && cov > 0 ? round2((b.wr * b.share) / cov) : null;
-        const vs50 = !isMissing && cov > 0 ? round2(((b.wr - 50) * b.share) / cov) : null;
+        const col = getHeatmapHex(b.wr, false);
+        const contrib = !isMissing && cov > 0 ? round2((b.wr * b.share) / 100) : null;
+        const vs50 = !isMissing && cov > 0 ? round2(((b.wr - 50) * b.share) / 100) : null;
 
         svg += `<g class="area-band" data-tip-name="${escapeHtml(b.name)}" data-tip-share="${b.share}" data-tip-wr="${isMissing ? '' : b.wr}" data-tip-contrib="${contrib ?? ''}" data-tip-vs50="${vs50 ?? ''}">`;
-        // 帯全体のホバー当たり判定＋区切り線
         svg += `<rect x="${padL}" y="${curY}" width="${plotW}" height="${bh}" fill="${isMissing ? 'url(#diagHatch)' : 'transparent'}" stroke="#e2e8f0" stroke-width="0.8"/>`;
-        if (!isMissing) {
-          svg += `<rect x="${padL}" y="${curY}" width="${barW}" height="${bh}" fill="${col.bg}" stroke="#ffffff" stroke-width="0.8"/>`;
-        }
-
-        // 帯ラベル（高さ13px以上ならテキスト表示）
+        if (!isMissing) svg += `<rect x="${padL}" y="${curY}" width="${barW}" height="${bh}" fill="${col.bg}" stroke="#ffffff" stroke-width="0.8"/>`;
         if (bh >= 13) {
-          const labelTxt = isMissing ? `${b.name} (${b.share}%) 未入力` : `${b.name}  ${b.share}% / ${b.wr}%`;
+          const txt = isMissing ? `${b.name} (${b.share}%) 未入力` : `${b.name}  ${b.share}% / ${b.wr}%`;
           const cy = curY + bh / 2 + 3.5;
-          const fSize = bh >= 20 ? 11 : 9.5;
-          if (!isMissing && barW >= 145) {
-            svg += `<text x="${padL + 7}" y="${cy}" font-size="${fSize}" font-weight="700" fill="${col.fg}">${escapeHtml(labelTxt)}</text>`;
-          } else if (!isMissing) {
-            // バーが狭い場合は右側の余白スペースに表示
-            svg += `<text x="${padL + barW + 6}" y="${cy}" font-size="${fSize}" font-weight="700" fill="#334155">${escapeHtml(labelTxt)}</text>`;
-          } else {
-            svg += `<text x="${padL + 7}" y="${cy}" font-size="${fSize}" font-weight="600" fill="#64748b">${escapeHtml(labelTxt)}</text>`;
-          }
+          const fs = bh >= 20 ? 11 : 9.5;
+          if (!isMissing && barW >= 145) svg += `<text x="${padL + 7}" y="${cy}" font-size="${fs}" font-weight="700" fill="${col.fg}">${escapeHtml(txt)}</text>`;
+          else svg += `<text x="${padL + (isMissing ? 7 : barW + 6)}" y="${cy}" font-size="${fs}" font-weight="700" fill="${isMissing ? '#64748b' : '#334155'}">${escapeHtml(txt)}</text>`;
         }
         svg += `</g>`;
         curY += bh;
       });
 
-      // 50% 基準破線
       const x50 = padL + plotW * 0.5;
-      svg += `<line x1="${x50}" y1="${padT}" x2="${x50}" y2="${padT + plotH}" stroke="#64748b" stroke-width="1.3" stroke-dasharray="4 3" pointer-events="none"/>`;
-      svg += `<text x="${x50}" y="${padT - 7}" text-anchor="middle" font-size="10" font-weight="700" fill="#64748b">50%</text>`;
+      svg += `<line x1="${x50}" y1="${padT}" x2="${x50}" y2="${padT + plotH}" stroke="#64748b" stroke-width="1.3" stroke-dasharray="4 3" pointer-events="none"/>
+        <text x="${x50}" y="${padT - 7}" text-anchor="middle" font-size="10" font-weight="700" fill="#64748b">50%</text>`;
 
-      // 期待総合勝率ライン（青実線＋上部ラベル）
       if (expInfo.expectedWR !== null) {
         const xExp = padL + (plotW * expInfo.expectedWR) / 100;
-        svg += `<line x1="${xExp}" y1="${padT - 3}" x2="${xExp}" y2="${padT + plotH}" stroke="#2563eb" stroke-width="2.2" pointer-events="none"/>`;
         const anchor = expInfo.expectedWR > 82 ? 'end' : (expInfo.expectedWR < 18 ? 'start' : 'middle');
-        svg += `<text x="${xExp}" y="${padT - 10}" text-anchor="${anchor}" font-size="11.5" font-weight="800" fill="#2563eb">総合勝率 ${expInfo.expectedWR.toFixed(1)}%</text>`;
+        svg += `<line x1="${xExp}" y1="${padT - 3}" x2="${xExp}" y2="${padT + plotH}" stroke="#2563eb" stroke-width="2.2" pointer-events="none"/>
+          <text x="${xExp}" y="${padT - 10}" text-anchor="${anchor}" font-size="11.5" font-weight="800" fill="#2563eb">総合勝率 ${expInfo.expectedWR.toFixed(1)}%</text>`;
       }
-
       svg += `</svg>`;
-      chartWrap.innerHTML = svg;
+      chartHtml = `<div class="area-chart-wrap" id="areaChartWrap">${svg}</div>`;
     }
 
-    // 右側：構成内訳サマリー表（閲覧専用）
-    const cov = expInfo.coverage || 100;
     const allRows = [...activeEntered, ...activeMissing, ...zeroShare];
-    let tHtml = `<thead><tr><th>対面</th><th>シェア</th><th>勝率</th><th>寄与</th><th>50%比</th></tr></thead><tbody>`;
-    allRows.forEach(r => {
-      const hm = getHeatmapClass(r.wr, r.isMirror);
+    let tRows = allRows.map(r => {
+      const hm = getHeatmapClass(r.wr, false);
       const isZero = r.share <= 0;
-      const contrib = (!isOver && !isZero && r.wr !== null && cov > 0) ? round2((r.wr * r.share) / cov) : null;
-      const vs50 = (!isOver && !isZero && r.wr !== null && cov > 0) ? round2(((r.wr - 50) * r.share) / cov) : null;
+      const contrib = (!isOver && !isZero && r.wr !== null) ? round2((r.wr * r.share) / 100) : null;
+      const vs50 = (!isOver && !isZero && r.wr !== null) ? round2(((r.wr - 50) * r.share) / 100) : null;
       const vsCls = vs50 === null ? '' : (vs50 > 0 ? 'delta-pos' : (vs50 < 0 ? 'delta-neg' : ''));
-      tHtml += `<tr class="${isZero ? 'zero-share-row' : ''}">
-        <td style="font-weight:600; max-width:130px; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(r.name)}</td>
+      return `<tr class="${isZero ? 'zero-share-row' : ''}">
+        <td style="font-weight:600; max-width:130px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(r.name)}</td>
         <td>${r.share}%</td>
         <td><span class="wr-chip ${hm}">${r.wr !== null ? r.wr + '%' : '?'}</span></td>
         <td>${contrib !== null ? '+' + contrib.toFixed(1) + '%' : '-'}</td>
         <td class="${vsCls}">${vs50 !== null ? (vs50 >= 0 ? '+' : '') + vs50.toFixed(1) + '%' : '-'}</td>
       </tr>`;
-    });
-    document.getElementById('breakdownTable').innerHTML = tHtml + '</tbody>';
+    }).join('');
+
+    area.innerHTML = `
+      <div class="kpi-strip">
+        <div class="kpi-pill kpi-accent"><div class="kpi-pill-label">期待総合勝率</div><div class="kpi-pill-val">${wrStr}</div></div>
+        <div class="kpi-pill"><div class="kpi-pill-label">メタ網羅率</div><div class="kpi-pill-val">${expInfo.error ? '-' : expInfo.coverage.toFixed(1) + '%'}</div></div>
+        <div class="kpi-pill"><div class="kpi-pill-label">有利帯シェア(55%〜)</div><div class="kpi-pill-val" style="color:#b91c1c;">${favShare}%</div></div>
+        <div class="kpi-pill"><div class="kpi-pill-label">五分帯シェア(46〜54%)</div><div class="kpi-pill-val">${evenShare}%</div></div>
+        <div class="kpi-pill"><div class="kpi-pill-label">不利帯シェア(〜45%)</div><div class="kpi-pill-val" style="color:#1d4ed8;">${unfavShare}%</div></div>
+      </div>
+      <div class="analysis-grid">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">期待総合勝率 面積構成図（閲覧専用）</h3>
+              <div class="card-sub">高さ＝相手シェア、横幅＝勝率（降順）。長方形全体に対する色付き面積の割合＝総合勝率です。</div>
+            </div>
+          </div>
+          ${chartHtml}
+        </div>
+        <div class="card">
+          <div class="card-header"><h3 class="card-title">構成内訳サマリー</h3></div>
+          <div style="font-size:11.5px; margin-bottom:8px; display:flex; flex-direction:column; gap:3px;">
+            <div>最大プラス寄与: <strong class="delta-pos">${topPos ? `${escapeHtml(topPos.name)} (+${topPos.delta50.toFixed(2)}%)` : 'なし'}</strong></div>
+            <div>最大マイナス要因: <strong class="delta-neg">${topNeg ? `${escapeHtml(topNeg.name)} (${topNeg.delta50.toFixed(2)}%)` : 'なし'}</strong></div>
+          </div>
+          <div style="max-height:330px; overflow-y:auto;">
+            <table class="breakdown-table">
+              <thead><tr><th>対面</th><th>シェア</th><th>勝率</th><th>寄与</th><th>50%比</th></tr></thead>
+              <tbody>${tRows}</tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    `;
   }
 
   /* =====================================================================
-     9. UI描画：VIEW 4 派生比較
+     8. UI描画：VIEW 3 派生比較
      ===================================================================== */
   function renderLabView() {
     const env = getActiveEnv();
     const mode = appState.mode;
     const { miscShare, isOver: shareOver } = getShareSummary(env);
-
     const parentSel = document.getElementById('labParentSelect');
+    const area = document.getElementById('labContentArea');
+
     if (env.decks.length === 0) {
       parentSel.innerHTML = '<option value="">（デッキ未登録）</option>';
       document.getElementById('labRatioStatus').className = 'ratio-pill';
       document.getElementById('labRatioStatus').textContent = '比率合計: 0%';
-      document.getElementById('labMatrixTable').innerHTML = `<tbody><tr><td style="padding:44px 20px; text-align:center; color:var(--text-muted); line-height:1.8;">
-        <div style="font-size:13.5px; font-weight:700; color:var(--text-main); margin-bottom:4px;">派生比較するデッキがありません</div>
-        <div>「<strong>設定</strong>」タブでデッキを追加するか、「<strong>読込</strong>」からJSONファイルを読み込んでください。</div>
-      </td></tr></tbody>`;
-      document.getElementById('wfBaseSelect').innerHTML = '';
-      document.getElementById('wfTargetSelect').innerHTML = '';
-      document.getElementById('wfSummaryText').textContent = '';
-      document.getElementById('wfChartContainer').innerHTML = '';
-      document.getElementById('simSlidersArea').innerHTML = '';
-      document.getElementById('simResultsArea').innerHTML = '';
+      area.innerHTML = renderEmptyStateHtml();
       return;
     }
+
     parentSel.innerHTML = env.decks.map(d => {
       const cnt = (env.variantsByDeck?.[d.id] || []).length;
       return `<option value="${escapeHtml(d.id)}">${escapeHtml(d.name)}${cnt > 0 ? ` (${cnt}派生)` : ''}</option>`;
     }).join('');
-    if (!env.decks.some(d => d.id === appState.labParentId) && env.decks.length) appState.labParentId = env.decks[0].id;
+    if (!env.decks.some(d => d.id === appState.labParentId)) appState.labParentId = env.decks[0].id;
     parentSel.value = appState.labParentId;
 
     const parent = env.decks.find(d => d.id === appState.labParentId);
-    if (!parent) return;
-
     const variants = env.variantsByDeck?.[parent.id] || [];
     const ratioInfo = getVariantRatioSummary(env, parent.id);
     const rPill = document.getElementById('labRatioStatus');
     rPill.className = `ratio-pill ${ratioInfo.isOver ? 'error' : ''}`;
-    rPill.textContent = ratioInfo.isOver ? `比率超過: ${ratioInfo.totalRatio}% (+${ratioInfo.overBy}%)` : `比率合計: ${ratioInfo.totalRatio}%（ベース: ${ratioInfo.baseRatio}%）`;
+    rPill.textContent = ratioInfo.isOver ? `比率超過: ${ratioInfo.totalRatio}% (+${ratioInfo.overBy}%)` : `比率合計: ${ratioInfo.totalRatio}%（ベース補完: ${ratioInfo.baseRatio}%）`;
 
     const baseExp = calcExpectedWR(env, mode, parent.id);
     const varExps = variants.map(v => ({ id: v.id, exp: calcVariantExpectedWR(env, mode, parent.id, v.id) }));
@@ -1260,10 +1958,9 @@
     }
 
     const cols = [...env.decks].sort((a, b) => (Number(b.share) || 0) - (Number(a.share) || 0));
-    const table = document.getElementById('labMatrixTable');
-    let thead = '<thead><tr><th class="sticky-left deck-col-cell sticky-left-last" style="min-width:205px;">型（派生）・比率・メモ</th>';
+    let thead = '<thead><tr><th class="sticky-left deck-col-cell sticky-left-last" style="min-width:205px;">派生型・使用比率・メモ</th>';
     for (const c of cols) thead += `<th class="col-header-deck">${escapeHtml(c.name)}<br><span style="font-weight:500;">(${c.share ?? 0}%)</span></th>`;
-    thead += `<th class="col-header-misc">対雑多<br>(${shareOver ? '超過' : miscShare + '%'})</th><th class="col-header-wr">期待勝率<br>(ベース比Δ)</th><th style="min-width:120px;">操作</th></tr></thead>`;
+    thead += `<th class="col-header-misc">対雑多<br>(${shareOver ? '超過' : miscShare + '%'})</th><th class="col-header-wr">期待勝率<br>(ベース比)</th><th style="min-width:125px;">操作</th></tr></thead>`;
 
     let tbody = '<tbody>';
     tbody += `<tr><th class="sticky-left deck-col-cell sticky-left-last">
@@ -1272,16 +1969,16 @@
     </th>`;
     for (const c of cols) {
       const val = getMatchupVal(env, mode, parent.id, c.id);
-      tbody += `<td class="${getHeatmapClass(val, c.id === parent.id)}" style="font-weight:700;">${val !== null ? val + '%' : '?'}</td>`;
+      tbody += `<td class="${getHeatmapClass(val, c.id === parent.id && mode === 'tourney')}" style="font-weight:700;">${val !== null ? val + '%' : '?'}</td>`;
     }
     const baseMisc = getMiscWR(env, mode, parent.id);
     tbody += `<td class="${getHeatmapClass(baseMisc, false)}" style="font-weight:700;">${baseMisc !== null ? baseMisc + '%' : '?'}</td>`;
-    tbody += `<td class="stat-col wr-col ${baseExp.error ? 'wr-err' : ''}">${baseExp.error ? '超過' : (baseExp.expectedWR !== null ? baseExp.expectedWR.toFixed(2) + '%' : '-')}</td>`;
-    tbody += `<td style="font-size:11px; color:var(--text-muted);">基準行</td></tr>`;
+    tbody += `<td class="stat-col wr-col ${baseExp.error ? 'wr-err' : ''}">${baseExp.error ? 'ERR' : (baseExp.expectedWR !== null ? baseExp.expectedWR.toFixed(2) + '%' : '-')}</td>`;
+    tbody += `<td style="font-size:11px; color:var(--text-muted);">メイン表の値</td></tr>`;
 
     variants.forEach((v, idx) => {
       const vExp = varExps[idx].exp;
-      const diffFromBase = (!vExp.error && !baseExp.error && vExp.expectedWR !== null && baseExp.expectedWR !== null) ? round2(vExp.expectedWR - baseExp.expectedWR) : null;
+      const diff = (!vExp.error && !baseExp.error && vExp.expectedWR !== null && baseExp.expectedWR !== null) ? round2(vExp.expectedWR - baseExp.expectedWR) : null;
       tbody += `<tr><th class="sticky-left deck-col-cell sticky-left-last" style="padding:6px 8px;">
         <div style="display:flex; align-items:center; gap:4px; margin-bottom:4px;">
           <input class="input" type="text" data-var-name="${escapeHtml(v.id)}" value="${escapeHtml(v.name)}" style="padding:2px 6px; font-size:12px; font-weight:700; width:115px;">
@@ -1302,15 +1999,15 @@
       const effM = getVariantEffectiveWR(env, mode, parent.id, v.id, '__misc__');
       tbody += `<td class="mu-cell ${getHeatmapClass(effM.value, false)} ${effM.isOverride ? '' : 'inherited-cell'}" data-lab-var="${escapeHtml(v.id)}" data-lab-opp="__misc__">${formatCellInner(effM.value, false, effM.isOverride ? effM.delta : null)}</td>`;
 
-      if (vExp.error) tbody += `<td class="stat-col wr-col wr-err">超過</td>`;
+      if (vExp.error) tbody += `<td class="stat-col wr-col wr-err">ERR</td>`;
       else if (vExp.expectedWR === null) tbody += `<td class="stat-col wr-col">-</td>`;
       else {
-        const dHtml = diffFromBase !== null ? `<span class="wr-sub ${diffFromBase >= 0 ? 'delta-pos' : 'delta-neg'}">(${diffFromBase >= 0 ? '+' : ''}${diffFromBase.toFixed(2)}%)</span>` : '';
+        const dHtml = diff !== null ? `<span class="wr-sub ${diff >= 0 ? 'delta-pos' : 'delta-neg'}">(${diff >= 0 ? '+' : ''}${diff.toFixed(2)}%)</span>` : '';
         tbody += `<td class="stat-col wr-col">${vExp.expectedWR.toFixed(2)}%${dHtml}</td>`;
       }
 
       tbody += `<td><div style="display:flex; flex-direction:column; gap:4px;">
-        <button class="btn btn-xs btn-primary" type="button" data-apply-var="${escapeHtml(v.id)}">👑 メイン反映</button>
+        <button class="btn btn-xs btn-primary" type="button" data-apply-var="${escapeHtml(v.id)}">👑 メイン表へ反映</button>
         <button class="btn btn-xs btn-danger" type="button" data-del-var="${escapeHtml(v.id)}">削除</button>
       </div></td></tr>`;
     });
@@ -1318,16 +2015,41 @@
     const mixExp = calcMixExpectedWR(env, mode, parent.id);
     const mixDiff = (!mixExp.error && !baseExp.error && mixExp.expectedWR !== null && baseExp.expectedWR !== null) ? round2(mixExp.expectedWR - baseExp.expectedWR) : null;
     tbody += `<tr class="lab-row-mix"><th class="sticky-left deck-col-cell sticky-left-last">
-      <div class="deck-name-text" style="color:#1d4ed8;">📊 比率ミックス（加重平均）</div>
+      <div class="deck-name-text" style="color:var(--primary-hover);">📊 比率ミックス（環境分布平均）</div>
       <div style="font-size:10.5px; color:var(--text-muted); font-weight:500;">${ratioInfo.isOver ? '比率超過エラー' : `派生${ratioInfo.totalRatio}% + ベース${ratioInfo.baseRatio}%`}</div>
     </th>`;
     for (const c of cols) { const mw = getMixEffectiveWR(env, mode, parent.id, c.id); tbody += `<td>${ratioInfo.isOver ? '-' : (mw !== null ? mw + '%' : '?')}</td>`; }
     const mm = getMixEffectiveWR(env, mode, parent.id, '__misc__');
     tbody += `<td>${ratioInfo.isOver ? '-' : (mm !== null ? mm + '%' : '?')}</td>`;
-    if (mixExp.error) tbody += `<td class="stat-col wr-col wr-err">${mixExp.reason === 'ratio' ? '比率超過' : 'シェア超過'}</td>`;
+    if (mixExp.error) tbody += `<td class="stat-col wr-col wr-err">ERR</td>`;
     else tbody += `<td class="stat-col wr-col">${mixExp.expectedWR !== null ? mixExp.expectedWR.toFixed(2) + '%' : '-'}${mixDiff !== null ? `<span class="wr-sub ${mixDiff >= 0 ? 'delta-pos' : 'delta-neg'}">(${mixDiff >= 0 ? '+' : ''}${mixDiff.toFixed(2)}%)</span>` : ''}</td>`;
-    tbody += `<td><button class="btn btn-xs btn-success" type="button" id="btnApplyMixToMain" ${ratioInfo.isOver ? 'disabled' : ''}>📊 ミックス反映</button></td></tr>`;
-    table.innerHTML = thead + tbody + '</tbody>';
+    tbody += `<td><button class="btn btn-xs btn-success" type="button" id="btnApplyMixToMain" ${ratioInfo.isOver ? 'disabled' : ''}>${mode === 'rank' ? '相手列のみ比率ミックスで更新' : '📊 ミックス反映'}</button></td></tr></tbody>`;
+
+    area.innerHTML = `
+      <div class="table-scroll"><table class="matrix-table" id="labMatrixTable">${thead}${tbody}</table></div>
+      <div class="lab-sub-grid">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">寄与度分解（Δw × シェア）</h3>
+            <div style="display:flex; gap:5px; align-items:center; flex-wrap:wrap;">
+              <select id="wfBaseSelect" class="select"></select>
+              <span style="font-size:11px;">→</span>
+              <select id="wfTargetSelect" class="select"></select>
+            </div>
+          </div>
+          <div id="wfSummaryText" style="font-size:12px; margin-bottom:8px;"></div>
+          <div id="wfChartContainer"></div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">メタシェア変動シミュレーター</h3>
+            <button type="button" id="btnSimReset" class="btn btn-xs">スライダー初期化</button>
+          </div>
+          <div id="simSlidersArea"></div>
+          <div id="simResultsArea" style="margin-top:10px;"></div>
+        </div>
+      </div>
+    `;
 
     renderWaterfallPanel(env, mode, parent, variants, cols, miscShare, shareOver);
     renderSimulatorPanel(env, mode, parent, variants);
@@ -1336,6 +2058,7 @@
   function renderWaterfallPanel(env, mode, parent, variants, cols, miscShare, shareOver) {
     const baseSel = document.getElementById('wfBaseSelect');
     const targetSel = document.getElementById('wfTargetSelect');
+    if (!baseSel || !targetSel) return;
     const choices = [{ id: '__base__', name: `ベース（${parent.name}）` }, ...variants.map(v => ({ id: v.id, name: v.name }))];
     const optHtml = choices.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`).join('');
     baseSel.innerHTML = optHtml; targetSel.innerHTML = optHtml;
@@ -1344,12 +2067,12 @@
     baseSel.value = appState.wfBaseId; targetSel.value = appState.wfTargetId;
 
     const getRowWR = (cid, oppKey) => cid === '__base__'
-      ? (oppKey === '__misc__' ? getMiscWR(env, mode, parent.id) : (oppKey === parent.id ? 50 : getMatchupVal(env, mode, parent.id, oppKey)))
+      ? (oppKey === '__misc__' ? getMiscWR(env, mode, parent.id) : getMatchupVal(env, mode, parent.id, oppKey))
       : getVariantEffectiveWR(env, mode, parent.id, cid, oppKey).value;
 
     const container = document.getElementById('wfChartContainer');
     const summaryEl = document.getElementById('wfSummaryText');
-    if (shareOver) { summaryEl.innerHTML = `<span style="color:#dc2626;">シェア超過のため計算できません。</span>`; container.innerHTML = ''; return; }
+    if (shareOver) { summaryEl.innerHTML = `<span style="color:var(--danger);">シェア超過のため計算できません。</span>`; container.innerHTML = ''; return; }
 
     const rows = []; let total = 0;
     for (const c of cols) {
@@ -1389,54 +2112,123 @@
   }
 
   function renderSimulatorPanel(env, mode, parent, variants) {
+    const slidersEl = document.getElementById('simSlidersArea');
+    const resultsEl = document.getElementById('simResultsArea');
+    if (!slidersEl || !resultsEl) return;
+
     const topDecks = [...env.decks].sort((a, b) => (Number(b.share) || 0) - (Number(a.share) || 0)).slice(0, 6);
-    const normalize = document.getElementById('simNormalizeCheck').checked;
-    const rawMap = {}; let sum = 0;
+    const customShares = {}; let sum = 0;
     for (const d of env.decks) {
       const val = Math.max(0, round1((Number(d.share) || 0) + (simDeltas[d.id] || 0)));
-      rawMap[d.id] = val; sum += val;
+      customShares[d.id] = val; sum += val;
     }
-    const customShares = {};
-    if (normalize && sum > 0) {
-      for (const d of env.decks) customShares[d.id] = round2((rawMap[d.id] / sum) * 100);
-      customShares.__misc__ = 0;
-    } else {
-      for (const d of env.decks) customShares[d.id] = rawMap[d.id];
-      customShares.__misc__ = round1(Math.max(0, 100 - sum));
-    }
+    customShares.__misc__ = round1(Math.max(0, 100 - sum));
 
-    document.getElementById('simSlidersArea').innerHTML = `<div style="font-size:11.5px; font-weight:700; color:var(--text-sub); margin-bottom:6px;">上位デッキのシェア増減（元データ非変更）</div>` +
-      topDecks.map(d => {
-        const delta = simDeltas[d.id] || 0;
-        return `<div class="sim-slider-row">
-          <span style="font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(d.name)}</span>
-          <input type="range" min="-15" max="15" step="1" value="${delta}" data-sim-deck="${escapeHtml(d.id)}">
-          <span style="text-align:right; font-weight:700;">${customShares[d.id].toFixed(1)}% <span style="font-size:10px; color:var(--text-muted);">(${delta >= 0 ? '+' : ''}${delta})</span></span>
-        </div>`;
-      }).join('') + `<div style="font-size:11px; color:var(--text-muted); margin-top:4px;">仮環境 雑多シェア: <strong>${customShares.__misc__.toFixed(1)}%</strong></div>`;
+    slidersEl.innerHTML = topDecks.map(d => {
+      const delta = simDeltas[d.id] || 0;
+      return `<div class="sim-slider-row">
+        <span style="font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(d.name)}</span>
+        <input type="range" min="-15" max="15" step="1" value="${delta}" data-sim-deck="${escapeHtml(d.id)}">
+        <span style="text-align:right; font-weight:700;">${customShares[d.id].toFixed(1)}% <span style="font-size:10px; color:var(--text-muted);">(${delta >= 0 ? '+' : ''}${delta})</span></span>
+      </div>`;
+    }).join('') + `<div style="font-size:11px; color:var(--text-muted);">仮環境 雑多シェア: <strong>${customShares.__misc__.toFixed(1)}%</strong></div>`;
 
     const candidates = [
       { name: `ベース（${parent.name}）`, wr: calcExpectedWR(env, mode, parent.id, customShares).expectedWR },
       ...variants.map(v => ({ name: v.name, wr: calcVariantExpectedWR(env, mode, parent.id, v.id, customShares).expectedWR }))
     ].sort((a, b) => (b.wr ?? -1) - (a.wr ?? -1));
 
-    document.getElementById('simResultsArea').innerHTML = `<div style="font-size:11.5px; font-weight:700; color:var(--text-sub); margin-bottom:6px;">仮環境での峰ランキング</div>` +
-      candidates.map((c, i) => `<div class="sim-result-row ${i === 0 ? 'is-top' : ''}">
-        <span style="font-weight:700;">${i + 1}位: ${escapeHtml(c.name)} ${i === 0 ? '<span class="rank1-badge">★1位</span>' : ''}</span>
-        <span style="font-weight:800;">${c.wr !== null ? c.wr.toFixed(2) + '%' : '-'}</span>
-      </div>`).join('');
+    resultsEl.innerHTML = candidates.map((c, i) => `<div class="sim-result-row ${i === 0 ? 'is-top' : ''}">
+      <span style="font-weight:700;">${i + 1}位: ${escapeHtml(c.name)} ${i === 0 ? '<span class="rank1-badge">★1位</span>' : ''}</span>
+      <span style="font-weight:800;">${c.wr !== null ? c.wr.toFixed(2) + '%' : '-'}</span>
+    </div>`).join('');
+  }
+
+  /* =====================================================================
+     9. UI描画：VIEW 4 設定（上段：カスタム項目管理 ／ 下段：デッキ一覧）
+     ===================================================================== */
+  function renderSettingsView() {
+    const env = getActiveEnv();
+    const mode = appState.mode;
+    const { totalShare, miscShare, isOver, overBy } = getShareSummary(env);
+
+    document.getElementById('manageModeName').textContent = mode === 'rank' ? 'ランクマ' : '大会';
+    const meter = document.getElementById('settingsShareMeter');
+    meter.className = `share-pill ${isOver ? 'error' : ''}`;
+    meter.textContent = isOver ? `合計 ${totalShare.toFixed(1)}%（+${overBy.toFixed(1)}% 超過）` : `合計 ${totalShare.toFixed(1)}%（雑多 ${miscShare.toFixed(1)}%）`;
+
+    // 上段：カスタム項目管理
+    const fTable = document.getElementById('fieldManageTable');
+    let fHtml = '<thead><tr><th style="width:68px;">順序</th><th>項目名</th><th style="width:105px;">型</th><th style="width:80px;">単位</th><th style="width:58px; text-align:center;">削除</th></tr></thead><tbody>';
+    if (env.fields.length === 0) {
+      fHtml += '<tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding:14px;">カスタム項目はまだありません。上のフォームから追加できます。</td></tr>';
+    } else {
+      env.fields.forEach((f, idx) => {
+        fHtml += `<tr>
+          <td style="white-space:nowrap;">
+            <button class="btn btn-xs btn-icon" type="button" data-field-up="${escapeHtml(f.id)}" ${idx === 0 ? 'disabled' : ''}>↑</button>
+            <button class="btn btn-xs btn-icon" type="button" data-field-down="${escapeHtml(f.id)}" ${idx === env.fields.length - 1 ? 'disabled' : ''}>↓</button>
+          </td>
+          <td><input class="cell-input" type="text" data-field-rename="${escapeHtml(f.id)}" value="${escapeHtml(f.name)}"></td>
+          <td><select class="cell-input" data-field-type="${escapeHtml(f.id)}">
+            <option value="number" ${f.type === 'number' ? 'selected' : ''}>数値型</option>
+            <option value="text" ${f.type === 'text' ? 'selected' : ''}>テキスト型</option>
+          </select></td>
+          <td><input class="cell-input" type="text" placeholder="なし" data-field-unit="${escapeHtml(f.id)}" value="${escapeHtml(f.unit || '')}"></td>
+          <td style="text-align:center;"><button class="btn btn-xs btn-danger" type="button" data-field-del="${escapeHtml(f.id)}">削除</button></td>
+        </tr>`;
+      });
+    }
+    fTable.innerHTML = fHtml + '</tbody>';
+
+    // 下段：デッキ一覧
+    const dTable = document.getElementById('deckManageTable');
+    let dHtml = '<thead><tr><th style="width:68px;">順序</th><th style="min-width:150px;">デッキ名</th><th style="width:92px;">シェア(%)</th><th style="width:96px;">対雑多勝率(%)</th>';
+    for (const f of env.fields) dHtml += `<th>${escapeHtml(f.name)}${f.unit ? ` (${escapeHtml(f.unit)})` : ''}</th>`;
+    dHtml += '<th style="width:58px; text-align:center;">削除</th></tr></thead><tbody>';
+
+    if (env.decks.length === 0) {
+      dHtml += `<tr><td colspan="${5 + env.fields.length}" style="text-align:center; color:var(--text-muted); padding:18px;">デッキがまだ登録されていません。上のフォームから追加してください。</td></tr>`;
+    } else {
+      env.decks.forEach((d, idx) => {
+        const mVal = getMiscWR(env, mode, d.id);
+        dHtml += `<tr>
+          <td style="white-space:nowrap;">
+            <button class="btn btn-xs btn-icon" type="button" data-deck-up="${escapeHtml(d.id)}" ${idx === 0 ? 'disabled' : ''}>↑</button>
+            <button class="btn btn-xs btn-icon" type="button" data-deck-down="${escapeHtml(d.id)}" ${idx === env.decks.length - 1 ? 'disabled' : ''}>↓</button>
+          </td>
+          <td><input class="cell-input" type="text" data-deck-name="${escapeHtml(d.id)}" value="${escapeHtml(d.name)}"></td>
+          <td><input class="cell-input ${isOver ? 'input-error' : ''}" type="number" min="0" max="100" step="0.5" data-deck-share="${escapeHtml(d.id)}" value="${d.share ?? 0}"></td>
+          <td><input class="cell-input" type="number" min="0" max="100" step="0.5" placeholder="?" data-deck-misc="${escapeHtml(d.id)}" value="${mVal !== null ? mVal : ''}"></td>`;
+        for (const f of env.fields) {
+          const val = d.values?.[f.id] ?? '';
+          const typeAttr = f.type === 'number' ? 'number" step="any' : 'text';
+          dHtml += `<td><input class="cell-input" type="${typeAttr}" data-deck-val="${escapeHtml(d.id)}" data-field-id="${escapeHtml(f.id)}" value="${escapeHtml(String(val))}"></td>`;
+        }
+        dHtml += `<td style="text-align:center;"><button class="btn btn-xs btn-danger" type="button" data-deck-del="${escapeHtml(d.id)}">削除</button></td></tr>`;
+      });
+    }
+    dTable.innerHTML = dHtml + '</tbody>';
   }
 
   function renderAll() {
     renderHeaderAndSheetBar();
     if (activeView === 'matrix') renderMatrixView();
-    if (activeView === 'manage') renderManageView();
     if (activeView === 'detail') renderDetailView();
     if (activeView === 'lab') renderLabView();
+    if (activeView === 'settings') renderSettingsView();
+  }
+
+  function switchTab(viewName) {
+    closeAllPopovers();
+    activeView = viewName;
+    document.querySelectorAll('.nav-tab').forEach(t => t.classList.toggle('active', t.dataset.view === viewName));
+    document.querySelectorAll('.view-panel').forEach(p => p.classList.toggle('active', p.id === `view-${viewName}`));
+    renderAll();
   }
 
   /* =====================================================================
-     10. Canvas PNG画像書き出し（ライトテーマ対応：相性表・面積チャート・派生比較）
+     10. Canvas PNG保存 & CSV/JSON入出力
      ===================================================================== */
   function truncateText(ctx, text, maxW) {
     if (ctx.measureText(text).width <= maxW) return text;
@@ -1447,13 +2239,13 @@
 
   function exportMatrixPng() {
     const env = getActiveEnv(), mode = appState.mode;
+    if (env.decks.length === 0) { showToast('デッキが登録されていません', true); return; }
     const pivotRows = buildPivotRows(env), { leafCols } = buildPivotCols(env);
     const leftSum = env.pivot.summaryCols.filter(c => c.visible);
-    const rightSum = env.pivot.showMiscCol !== false ? [{ key: 'miscWR' }] : [];
-    if (pivotRows.length === 0) return;
+    const showMisc = env.pivot.showMiscCol !== false;
 
-    const nameW = 160, sumW = 72, colW = 68, rowH = 35, headerH = 46, titleH = 46, pad = 14;
-    const totalW = pad * 2 + nameW + (leftSum.length + rightSum.length) * sumW + leafCols.length * colW;
+    const nameW = 160, sumW = 72, colW = 68, rowH = 35, headerH = 44, titleH = 44, pad = 14;
+    const totalW = pad * 2 + nameW + (leftSum.length + (showMisc ? 1 : 0)) * sumW + leafCols.length * colW;
     const totalH = pad * 2 + titleH + headerH + pivotRows.length * rowH;
 
     const canvas = document.createElement('canvas');
@@ -1462,8 +2254,8 @@
 
     ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, totalW, totalH);
     ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, totalW, titleH);
-    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 14.5px sans-serif'; ctx.textBaseline = 'middle';
-    ctx.fillText(`デュエプレ相性表：${env.name} 【${mode === 'symmetric' ? '大会' : 'ランクマ'}】`, pad, titleH / 2 - 5);
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 14px sans-serif'; ctx.textBaseline = 'middle';
+    ctx.fillText(`デュエプレ相性表：${env.name}【${mode === 'rank' ? 'ランクマ' : '大会'}】`, pad, titleH / 2 - 5);
     ctx.fillStyle = '#64748b'; ctx.font = '10.5px sans-serif';
     ctx.fillText(`出力: ${nowIso()} / シェア合計: ${getShareSummary(env).totalShare}%`, pad, titleH / 2 + 11);
 
@@ -1485,39 +2277,38 @@
     drawCell(x, startY, nameW, headerH, '#f1f5f9', '#0f172a', '自分↓ / 相手→', '', 'left'); x += nameW;
     leftSum.forEach(sc => { const m = getSummaryColMeta(env, sc.key); drawCell(x, startY, sumW, headerH, sc.key === 'expectedWR' ? '#eff6ff' : '#f1f5f9', sc.key === 'expectedWR' ? '#1d4ed8' : '#0f172a', m.name); x += sumW; });
     leafCols.forEach(c => { const lbl = c.type === 'deck' ? c.deck.name : (c.type === 'colVariant' ? c.variant.name : (c.type === 'colGroupAgg' ? c.groupName : 'ベース')); drawCell(x, startY, colW, headerH, '#f1f5f9', '#0f172a', lbl); x += colW; });
-    rightSum.forEach(sc => { const m = getSummaryColMeta(env, sc.key); drawCell(x, startY, sumW, headerH, sc.key === 'expectedWR' ? '#eff6ff' : '#f1f5f9', sc.key === 'expectedWR' ? '#1d4ed8' : '#0f172a', m.name); x += sumW; });
-
-    const drawSumCell = (cx, y, rItem, sc) => {
-      if (sc.key === 'expectedWR') {
-        const info = rItem.type === 'deck' ? calcExpectedWR(env, mode, rItem.deck.id) : (rItem.type === 'variant' ? calcVariantExpectedWR(env, mode, rItem.parent.id, rItem.variant.id) : { error: false, expectedWR: null });
-        drawCell(cx, y, sumW, rowH, '#eff6ff', '#1d4ed8', info.error ? '超過' : (info.expectedWR !== null ? `${info.expectedWR.toFixed(1)}%` : '-'));
-      } else if (sc.key === 'share') {
-        const v = rItem.type === 'deck' ? `${rItem.deck.share ?? 0}%` : (rItem.type === 'group' ? `${round1(rItem.decks.reduce((s, d) => s + (Number(d.share) || 0), 0))}%` : `${rItem.variant.ratio ?? 0}%`);
-        drawCell(cx, y, sumW, rowH, '#ffffff', '#475569', v);
-      } else if (sc.key === 'miscWR') {
-        const v = rItem.type === 'deck' ? getMiscWR(env, mode, rItem.deck.id) : null;
-        const col = getHeatmapHex(v, false);
-        drawCell(cx, y, sumW, rowH, col.bg, col.fg, v !== null ? `${v}%` : '?');
-      } else {
-        const f = env.fields.find(x => x.id === sc.key);
-        const v = rItem.type === 'deck' ? (rItem.deck.values?.[sc.key] ?? '-') : '-';
-        drawCell(cx, y, sumW, rowH, '#ffffff', '#475569', v === '-' ? '-' : `${v}${f?.unit || ''}`);
-      }
-    };
+    if (showMisc) drawCell(x, startY, sumW, headerH, '#f1f5f9', '#0f172a', '対雑多');
 
     pivotRows.forEach((rItem, ri) => {
       const y = startY + headerH + ri * rowH; let cx = pad;
       const rName = rItem.type === 'deck' ? rItem.deck.name : (rItem.type === 'variant' ? `└ ${rItem.variant.name}` : `▼ ${rItem.groupName}`);
       drawCell(cx, y, nameW, rowH, rItem.type === 'group' ? '#f1f5f9' : '#ffffff', '#0f172a', rName, '', 'left'); cx += nameW;
-      leftSum.forEach(sc => { drawSumCell(cx, y, rItem, sc); cx += sumW; });
+      leftSum.forEach(sc => {
+        if (sc.key === 'expectedWR') {
+          const info = rItem.type === 'deck' ? calcExpectedWR(env, mode, rItem.deck.id) : (rItem.type === 'variant' ? calcVariantExpectedWR(env, mode, rItem.parent.id, rItem.variant.id) : { error: false, expectedWR: null });
+          drawCell(cx, y, sumW, rowH, '#eff6ff', '#1d4ed8', info.error ? 'ERR' : (info.expectedWR !== null ? `${info.expectedWR.toFixed(1)}%` : '-'));
+        } else if (sc.key === 'share') {
+          const v = rItem.type === 'deck' ? `${rItem.deck.share ?? 0}%` : (rItem.type === 'group' ? `${round1(rItem.decks.reduce((s, d) => s + (Number(d.share) || 0), 0))}%` : `${rItem.variant.ratio ?? 0}%`);
+          drawCell(cx, y, sumW, rowH, '#ffffff', '#475569', v);
+        } else {
+          const f = env.fields.find(x => x.id === sc.key);
+          const v = rItem.type === 'deck' ? (rItem.deck.values?.[sc.key] ?? '-') : '-';
+          drawCell(cx, y, sumW, rowH, '#ffffff', '#475569', v === '-' ? '-' : `${v}${f?.unit || ''}`);
+        }
+        cx += sumW;
+      });
       leafCols.forEach(cItem => {
         const res = evalPivotCell(env, mode, rItem, cItem);
-        const { bg, fg } = getHeatmapHex(res.val, res.isMirror);
-        const main = res.isMirror ? 'M' : (res.val !== null ? getLabel(res.val) : '?');
-        const sub = res.isMirror ? '50%' : (res.val !== null ? `${res.val}%` : '');
+        const { bg, fg } = getHeatmapHex(res.val, res.isLockedMirror);
+        const main = res.isLockedMirror ? 'M' : (res.val !== null ? getLabel(res.val) : '?');
+        const sub = res.isLockedMirror ? '50%' : (res.val !== null ? `${res.val}%` : '');
         drawCell(cx, y, colW, rowH, bg, fg, main, sub); cx += colW;
       });
-      rightSum.forEach(sc => { drawSumCell(cx, y, rItem, sc); cx += sumW; });
+      if (showMisc) {
+        const v = rItem.type === 'deck' ? getMiscWR(env, mode, rItem.deck.id) : null;
+        const col = getHeatmapHex(v, false);
+        drawCell(cx, y, sumW, rowH, col.bg, col.fg, v !== null ? `${v}%` : '?');
+      }
     });
 
     const a = document.createElement('a'); a.download = `dmps_matrix_${env.name}_${dateStamp()}.png`; a.href = canvas.toDataURL('image/png'); a.click();
@@ -1526,21 +2317,21 @@
 
   function exportAnalysisPng() {
     const env = getActiveEnv(), mode = appState.mode;
+    if (env.decks.length === 0) { showToast('デッキが登録されていません', true); return; }
     const data = buildDetailData(env, mode, appState.detailTarget);
     if (data.isOver) { showToast('シェア超過のため出力できません', true); return; }
 
-    const W = 720, H = 500, padL = 46, padR = 24, padT = 82, padB = 34;
+    const W = 720, H = 480, padL = 46, padR = 24, padT = 76, padB = 34;
     const plotW = W - padL - padR, plotH = H - padT - padB;
-    const canvas = document.createElement('canvas');
-    canvas.width = W * 2; canvas.height = H * 2;
+    const canvas = document.createElement('canvas'); canvas.width = W * 2; canvas.height = H * 2;
     const ctx = canvas.getContext('2d'); ctx.scale(2, 2);
 
     ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
-    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 16px sans-serif'; ctx.textBaseline = 'middle';
-    ctx.fillText(`単体デッキ分析：${data.targetLabel}（${env.name} / ${mode === 'symmetric' ? '大会' : 'ランクマ'}）`, 20, 26);
-    ctx.fillStyle = '#475569'; ctx.font = '12px sans-serif';
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 15px sans-serif'; ctx.textBaseline = 'middle';
+    ctx.fillText(`単体デッキ分析：${data.targetLabel}（${env.name} / ${mode === 'rank' ? 'ランクマ' : '大会'}）`, 20, 24);
+    ctx.fillStyle = '#475569'; ctx.font = '11.5px sans-serif';
     const wrStr = data.expInfo.expectedWR !== null ? `${data.expInfo.expectedWR.toFixed(1)}%` : '-';
-    ctx.fillText(`期待総合勝率: ${wrStr}  /  網羅率: ${data.expInfo.coverage.toFixed(1)}%  /  有利:${data.winCnt} 五分:${data.evenCnt} 不利:${data.loseCnt}`, 20, 48);
+    ctx.fillText(`期待総合勝率: ${wrStr}  /  網羅率: ${data.expInfo.coverage.toFixed(1)}%`, 20, 44);
 
     ctx.fillStyle = '#f8fafc'; ctx.fillRect(padL, padT, plotW, plotH);
     ctx.strokeStyle = '#cbd5e1'; ctx.strokeRect(padL, padT, plotW, plotH);
@@ -1548,7 +2339,7 @@
     [0, 25, 50, 75, 100].forEach(pct => {
       const x = padL + (plotW * pct) / 100;
       ctx.strokeStyle = '#e2e8f0'; ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + plotH); ctx.stroke();
-      ctx.fillStyle = '#64748b'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillStyle = '#64748b'; ctx.font = 'bold 10.5px sans-serif'; ctx.textAlign = 'center';
       ctx.fillText(`${pct}%`, x, padT + plotH + 16);
     });
 
@@ -1559,27 +2350,23 @@
       const bh = (plotH * b.share) / totalS;
       const isMissing = b.wr === null;
       const barW = isMissing ? plotW : (plotW * b.wr) / 100;
-      const col = getHeatmapHex(b.wr, b.isMirror);
-      ctx.fillStyle = isMissing ? '#f1f5f9' : col.bg;
-      ctx.fillRect(padL, curY, barW, bh);
-      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1; ctx.strokeRect(padL, curY, barW, bh);
+      const col = getHeatmapHex(b.wr, false);
+      ctx.fillStyle = isMissing ? '#f1f5f9' : col.bg; ctx.fillRect(padL, curY, barW, bh);
+      ctx.strokeStyle = '#ffffff'; ctx.strokeRect(padL, curY, barW, bh);
       ctx.strokeStyle = '#e2e8f0'; ctx.strokeRect(padL, curY, plotW, bh);
-
       if (bh >= 13) {
         const txt = isMissing ? `${b.name} (${b.share}%) 未入力` : `${b.name}  ${b.share}% / ${b.wr}%`;
-        ctx.font = `bold ${bh >= 20 ? 11.5 : 10}px sans-serif`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+        ctx.font = `bold ${bh >= 20 ? 11 : 9.5}px sans-serif`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
         if (!isMissing && barW >= 150) { ctx.fillStyle = col.fg; ctx.fillText(txt, padL + 8, curY + bh / 2); }
         else { ctx.fillStyle = '#334155'; ctx.fillText(txt, padL + (isMissing ? 8 : barW + 7), curY + bh / 2); }
       }
       curY += bh;
     });
 
-    // 50%破線
     const x50 = padL + plotW * 0.5;
     ctx.save(); ctx.setLineDash([5, 4]); ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.moveTo(x50, padT); ctx.lineTo(x50, padT + plotH); ctx.stroke(); ctx.restore();
 
-    // 総合勝率線
     if (data.expInfo.expectedWR !== null) {
       const xExp = padL + (plotW * data.expInfo.expectedWR) / 100;
       ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 2.5;
@@ -1595,18 +2382,19 @@
   function exportLabPng() {
     const env = getActiveEnv(), mode = appState.mode;
     const parent = env.decks.find(d => d.id === appState.labParentId);
-    if (!parent) return;
+    if (!parent) { showToast('親デッキがありません', true); return; }
     const variants = env.variantsByDeck?.[parent.id] || [];
     const cols = [...env.decks].sort((a, b) => (Number(b.share) || 0) - (Number(a.share) || 0));
-    const nameW = 165, colW = 66, wrW = 84, rowH = 36, headerH = 46, titleH = 44, pad = 14;
+    const nameW = 165, colW = 66, wrW = 84, rowH = 35, headerH = 44, titleH = 42, pad = 14;
     const totalW = pad * 2 + nameW + cols.length * colW + wrW;
     const totalH = pad * 2 + titleH + headerH + (variants.length + 2) * rowH;
+
     const canvas = document.createElement('canvas'); canvas.width = totalW * 2; canvas.height = totalH * 2;
     const ctx = canvas.getContext('2d'); ctx.scale(2, 2);
     ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, totalW, totalH);
     ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, totalW, titleH);
     ctx.fillStyle = '#0f172a'; ctx.font = 'bold 14px sans-serif'; ctx.textBaseline = 'middle';
-    ctx.fillText(`派生比較：${parent.name}（${env.name} / ${mode === 'symmetric' ? '大会' : 'ランクマ'}）`, pad, titleH / 2);
+    ctx.fillText(`派生比較：${parent.name}（${env.name} / ${mode === 'rank' ? 'ランクマ' : '大会'}）`, pad, titleH / 2);
 
     const drawCell = (cx, cy, w, h, bg, fg, text, align = 'center') => {
       ctx.fillStyle = bg; ctx.fillRect(cx, cy, w, h);
@@ -1623,7 +2411,7 @@
     const baseExp = calcExpectedWR(env, mode, parent.id);
     y += headerH; x = pad;
     drawCell(x, y, nameW, rowH, '#ffffff', '#0f172a', `ベース(${parent.name})`, 'left'); x += nameW;
-    cols.forEach(c => { const v = getMatchupVal(env, mode, parent.id, c.id); const col = getHeatmapHex(v, c.id === parent.id); drawCell(x, y, colW, rowH, col.bg, col.fg, v !== null ? `${v}%` : '?'); x += colW; });
+    cols.forEach(c => { const v = getMatchupVal(env, mode, parent.id, c.id); const col = getHeatmapHex(v, c.id === parent.id && mode === 'tourney'); drawCell(x, y, colW, rowH, col.bg, col.fg, v !== null ? `${v}%` : '?'); x += colW; });
     drawCell(x, y, wrW, rowH, '#eff6ff', '#1d4ed8', baseExp.expectedWR !== null ? `${baseExp.expectedWR.toFixed(1)}%` : '-');
 
     variants.forEach(v => {
@@ -1644,8 +2432,48 @@
     showToast('派生比較表をPNG保存しました');
   }
 
+  function downloadFile(content, filename, mime) {
+    const blob = new Blob([content], { type: mime }), url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+  }
+  function csvCell(v) { const s = String(v ?? ''); return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; }
+
+  function exportMatrixCsv() {
+    const env = getActiveEnv(), mode = appState.mode;
+    const sorted = sortDecksBy(env, env.pivot.rowSort, env.pivot.rowSortDir, env.pivot.rowOrder, env.pivot.rowSortVsId);
+    const { miscShare, isOver } = getShareSummary(env);
+    const rows = [[
+      '自分↓ / 相手→', '期待勝率(%)', '環境シェア(%)',
+      ...env.fields.map(f => f.unit ? `${f.name}(${f.unit})` : f.name),
+      ...sorted.map(d => d.name), `対雑多(残${isOver ? '超過' : miscShare + '%'})`
+    ].map(csvCell).join(',')];
+    for (const r of sorted) {
+      const wr = calcExpectedWR(env, mode, r.id);
+      rows.push([r.name, wr.error ? 'ERR' : (wr.expectedWR ?? ''), r.share ?? 0, ...env.fields.map(f => r.values?.[f.id] ?? ''), ...sorted.map(c => getMatchupVal(env, mode, r.id, c.id) ?? ''), getMiscWR(env, mode, r.id) ?? ''].map(csvCell).join(','));
+    }
+    downloadFile('\uFEFF' + rows.join('\r\n'), `dmps_matrix_${env.name}_${mode}_${dateStamp()}.csv`, 'text/csv;charset=utf-8');
+    showToast('マトリクスCSVを出力しました');
+  }
+
+  function exportLongCsv() {
+    const env = getActiveEnv(), mode = appState.mode;
+    const { miscShare, isOver } = getShareSummary(env);
+    const rows = [['環境名', 'モード', '自分デッキ', '相手デッキ', '勝率(%)', 'ラベル', '相手シェア(%)'].map(csvCell).join(',')];
+    for (const r of env.decks) {
+      for (const c of env.decks) {
+        const v = getMatchupVal(env, mode, r.id, c.id);
+        rows.push([env.name, mode === 'rank' ? 'ランクマ' : '大会', r.name, c.name, v ?? '', getLabel(v), c.share ?? 0].map(csvCell).join(','));
+      }
+      const mv = getMiscWR(env, mode, r.id);
+      rows.push([env.name, mode === 'rank' ? 'ランクマ' : '大会', r.name, '雑多対面', mv ?? '', getLabel(mv), isOver ? '超過' : miscShare].map(csvCell).join(','));
+    }
+    downloadFile('\uFEFF' + rows.join('\r\n'), `dmps_long_${env.name}_${mode}_${dateStamp()}.csv`, 'text/csv;charset=utf-8');
+    showToast('分析用ロング形式CSVを出力しました');
+  }
+
   /* =====================================================================
-     11. ポップオーバー・モーダル・CSV/JSON
+     11. ポップオーバー・モーダル・トースト
      ===================================================================== */
   const popover = document.getElementById('cellPopover');
   const popInput = document.getElementById('popInput');
@@ -1669,7 +2497,7 @@
 
   function openMatrixPopover(tdEl, rowId, colId, isMisc) {
     const env = getActiveEnv();
-    if (!isMisc && rowId === colId) return;
+    if (!isMisc && appState.mode === 'tourney' && rowId === colId) return;
     closeAllPopovers();
     const rD = env.decks.find(d => d.id === rowId), cD = isMisc ? null : env.decks.find(d => d.id === colId);
     if (!rD || (!isMisc && !cD)) return;
@@ -1719,7 +2547,7 @@
     const oppName = oppKey === '__misc__' ? '雑多対面' : (env.decks.find(d => d.id === oppKey)?.name || '');
     const eff = getVariantEffectiveWR(env, appState.mode, parentId, variantId, oppKey);
     document.getElementById('labPopTitle').textContent = `${v.name} vs ${oppName}`;
-    document.getElementById('labPopBaseInfo').textContent = `親(ベース): ${eff.baseWR !== null ? eff.baseWR + '%' : '未入力'} / 現在: ${eff.value !== null ? eff.value + '%' : '?'}`;
+    document.getElementById('labPopBaseInfo').textContent = `ベース: ${eff.baseWR !== null ? eff.baseWR + '%' : '未入力'} / 現在: ${eff.value !== null ? eff.value + '%' : '?'}`;
     document.getElementById('labPopDeltaInput').value = eff.isOverride && eff.delta !== null ? eff.delta : '';
     document.getElementById('labPopAbsInput').value = eff.value !== null ? eff.value : '';
     positionPopover(labPopover, tdEl);
@@ -1727,7 +2555,7 @@
 
   function applyLabOverride(type, val) {
     if (!editingLabCell) return;
-    const env = getActiveEnv(), store = appState.mode === 'symmetric' ? env.symmetric : env.asymmetric;
+    const env = getActiveEnv(), store = getStore(env, appState.mode);
     const { variantId, oppKey, fromMatrix } = editingLabCell;
     commitChange(() => {
       if (!store.variantOverrides[variantId]) store.variantOverrides[variantId] = {};
@@ -1754,64 +2582,23 @@
   function showToast(msg, isError = false) {
     const c = document.getElementById('toastContainer'), t = document.createElement('div');
     t.className = `toast ${isError ? 'toast-error' : ''}`; t.textContent = msg;
-    c.appendChild(t); setTimeout(() => t.remove(), 2600);
-  }
-  function downloadFile(content, filename, mime) {
-    const blob = new Blob([content], { type: mime }), url = URL.createObjectURL(blob);
-    const a = document.createElement('a'); a.href = url; a.download = filename;
-    document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
-  }
-  function csvCell(v) { const s = String(v ?? ''); return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; }
-  function dateStamp() { const d = new Date(); return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`; }
-
-  function exportMatrixCsv() {
-    const env = getActiveEnv(), mode = appState.mode;
-    const sorted = sortDecksBy(env, env.pivot.rowSort, env.pivot.rowSortDir, env.pivot.rowOrder, env.pivot.rowSortVsId);
-    const { miscShare, isOver } = getShareSummary(env);
-    const rows = [[
-      '自分↓ / 相手→', '期待勝率(%)', '環境シェア(%)',
-      ...env.fields.map(f => f.unit ? `${f.name}(${f.unit})` : f.name),
-      ...sorted.map(d => d.name), `対雑多(残${isOver ? '超過' : miscShare + '%'})`
-    ].map(csvCell).join(',')];
-    for (const r of sorted) {
-      const wr = calcExpectedWR(env, mode, r.id);
-      rows.push([r.name, wr.error ? '超過' : (wr.expectedWR ?? ''), r.share ?? 0, ...env.fields.map(f => r.values?.[f.id] ?? ''), ...sorted.map(c => getMatchupVal(env, mode, r.id, c.id) ?? ''), getMiscWR(env, mode, r.id) ?? ''].map(csvCell).join(','));
-    }
-    downloadFile('\uFEFF' + rows.join('\r\n'), `dmps_matrix_${env.name}_${mode}_${dateStamp()}.csv`, 'text/csv;charset=utf-8');
-    showToast('マトリクスCSVを出力しました');
-  }
-
-  function exportLongCsv() {
-    const env = getActiveEnv(), mode = appState.mode;
-    const { miscShare, isOver } = getShareSummary(env);
-    const rows = [['環境名', 'モード', '自分デッキ', '相手デッキ', '勝率(%)', 'ラベル', '相手シェア(%)'].map(csvCell).join(',')];
-    for (const r of env.decks) {
-      for (const c of env.decks) {
-        if (r.id === c.id) continue;
-        const v = getMatchupVal(env, mode, r.id, c.id);
-        rows.push([env.name, mode === 'symmetric' ? '大会' : 'ランクマ', r.name, c.name, v ?? '', getLabel(v), c.share ?? 0].map(csvCell).join(','));
-      }
-      const mv = getMiscWR(env, mode, r.id);
-      rows.push([env.name, mode === 'symmetric' ? '大会' : 'ランクマ', r.name, '雑多対面', mv ?? '', getLabel(mv), isOver ? '超過' : miscShare].map(csvCell).join(','));
-    }
-    downloadFile('\uFEFF' + rows.join('\r\n'), `dmps_long_${env.name}_${mode}_${dateStamp()}.csv`, 'text/csv;charset=utf-8');
-    showToast('分析用ロング形式CSVを出力しました');
+    c.appendChild(t); setTimeout(() => t.remove(), 2500);
   }
 
   /* =====================================================================
      12. イベントリスナー登録
      ===================================================================== */
   document.querySelectorAll('.nav-tab').forEach(tab => {
-    tab.addEventListener('click', () => {
-      closeAllPopovers();
-      activeView = tab.dataset.view;
-      document.querySelectorAll('.nav-tab').forEach(t => t.classList.toggle('active', t === tab));
-      document.querySelectorAll('.view-panel').forEach(p => p.classList.toggle('active', p.id === `view-${activeView}`));
-      renderAll();
-    });
+    tab.addEventListener('click', () => switchTab(tab.dataset.view));
   });
 
-  document.getElementById('btnGoToShareFix').addEventListener('click', () => document.querySelector('.nav-tab[data-view="manage"]').click());
+  // 空状態カード内のショートカットボタン（イベント委譲）
+  document.addEventListener('click', e => {
+    if (e.target.closest('[data-jump-settings]')) { switchTab('settings'); return; }
+    if (e.target.closest('[data-trigger-import]')) { document.getElementById('jsonFileInput').click(); return; }
+  });
+
+  document.getElementById('btnGoToShareFix').addEventListener('click', () => switchTab('settings'));
   document.getElementById('btnUndo').addEventListener('click', performUndo);
   document.getElementById('btnRedo').addEventListener('click', performRedo);
 
@@ -1825,30 +2612,30 @@
     if (e.key === 'Escape') { closeModal(); closeAllPopovers(); }
   });
 
-  document.getElementById('btnModeSym').addEventListener('click', () => {
-    if (appState.mode === 'symmetric') return;
-    closeAllPopovers(); appState.mode = 'symmetric'; persistOnly('大会モードに切り替えました'); renderAll();
+  document.getElementById('btnModeRank').addEventListener('click', () => {
+    if (appState.mode === 'rank') return;
+    closeAllPopovers(); appState.mode = 'rank'; persistOnly('ランクマモードに切り替えました'); renderAll();
   });
-  document.getElementById('btnModeAsym').addEventListener('click', () => {
-    if (appState.mode === 'asymmetric') return;
-    closeAllPopovers(); appState.mode = 'asymmetric'; persistOnly('ランクマモードに切り替えました'); renderAll();
+  document.getElementById('btnModeTourney').addEventListener('click', () => {
+    if (appState.mode === 'tourney') return;
+    closeAllPopovers(); appState.mode = 'tourney'; persistOnly('大会モードに切り替えました'); renderAll();
   });
 
-  document.getElementById('btnCopySymToAsym').addEventListener('click', () => {
+  document.getElementById('btnCopyTourneyToRank').addEventListener('click', () => {
     const env = getActiveEnv();
     showModal({
       title: '大会 → ランクマへコピー',
-      bodyHtml: `現在の環境「<strong>${escapeHtml(env.name)}</strong>」の大会データを、ランクマデータへ上書きコピーしますか？`,
+      bodyHtml: `環境「<strong>${escapeHtml(env.name)}</strong>」の大会データを、ランクマデータへ上書きコピーしますか？`,
       buttons: [
         { label: 'キャンセル' },
-        { label: 'コピーする', cls: 'btn-primary', onClick: () => { commitChange(() => { env.asymmetric = deepClone(env.symmetric); }, '大会データをランクマへコピーしました'); renderAll(); } }
+        { label: 'コピーする', cls: 'btn-primary', onClick: () => { commitChange(() => { env.rank = deepClone(env.tourney); }, '大会データをランクマへコピーしました'); renderAll(); } }
       ]
     });
   });
 
-  // 手動順編集モーダル
   document.getElementById('btnTouchOrderModal').addEventListener('click', () => {
     const env = getActiveEnv();
+    if (env.decks.length === 0) { showToast('デッキが登録されていません', true); return; }
     const renderOrderModal = (axis) => {
       const order = axis === 'row' ? env.pivot.rowOrder : env.pivot.colOrder;
       const listHtml = order.map((id, i) => {
@@ -1891,7 +2678,7 @@
   document.getElementById('colGroupSelect').addEventListener('change', e => { const env = getActiveEnv(); commitChange(() => { env.pivot.colGroup = e.target.value; }); renderMatrixView(); });
   document.getElementById('rowSortSelect').addEventListener('change', e => {
     const env = getActiveEnv();
-    commitChange(() => { env.pivot.rowSort = e.target.value; env.pivot.rowSortDir = ['expectedWR', 'share', 'vsDeck', 'miscWR'].includes(e.target.value) ? 'desc' : 'asc'; });
+    commitChange(() => { env.pivot.rowSort = e.target.value; env.pivot.rowSortDir = ['expectedWR', 'share', 'vsDeck'].includes(e.target.value) ? 'desc' : 'asc'; });
     renderMatrixView();
   });
   document.getElementById('rowSortVsSelect').addEventListener('change', e => { const env = getActiveEnv(); commitChange(() => { env.pivot.rowSortVsId = e.target.value; }); renderMatrixView(); });
@@ -1933,7 +2720,7 @@
     renderMatrixView();
   });
 
-  // サマリー列設定（左固定の表示ON/OFF＆順序）
+  // サマリー列設定
   const sumChips = document.getElementById('summaryConfigChips');
   sumChips.addEventListener('change', e => {
     if (e.target.dataset.sumVis) {
@@ -1960,9 +2747,9 @@
     dragSumIdx = null;
   });
 
-  // マトリクス本体
-  const matrixTable = document.getElementById('matrixTable');
-  matrixTable.addEventListener('click', e => {
+  // マトリクス本体イベント委譲
+  const matrixContainer = document.getElementById('matrixContainer');
+  matrixContainer.addEventListener('click', e => {
     const env = getActiveEnv();
     const rowToggle = e.target.closest('[data-toggle-row]');
     if (rowToggle) { env.pivot.collapsedRowGroups[rowToggle.dataset.toggleRow] = !env.pivot.collapsedRowGroups[rowToggle.dataset.toggleRow]; persistOnly(); renderMatrixView(); return; }
@@ -1974,17 +2761,17 @@
   });
 
   let dndType = null, dndId = null;
-  matrixTable.addEventListener('dragstart', e => {
+  matrixContainer.addEventListener('dragstart', e => {
     const tr = e.target.closest('tr[data-dnd-row]'), th = e.target.closest('th[data-dnd-col]');
     if (th) { dndType = 'col'; dndId = th.dataset.dndCol; e.dataTransfer.effectAllowed = 'move'; }
     else if (tr) { dndType = 'row'; dndId = tr.dataset.dndRow; e.dataTransfer.effectAllowed = 'move'; }
   });
-  matrixTable.addEventListener('dragover', e => {
+  matrixContainer.addEventListener('dragover', e => {
     if (!dndType) return;
-    if (dndType === 'row') { const tr = e.target.closest('tr[data-dnd-row]'); if (tr) { e.preventDefault(); matrixTable.querySelectorAll('.dnd-over-row').forEach(x => x.classList.remove('dnd-over-row')); tr.classList.add('dnd-over-row'); } }
-    else if (dndType === 'col') { const th = e.target.closest('th[data-dnd-col]'); if (th) { e.preventDefault(); matrixTable.querySelectorAll('.dnd-over-col').forEach(x => x.classList.remove('dnd-over-col')); th.classList.add('dnd-over-col'); } }
+    if (dndType === 'row') { const tr = e.target.closest('tr[data-dnd-row]'); if (tr) { e.preventDefault(); matrixContainer.querySelectorAll('.dnd-over-row').forEach(x => x.classList.remove('dnd-over-row')); tr.classList.add('dnd-over-row'); } }
+    else if (dndType === 'col') { const th = e.target.closest('th[data-dnd-col]'); if (th) { e.preventDefault(); matrixContainer.querySelectorAll('.dnd-over-col').forEach(x => x.classList.remove('dnd-over-col')); th.classList.add('dnd-over-col'); } }
   });
-  matrixTable.addEventListener('drop', e => {
+  matrixContainer.addEventListener('drop', e => {
     if (!dndType) return;
     const env = getActiveEnv();
     if (dndType === 'row') {
@@ -2010,13 +2797,13 @@
         renderMatrixView();
       }
     }
-    matrixTable.querySelectorAll('.dnd-over-row,.dnd-over-col').forEach(x => x.classList.remove('dnd-over-row', 'dnd-over-col'));
+    matrixContainer.querySelectorAll('.dnd-over-row,.dnd-over-col').forEach(x => x.classList.remove('dnd-over-row', 'dnd-over-col'));
     dndType = null; dndId = null;
   });
-  matrixTable.addEventListener('dragend', () => { matrixTable.querySelectorAll('.dnd-over-row,.dnd-over-col').forEach(x => x.classList.remove('dnd-over-row', 'dnd-over-col')); dndType = null; dndId = null; });
+  matrixContainer.addEventListener('dragend', () => { matrixContainer.querySelectorAll('.dnd-over-row,.dnd-over-col').forEach(x => x.classList.remove('dnd-over-row', 'dnd-over-col')); dndType = null; dndId = null; });
 
-  // 面積チャート ツールチップ（ホバー＆タップ）
-  const areaWrap = document.getElementById('areaChartWrap');
+  // 面積チャート ツールチップ（イベント委譲）
+  const detailArea = document.getElementById('detailContentArea');
   const tooltip = document.getElementById('chartTooltip');
   const showBandTip = (band, clientX, clientY) => {
     const name = band.dataset.tipName, sh = band.dataset.tipShare, wr = band.dataset.tipWr;
@@ -2033,19 +2820,19 @@
     if (y + th > window.innerHeight - 10) y = clientY - th - 12;
     tooltip.style.left = `${Math.max(8, x)}px`; tooltip.style.top = `${Math.max(8, y)}px`;
   };
-  areaWrap.addEventListener('mousemove', e => {
+  detailArea.addEventListener('mousemove', e => {
     const band = e.target.closest('.area-band');
     if (band) showBandTip(band, e.clientX, e.clientY);
     else tooltip.classList.remove('show');
   });
-  areaWrap.addEventListener('mouseleave', () => tooltip.classList.remove('show'));
-  areaWrap.addEventListener('click', e => {
+  detailArea.addEventListener('mouseleave', () => tooltip.classList.remove('show'));
+  detailArea.addEventListener('click', e => {
     const band = e.target.closest('.area-band');
     if (band) showBandTip(band, e.clientX, e.clientY);
     else tooltip.classList.remove('show');
   });
 
-  // ポップオーバー
+  // ポップオーバー操作
   document.getElementById('popCloseBtn').addEventListener('click', closeAllPopovers);
   document.getElementById('popApplyBtn').addEventListener('click', () => commitMatrixPopover(null));
   popInput.addEventListener('keydown', e => {
@@ -2076,22 +2863,19 @@
         bodyHtml: `<div class="modal-field"><label>新しい環境名</label><input id="newEnvNameInput" class="input" type="text" style="width:100%;" value="新規環境"></div>
           <div class="modal-field"><label>作成方法</label>
             <div style="display:flex; flex-direction:column; gap:6px;">
-              <label style="font-weight:500; cursor:pointer;"><input type="radio" name="envCreateType" value="clone" checked> 現在の環境（${escapeHtml(curEnv.name)}）を複製</label>
-              <label style="font-weight:500; cursor:pointer;"><input type="radio" name="envCreateType" value="empty"> 空の環境として作成</label>
+              <label style="font-weight:500; cursor:pointer;"><input type="radio" name="envCreateType" value="empty" checked> 空の環境として作成</label>
+              <label style="font-weight:500; cursor:pointer;"><input type="radio" name="envCreateType" value="clone"> 現在の環境（${escapeHtml(curEnv.name)}）を複製</label>
             </div>
           </div>`,
         buttons: [{ label: 'キャンセル' }, {
           label: '作成', cls: 'btn-primary',
           onClick: () => {
             const name = (document.getElementById('newEnvNameInput').value || '').trim() || '新規環境';
-            const r = document.querySelector('input[name="envCreateType"]:checked')?.value || 'clone';
+            const r = document.querySelector('input[name="envCreateType"]:checked')?.value || 'empty';
             commitChange(() => {
-              let newEnv = r === 'clone' ? deepClone(curEnv) : {
-                fields: [{ id: 'col_type', name: 'タイプ', type: 'text', unit: '' }, { id: 'col_max', name: 'MAXキル', type: 'number', unit: 'T' }, { id: 'col_ave', name: 'AVEキル', type: 'number', unit: 'T' }],
-                decks: [], variantsByDeck: {}, symmetric: { matchups: {}, miscWR: {}, variantOverrides: {} }, asymmetric: { matchups: {}, miscWR: {}, variantOverrides: {} }
-              };
+              const newEnv = r === 'clone' ? normalizeEnv(deepClone(curEnv)) : createEmptyEnvironment(name);
               newEnv.id = uid('env'); newEnv.name = name; newEnv.updatedAt = nowIso();
-              normalizeEnv(newEnv); appState.environments.push(newEnv); appState.activeEnvId = newEnv.id;
+              appState.environments.push(newEnv); appState.activeEnvId = newEnv.id;
             }, `環境「${name}」を作成しました`);
             simDeltas = {}; renderAll();
           }
@@ -2134,71 +2918,9 @@
   });
 
   // VIEW 2 操作
-  document.getElementById('addDeckForm').addEventListener('submit', e => {
-    e.preventDefault();
-    const env = getActiveEnv(), inp = document.getElementById('newDeckName'), name = inp.value.trim(); if (!name) return;
-    commitChange(() => { const id = uid('deck'); env.decks.push({ id, name, share: 0, values: {} }); env.pivot.rowOrder.push(id); env.pivot.colOrder.push(id); }, `「${name}」を追加しました`);
-    inp.value = ''; renderAll();
-  });
-  const deckManageTable = document.getElementById('deckManageTable');
-  deckManageTable.addEventListener('change', e => {
-    const env = getActiveEnv(), t = e.target;
-    if (t.dataset.deckName) { const d = env.decks.find(x => x.id === t.dataset.deckName); if (d && t.value.trim()) commitChange(() => { d.name = t.value.trim(); }); }
-    else if (t.dataset.deckShare) { const d = env.decks.find(x => x.id === t.dataset.deckShare); if (d) { commitChange(() => { d.share = Math.max(0, round1(Number(t.value) || 0)); }); renderHeaderAndSheetBar(); renderManageView(); } }
-    else if (t.dataset.deckMisc) { const raw = t.value.trim(); commitChange(() => setMiscWR(env, appState.mode, t.dataset.deckMisc, raw === '' ? null : Number(raw))); }
-    else if (t.dataset.deckVal && t.dataset.fieldId) {
-      const d = env.decks.find(x => x.id === t.dataset.deckVal), f = env.fields.find(x => x.id === t.dataset.fieldId);
-      if (d && f) commitChange(() => { if (!d.values) d.values = {}; if (t.value === '') delete d.values[f.id]; else d.values[f.id] = f.type === 'number' ? Number(t.value) : t.value; });
-    }
-  });
-  deckManageTable.addEventListener('click', e => {
-    const env = getActiveEnv(), { deckUp, deckDown, deckDel } = e.target.dataset;
-    if (deckUp) { const i = env.decks.findIndex(d => d.id === deckUp); if (i > 0) { commitChange(() => { [env.decks[i - 1], env.decks[i]] = [env.decks[i], env.decks[i - 1]]; }); renderManageView(); } }
-    else if (deckDown) { const i = env.decks.findIndex(d => d.id === deckDown); if (i >= 0 && i < env.decks.length - 1) { commitChange(() => { [env.decks[i], env.decks[i + 1]] = [env.decks[i + 1], env.decks[i]]; }); renderManageView(); } }
-    else if (deckDel) {
-      const d = env.decks.find(x => x.id === deckDel); if (!d) return;
-      showModal({
-        title: 'デッキ削除', bodyHtml: `「<strong>${escapeHtml(d.name)}</strong>」を削除しますか？`,
-        buttons: [{ label: 'キャンセル' }, { label: '削除', cls: 'btn-danger', onClick: () => {
-          commitChange(() => {
-            env.decks = env.decks.filter(x => x.id !== deckDel); delete env.variantsByDeck[deckDel];
-            ['symmetric', 'asymmetric'].forEach(m => { delete env[m].matchups[deckDel]; delete env[m].miscWR[deckDel]; Object.keys(env[m].matchups).forEach(k => delete env[m].matchups[k][deckDel]); });
-          }); renderAll();
-        } }]
-      });
-    }
-  });
-
-  document.getElementById('addFieldForm').addEventListener('submit', e => {
-    e.preventDefault();
-    const env = getActiveEnv(), nEl = document.getElementById('newFieldName'), uEl = document.getElementById('newFieldUnit'), name = nEl.value.trim(); if (!name) return;
-    commitChange(() => { const id = uid('col'); env.fields.push({ id, name, type: document.getElementById('newFieldType').value, unit: uEl.value.trim() }); env.pivot.summaryCols.push({ key: id, visible: true }); }, `項目「${name}」を追加しました`);
-    nEl.value = ''; uEl.value = ''; renderManageView();
-  });
-  const fieldManageTable = document.getElementById('fieldManageTable');
-  fieldManageTable.addEventListener('change', e => {
-    const env = getActiveEnv(), t = e.target;
-    if (t.dataset.fieldRename) { const f = env.fields.find(x => x.id === t.dataset.fieldRename); if (f && t.value.trim()) { commitChange(() => { f.name = t.value.trim(); }); renderManageView(); } }
-    else if (t.dataset.fieldType) { const f = env.fields.find(x => x.id === t.dataset.fieldType); if (f) { commitChange(() => { f.type = t.value; }); renderManageView(); } }
-    else if (t.dataset.fieldUnit !== undefined) { const f = env.fields.find(x => x.id === t.dataset.fieldUnit); if (f) { commitChange(() => { f.unit = t.value.trim(); }); renderManageView(); } }
-  });
-  fieldManageTable.addEventListener('click', e => {
-    const env = getActiveEnv(), { fieldUp, fieldDown, fieldDel } = e.target.dataset;
-    if (fieldUp) { const i = env.fields.findIndex(f => f.id === fieldUp); if (i > 0) { commitChange(() => { [env.fields[i - 1], env.fields[i]] = [env.fields[i], env.fields[i - 1]]; }); renderManageView(); } }
-    else if (fieldDown) { const i = env.fields.findIndex(f => f.id === fieldDown); if (i >= 0 && i < env.fields.length - 1) { commitChange(() => { [env.fields[i], env.fields[i + 1]] = [env.fields[i + 1], env.fields[i]]; }); renderManageView(); } }
-    else if (fieldDel) {
-      const f = env.fields.find(x => x.id === fieldDel); if (!f) return;
-      showModal({
-        title: '項目削除', bodyHtml: `項目「<strong>${escapeHtml(f.name)}</strong>」を削除しますか？`,
-        buttons: [{ label: 'キャンセル' }, { label: '削除', cls: 'btn-danger', onClick: () => { commitChange(() => { env.fields = env.fields.filter(x => x.id !== fieldDel); env.decks.forEach(d => { if (d.values) delete d.values[fieldDel]; }); }); renderManageView(); } }]
-      });
-    }
-  });
-
-  // VIEW 3 操作（分析対象切替のみ・閲覧専用）
   document.getElementById('detailDeckSelect').addEventListener('change', e => { appState.detailTarget = e.target.value; persistOnly(); renderDetailView(); });
 
-  // VIEW 4 操作
+  // VIEW 3 操作（派生比較）
   document.getElementById('labParentSelect').addEventListener('change', e => {
     appState.labParentId = e.target.value; appState.wfBaseId = '__base__';
     const vars = getActiveEnv().variantsByDeck?.[appState.labParentId] || [];
@@ -2207,24 +2929,46 @@
   });
   document.getElementById('addVariantForm').addEventListener('submit', e => {
     e.preventDefault();
-    const env = getActiveEnv(), inp = document.getElementById('newVariantName'), name = inp.value.trim(); if (!name) return;
-    commitChange(() => { if (!env.variantsByDeck[appState.labParentId]) env.variantsByDeck[appState.labParentId] = []; const id = uid('var'); env.variantsByDeck[appState.labParentId].push({ id, name, ratio: 0, memo: '' }); appState.wfTargetId = id; }, `派生「${name}」を追加しました`);
+    const env = getActiveEnv();
+    if (env.decks.length === 0) { showToast('先に「設定」タブでデッキを追加してください', true); return; }
+    const inp = document.getElementById('newVariantName'), name = inp.value.trim(); if (!name) return;
+    commitChange(() => {
+      if (!env.variantsByDeck[appState.labParentId]) env.variantsByDeck[appState.labParentId] = [];
+      const id = uid('var');
+      env.variantsByDeck[appState.labParentId].push({ id, name, ratio: 0, memo: '' });
+      appState.wfTargetId = id;
+    }, `派生「${name}」を追加しました`);
     inp.value = ''; renderLabView();
   });
-  const labTable = document.getElementById('labMatrixTable');
-  labTable.addEventListener('change', e => {
-    const env = getActiveEnv(), list = env.variantsByDeck?.[appState.labParentId] || [], t = e.target;
+
+  const labArea = document.getElementById('labContentArea');
+  labArea.addEventListener('change', e => {
+    const env = getActiveEnv(), t = e.target;
+    if (t.id === 'wfBaseSelect') { appState.wfBaseId = t.value; persistOnly(); renderLabView(); return; }
+    if (t.id === 'wfTargetSelect') { appState.wfTargetId = t.value; persistOnly(); renderLabView(); return; }
+    const list = env.variantsByDeck?.[appState.labParentId] || [];
     if (t.dataset.varName) { const v = list.find(x => x.id === t.dataset.varName); if (v && t.value.trim()) { commitChange(() => { v.name = t.value.trim(); }); renderLabView(); } }
     else if (t.dataset.varRatio) { const v = list.find(x => x.id === t.dataset.varRatio); if (v) { commitChange(() => { v.ratio = Math.max(0, round1(Number(t.value) || 0)); }); renderLabView(); } }
     else if (t.dataset.varMemo !== undefined) { const v = list.find(x => x.id === t.dataset.varMemo); if (v) commitChange(() => { v.memo = t.value; }); }
   });
-  labTable.addEventListener('click', e => {
+  labArea.addEventListener('input', e => {
+    if (e.target.dataset.simDeck) {
+      simDeltas[e.target.dataset.simDeck] = Number(e.target.value);
+      const env = getActiveEnv(), p = env.decks.find(d => d.id === appState.labParentId);
+      if (p) renderSimulatorPanel(env, appState.mode, p, env.variantsByDeck?.[p.id] || []);
+    }
+  });
+  labArea.addEventListener('click', e => {
     const env = getActiveEnv(), mode = appState.mode, parentId = appState.labParentId, parent = env.decks.find(d => d.id === parentId);
+    if (e.target.id === 'btnSimReset') { simDeltas = {}; if (parent) renderSimulatorPanel(env, mode, parent, env.variantsByDeck?.[parent.id] || []); return; }
     const td = e.target.closest('td[data-lab-var]');
     if (td) { openLabPopover(td, parentId, td.dataset.labVar, td.dataset.labOpp, false); return; }
     if (e.target.dataset.delVar) {
       const vid = e.target.dataset.delVar;
-      commitChange(() => { env.variantsByDeck[parentId] = env.variantsByDeck[parentId].filter(x => x.id !== vid); delete env.symmetric.variantOverrides[vid]; delete env.asymmetric.variantOverrides[vid]; }, '派生を削除しました');
+      commitChange(() => {
+        env.variantsByDeck[parentId] = (env.variantsByDeck[parentId] || []).filter(x => x.id !== vid);
+        delete env.rank.variantOverrides[vid]; delete env.tourney.variantOverrides[vid];
+      }, '派生を削除しました');
       renderLabView(); return;
     }
     if (e.target.dataset.applyVar) {
@@ -2236,50 +2980,95 @@
       renderAll(); return;
     }
     if (e.target.id === 'btnApplyMixToMain' && parent) {
-      if (mode === 'symmetric') {
+      if (mode === 'tourney') {
         commitChange(() => {
           for (const opp of env.decks) { const mw = getMixEffectiveWR(env, mode, parentId, opp.id); if (mw !== null) setMatchupVal(env, mode, parentId, opp.id, mw); }
           const mm = getMixEffectiveWR(env, mode, parentId, '__misc__'); if (mm !== null) setMiscWR(env, mode, parentId, mm);
         }, '比率ミックスをメイン表へ反映しました');
         renderAll();
       } else {
-        showModal({
-          title: '📊 比率ミックス反映（ランクマ）',
-          bodyHtml: `<div style="display:flex; flex-direction:column; gap:8px;">
-            <label style="cursor:pointer;"><input type="radio" name="mixScope" value="colOnly" checked> <strong>相手列のみ更新</strong>（他デッキ → ${escapeHtml(parent.name)} の勝率を 100−加重平均 に更新）</label>
-            <label style="cursor:pointer;"><input type="radio" name="mixScope" value="both"> <strong>行・列ともに更新</strong></label>
-          </div>`,
-          buttons: [{ label: 'キャンセル' }, { label: '反映', cls: 'btn-success', onClick: () => {
-            const scope = document.querySelector('input[name="mixScope"]:checked')?.value || 'colOnly';
-            commitChange(() => {
-              for (const opp of env.decks) {
-                const mw = getMixEffectiveWR(env, mode, parentId, opp.id); if (mw === null) continue;
-                if (opp.id !== parentId) setMatchupVal(env, mode, opp.id, parentId, round1(100 - mw));
-                if (scope === 'both') setMatchupVal(env, mode, parentId, opp.id, mw);
-              }
-              if (scope === 'both') { const mm = getMixEffectiveWR(env, mode, parentId, '__misc__'); if (mm !== null) setMiscWR(env, mode, parentId, mm); }
-            }, '比率ミックスを反映しました');
-            renderAll();
-          } }]
-        });
+        commitChange(() => {
+          for (const opp of env.decks) {
+            const mw = getMixEffectiveWR(env, mode, parentId, opp.id);
+            if (mw !== null && opp.id !== parentId) setMatchupVal(env, mode, opp.id, parentId, round1(100 - mw));
+          }
+        }, '相手列を比率ミックスで更新しました');
+        renderAll();
       }
     }
   });
 
-  document.getElementById('wfBaseSelect').addEventListener('change', e => { appState.wfBaseId = e.target.value; persistOnly(); renderLabView(); });
-  document.getElementById('wfTargetSelect').addEventListener('change', e => { appState.wfTargetId = e.target.value; persistOnly(); renderLabView(); });
-  document.getElementById('simSlidersArea').addEventListener('input', e => {
-    if (e.target.dataset.simDeck) {
-      simDeltas[e.target.dataset.simDeck] = Number(e.target.value);
-      const env = getActiveEnv(), p = env.decks.find(d => d.id === appState.labParentId);
-      if (p) renderSimulatorPanel(env, appState.mode, p, env.variantsByDeck?.[p.id] || []);
+  // VIEW 4 操作（設定）
+  document.getElementById('addFieldForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const env = getActiveEnv(), nEl = document.getElementById('newFieldName'), uEl = document.getElementById('newFieldUnit'), name = nEl.value.trim(); if (!name) return;
+    commitChange(() => {
+      const id = uid('col');
+      env.fields.push({ id, name, type: document.getElementById('newFieldType').value, unit: uEl.value.trim() });
+      env.pivot.summaryCols.push({ key: id, visible: true });
+    }, `項目「${name}」を追加しました`);
+    nEl.value = ''; uEl.value = ''; renderSettingsView();
+  });
+  const fieldManageTable = document.getElementById('fieldManageTable');
+  fieldManageTable.addEventListener('change', e => {
+    const env = getActiveEnv(), t = e.target;
+    if (t.dataset.fieldRename) { const f = env.fields.find(x => x.id === t.dataset.fieldRename); if (f && t.value.trim()) { commitChange(() => { f.name = t.value.trim(); }); renderSettingsView(); } }
+    else if (t.dataset.fieldType) { const f = env.fields.find(x => x.id === t.dataset.fieldType); if (f) { commitChange(() => { f.type = t.value; }); renderSettingsView(); } }
+    else if (t.dataset.fieldUnit !== undefined) { const f = env.fields.find(x => x.id === t.dataset.fieldUnit); if (f) { commitChange(() => { f.unit = t.value.trim(); }); renderSettingsView(); } }
+  });
+  fieldManageTable.addEventListener('click', e => {
+    const env = getActiveEnv(), { fieldUp, fieldDown, fieldDel } = e.target.dataset;
+    if (fieldUp) { const i = env.fields.findIndex(f => f.id === fieldUp); if (i > 0) { commitChange(() => { [env.fields[i - 1], env.fields[i]] = [env.fields[i], env.fields[i - 1]]; }); renderSettingsView(); } }
+    else if (fieldDown) { const i = env.fields.findIndex(f => f.id === fieldDown); if (i >= 0 && i < env.fields.length - 1) { commitChange(() => { [env.fields[i], env.fields[i + 1]] = [env.fields[i + 1], env.fields[i]]; }); renderSettingsView(); } }
+    else if (fieldDel) {
+      const f = env.fields.find(x => x.id === fieldDel); if (!f) return;
+      showModal({
+        title: '項目削除', bodyHtml: `項目「<strong>${escapeHtml(f.name)}</strong>」を削除しますか？`,
+        buttons: [{ label: 'キャンセル' }, { label: '削除', cls: 'btn-danger', onClick: () => { commitChange(() => { env.fields = env.fields.filter(x => x.id !== fieldDel); env.decks.forEach(d => { if (d.values) delete d.values[fieldDel]; }); }); renderSettingsView(); } }]
+      });
     }
   });
-  document.getElementById('simNormalizeCheck').addEventListener('change', () => { const env = getActiveEnv(), p = env.decks.find(d => d.id === appState.labParentId); if (p) renderSimulatorPanel(env, appState.mode, p, env.variantsByDeck?.[p.id] || []); });
-  document.getElementById('btnSimReset').addEventListener('click', () => { simDeltas = {}; const env = getActiveEnv(), p = env.decks.find(d => d.id === appState.labParentId); if (p) renderSimulatorPanel(env, appState.mode, p, env.variantsByDeck?.[p.id] || []); });
+
+  document.getElementById('addDeckForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const env = getActiveEnv(), inp = document.getElementById('newDeckName'), name = inp.value.trim(); if (!name) return;
+    commitChange(() => { const id = uid('deck'); env.decks.push({ id, name, share: 0, values: {} }); env.pivot.rowOrder.push(id); env.pivot.colOrder.push(id); }, `「${name}」を追加しました`);
+    inp.value = ''; renderAll();
+  });
+  const deckManageTable = document.getElementById('deckManageTable');
+  deckManageTable.addEventListener('change', e => {
+    const env = getActiveEnv(), t = e.target;
+    if (t.dataset.deckName) { const d = env.decks.find(x => x.id === t.dataset.deckName); if (d && t.value.trim()) commitChange(() => { d.name = t.value.trim(); }); }
+    else if (t.dataset.deckShare) { const d = env.decks.find(x => x.id === t.dataset.deckShare); if (d) { commitChange(() => { d.share = Math.max(0, round1(Number(t.value) || 0)); }); renderHeaderAndSheetBar(); renderSettingsView(); } }
+    else if (t.dataset.deckMisc) { const raw = t.value.trim(); commitChange(() => setMiscWR(env, appState.mode, t.dataset.deckMisc, raw === '' ? null : Number(raw))); }
+    else if (t.dataset.deckVal && t.dataset.fieldId) {
+      const d = env.decks.find(x => x.id === t.dataset.deckVal), f = env.fields.find(x => x.id === t.dataset.fieldId);
+      if (d && f) commitChange(() => { if (!d.values) d.values = {}; if (t.value === '') delete d.values[f.id]; else d.values[f.id] = f.type === 'number' ? Number(t.value) : t.value; });
+    }
+  });
+  deckManageTable.addEventListener('click', e => {
+    const env = getActiveEnv(), { deckUp, deckDown, deckDel } = e.target.dataset;
+    if (deckUp) { const i = env.decks.findIndex(d => d.id === deckUp); if (i > 0) { commitChange(() => { [env.decks[i - 1], env.decks[i]] = [env.decks[i], env.decks[i - 1]]; }); renderSettingsView(); } }
+    else if (deckDown) { const i = env.decks.findIndex(d => d.id === deckDown); if (i >= 0 && i < env.decks.length - 1) { commitChange(() => { [env.decks[i], env.decks[i + 1]] = [env.decks[i + 1], env.decks[i]]; }); renderSettingsView(); } }
+    else if (deckDel) {
+      const d = env.decks.find(x => x.id === deckDel); if (!d) return;
+      showModal({
+        title: 'デッキ削除', bodyHtml: `「<strong>${escapeHtml(d.name)}</strong>」を削除しますか？`,
+        buttons: [{ label: 'キャンセル' }, { label: '削除', cls: 'btn-danger', onClick: () => {
+          commitChange(() => {
+            env.decks = env.decks.filter(x => x.id !== deckDel); delete env.variantsByDeck[deckDel];
+            ['rank', 'tourney'].forEach(m => { delete env[m].matchups[deckDel]; delete env[m].miscWR[deckDel]; Object.keys(env[m].matchups).forEach(k => delete env[m].matchups[k][deckDel]); });
+          }); renderAll();
+        } }]
+      });
+    }
+  });
 
   // JSON / CSV / ヘルプ
-  document.getElementById('btnJsonExport').addEventListener('click', () => { downloadFile(JSON.stringify(appState, null, 2), `dmps_all_envs_v5_${dateStamp()}.json`, 'application/json'); showToast('全環境JSONを保存しました'); });
+  document.getElementById('btnJsonExport').addEventListener('click', () => {
+    downloadFile(JSON.stringify(appState, null, 2), `dmps_all_envs_${dateStamp()}.json`, 'application/json');
+    showToast('全環境JSONを保存しました');
+  });
   document.getElementById('btnJsonImport').addEventListener('click', () => document.getElementById('jsonFileInput').click());
   document.getElementById('jsonFileInput').addEventListener('change', e => {
     const file = e.target.files?.[0]; if (!file) return;
@@ -2287,9 +3076,8 @@
     reader.onload = () => {
       try {
         const parsed = JSON.parse(reader.result);
-        if (!Array.isArray(parsed.environments) || parsed.environments.length === 0) throw new Error('invalid');
-        parsed.environments.forEach(normalizeEnv);
-        pushHistory(); appState = parsed; persistOnly('JSONを読み込みました'); renderAll();
+        const migrated = normalizeAppState(parsed);
+        pushHistory(); appState = migrated; persistOnly('JSONを読み込みました'); renderAll();
       } catch (err) {
         showModal({ title: 'JSON読込エラー', bodyHtml: '有効なJSONファイルではありませんでした。', buttons: [{ label: '閉じる', cls: 'btn-primary' }] });
       }
@@ -2304,12 +3092,12 @@
   document.getElementById('btnHelp').addEventListener('click', () => {
     showModal({
       title: '使い方ガイド',
-      bodyHtml: `<ul style="padding-left:18px; line-height:1.7;">
-        <li><strong>ランクマ / 大会</strong>：左側の「ランクマ」がデフォルトです。両モードは独立保存されます。</li>
-        <li><strong>相性表</strong>：期待勝率とシェアは左固定。ピボット設定から行・列のグループ化や独立ソート、サマリー列配置を変更できます。</li>
-        <li><strong>単体デッキ分析</strong>：閲覧専用の階段状面積チャートで、長方形全体に対する色付き面積の割合＝期待総合勝率を一目で確認できます。</li>
-        <li><strong>派生比較</strong>：親デッキを継承しつつ、変わる対面だけΔ差分で比較・比率ミックス計算ができます。</li>
-        <li><strong>設定</strong>：上段でカスタム項目の追加・リネーム、下段でデッキ一覧・環境シェア・対雑多勝率を管理できます。</li>
+      bodyHtml: `<ul style="padding-left:18px; line-height:1.7; margin:0;">
+        <li><strong>ランクマ / 大会</strong>：左「ランクマ」（非対称・デフォルト）と右「大会」（対称 100-x 自動反転）で独立保存されます。</li>
+        <li><strong>相性表</strong>：期待勝率・シェア・カスタム項目は左固定、対雑多は右端固定。ピボット設定から表示ON/OFF・並び替え・グループ化が可能です。</li>
+        <li><strong>単体デッキ分析</strong>：閲覧専用の階段状面積チャートで、長方形に対する色付き面積＝期待総合勝率を確認できます。</li>
+        <li><strong>派生比較</strong>：親デッキを継承し、変わる対面だけΔ差分で比較・比率ミックス計算ができます。</li>
+        <li><strong>設定</strong>：上段でカスタム項目、下段でデッキ一覧・環境シェア・対雑多勝率を管理します。</li>
       </ul>`,
       buttons: [{ label: '閉じる', cls: 'btn-primary' }]
     });
@@ -2322,9 +3110,18 @@
     if (csvMenu.classList.contains('open') && !e.target.closest('.dropdown')) csvMenu.classList.remove('open');
   });
   document.getElementById('modalBackdrop').addEventListener('click', e => { if (e.target.id === 'modalBackdrop') closeModal(); });
-  window.addEventListener('resize', () => { if (activeView === 'matrix') updateStickyLeftOffsets(document.getElementById('matrixTable')); });
+  window.addEventListener('resize', () => {
+    const t = document.getElementById('matrixTable');
+    if (activeView === 'matrix' && t) updateStickyLeftOffsets(t);
+  });
 
-  renderAll();
+  // 初回描画
+  try {
+    renderAll();
+  } catch (e) {
+    appState = createInitialAppState();
+    renderAll();
+  }
 })();
 </script>
 </body>
