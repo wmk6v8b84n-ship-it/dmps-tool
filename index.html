@@ -9,7 +9,7 @@
   <meta name="theme-color" content="#ffffff">
   <link rel="apple-touch-icon" href="icon.png">
   <link rel="icon" type="image/png" href="icon.png">
-  <title>デュエプレ 環境相性表&メタ分析ツール</title>
+  <title>デュエプレ 環境相性表&amp;メタ分析ツール</title>
   <style>
     :root {
       --bg-page: #f8fafc;
@@ -30,7 +30,7 @@
       --radius-sm: 6px;
       --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
       --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
-      --shadow-lg: 0 10px 28px rgba(15, 23, 42, 0.14);
+      --shadow-lg: 0 10px 28px rgba(15, 23, 42, 0.16);
       --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", Meiryo, sans-serif;
     }
 
@@ -44,16 +44,16 @@
       line-height: 1.45;
       -webkit-font-smoothing: antialiased;
     }
-    button, input, select, textarea { font-family: inherit; font-size: inherit; color: inherit; }
+    button, input, select, textarea { font-family: inherit; color: inherit; }
 
-    /* ===== Buttons & Inputs ===== */
+    /* ===== Buttons & Inputs (16px以上にしてスマホ自動ズーム防止) ===== */
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 4px;
-      padding: 5px 10px; border-radius: var(--radius-sm);
+      padding: 6px 10px; border-radius: var(--radius-sm);
       border: 1px solid var(--border-strong); background: var(--bg-card);
       color: var(--text-main); font-weight: 600; font-size: 12px;
       cursor: pointer; transition: background 0.12s, border-color 0.12s;
-      white-space: nowrap;
+      white-space: nowrap; touch-action: manipulation;
     }
     .btn:hover:not(:disabled) { background: var(--bg-sub); }
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
@@ -63,98 +63,80 @@
     .btn-success:hover:not(:disabled) { background: #047857; }
     .btn-danger { background: #fff; border-color: #fecaca; color: var(--danger); }
     .btn-danger:hover:not(:disabled) { background: var(--danger-soft); }
-    .btn-sm { padding: 4px 8px; font-size: 11.5px; }
-    .btn-xs { padding: 2px 6px; font-size: 11px; }
+    .btn-sm { padding: 5px 9px; font-size: 12px; }
+    .btn-xs { padding: 3px 7px; font-size: 11px; }
 
-    .input, .select {
-      padding: 5px 8px; border-radius: var(--radius-sm);
+    .input, .select, textarea.input {
+      padding: 6px 9px; border-radius: var(--radius-sm);
       border: 1px solid var(--border-strong); background: #fff;
-      color: var(--text-main); font-size: 12px;
+      color: var(--text-main); font-size: 16px; line-height: 1.3;
     }
     .input:focus, .select:focus { outline: 2px solid #bfdbfe; border-color: var(--primary); }
     .input-error { border-color: var(--danger) !important; background: var(--danger-soft) !important; color: var(--danger) !important; }
+    .select-compact { font-size: 13px; padding: 5px 8px; }
 
-    /* ===== Top Header ===== */
+    /* ===== Header ===== */
     .app-header {
       position: sticky; top: 0; z-index: 40;
-      background: var(--bg-card);
-      border-bottom: 1px solid var(--border);
+      background: var(--bg-card); border-bottom: 1px solid var(--border);
       padding: 7px 14px;
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
     }
     .header-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .app-title {
-      font-size: 14px; font-weight: 800; color: var(--text-main);
-      letter-spacing: -0.01em; display: flex; align-items: center; gap: 6px;
-    }
+    .app-title { font-size: 14px; font-weight: 800; color: var(--text-main); letter-spacing: -0.01em; }
     .mode-toggle {
       display: inline-flex; background: var(--bg-sub);
       border: 1px solid var(--border-strong); border-radius: 999px; padding: 2px;
     }
     .mode-toggle button {
-      border: none; background: transparent; padding: 3px 12px;
-      border-radius: 999px; font-size: 11.5px; font-weight: 700;
+      border: none; background: transparent; padding: 4px 12px;
+      border-radius: 999px; font-size: 12px; font-weight: 700;
       color: var(--text-sub); cursor: pointer; transition: all 0.15s;
     }
     .mode-toggle button.active-rank { background: var(--primary); color: #fff; box-shadow: var(--shadow-sm); }
     .mode-toggle button.active-tourney { background: #334155; color: #fff; box-shadow: var(--shadow-sm); }
-
     .header-actions { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
-    .save-status { font-size: 11px; color: var(--text-muted); margin-right: 4px; }
-
-    .dropdown { position: relative; display: inline-block; }
-    .dropdown-menu {
-      display: none; position: absolute; right: 0; top: calc(100% + 4px);
-      background: #fff; border: 1px solid var(--border-strong);
-      border-radius: var(--radius-sm); box-shadow: var(--shadow-md);
-      min-width: 175px; z-index: 60; padding: 4px;
-    }
-    .dropdown.open .dropdown-menu { display: block; }
-    .dropdown-item {
-      display: block; width: 100%; text-align: left; border: none; background: transparent;
-      padding: 7px 10px; border-radius: 4px; font-size: 12px; font-weight: 600; cursor: pointer;
-    }
-    .dropdown-item:hover { background: var(--bg-sub); }
+    .save-status { font-size: 11px; color: var(--text-muted); margin-right: 2px; }
 
     /* ===== Environment Sheet Bar ===== */
     .env-bar {
-      background: #f1f5f9; border-bottom: 1px solid var(--border);
-      padding: 5px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      background: var(--bg-sub); border-bottom: 1px solid var(--border);
+      padding: 6px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
     }
-    .env-tabs { display: flex; align-items: center; gap: 4px; overflow-x: auto; max-width: 100%; padding-bottom: 1px; }
+    .env-tabs { display: flex; align-items: center; gap: 4px; overflow-x: auto; max-width: 100%; }
     .sheet-tab {
       border: 1px solid var(--border-strong); background: #e2e8f0;
       color: var(--text-sub); padding: 4px 10px; border-radius: 6px;
-      font-size: 11.5px; font-weight: 700; cursor: pointer; white-space: nowrap;
+      font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
     }
     .sheet-tab.active { background: #fff; color: var(--primary); border-color: var(--primary); box-shadow: var(--shadow-sm); }
     .sheet-add-btn {
       border: 1px dashed var(--border-strong); background: transparent;
       color: var(--text-sub); padding: 4px 9px; border-radius: 6px;
-      font-size: 11.5px; font-weight: 700; cursor: pointer; white-space: nowrap;
+      font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
     }
     .sheet-add-btn:hover { background: #fff; color: var(--primary); border-color: var(--primary); }
     .env-tools { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
     .share-pill {
-      font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
       background: #fff; border: 1px solid var(--border-strong); color: var(--text-sub);
     }
     .share-pill.error { background: var(--danger-soft); border-color: #fca5a5; color: var(--danger); }
 
-    /* ===== Main Nav Tabs ===== */
+    /* ===== Main Navigation Tabs ===== */
     .nav-bar {
       background: #fff; border-bottom: 1px solid var(--border);
       padding: 0 14px; display: flex; gap: 4px; overflow-x: auto;
     }
     .nav-tab {
-      border: none; background: transparent; padding: 9px 14px;
+      border: none; background: transparent; padding: 10px 16px;
       font-size: 13px; font-weight: 700; color: var(--text-muted);
       cursor: pointer; border-bottom: 2.5px solid transparent; white-space: nowrap;
     }
     .nav-tab:hover { color: var(--text-main); }
     .nav-tab.active { color: var(--primary); border-bottom-color: var(--primary); }
 
-    /* ===== Share Error Banner ===== */
+    /* ===== Error Banner ===== */
     .error-banner {
       display: none; background: var(--danger-soft); border-bottom: 1px solid #fecaca;
       color: var(--danger); padding: 7px 14px; font-size: 12px; font-weight: 700;
@@ -162,8 +144,8 @@
     }
     .error-banner.show { display: flex; }
 
-    /* ===== Main Content Container ===== */
-    .main-wrap { padding: 12px 14px 28px; max-width: 1600px; margin: 0 auto; }
+    /* ===== Main Content ===== */
+    .main-wrap { padding: 12px 14px 32px; max-width: 1600px; margin: 0 auto; }
     .view-panel { display: none; }
     .view-panel.active { display: block; }
 
@@ -201,16 +183,15 @@
     }
     .pivot-details summary {
       padding: 8px 12px; font-weight: 700; font-size: 12px; color: var(--text-sub);
-      cursor: pointer; user-select: none; list-style: none; display: flex; align-items: center; justify-content: space-between;
+      cursor: pointer; user-select: none; list-style: none;
+      display: flex; align-items: center; justify-content: space-between;
     }
     .pivot-details summary::-webkit-details-marker { display: none; }
     .pivot-body {
       padding: 10px 12px 12px; border-top: 1px solid var(--border);
       display: flex; flex-direction: column; gap: 10px;
     }
-    .pivot-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px;
-    }
+    .pivot-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
     .pivot-box {
       background: var(--bg-page); border: 1px solid var(--border);
       border-radius: var(--radius-sm); padding: 8px 10px;
@@ -228,17 +209,21 @@
     .summary-chip.is-off { opacity: 0.55; background: var(--bg-sub); }
     .summary-chip label { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
     .drag-handle { cursor: grab; color: var(--text-muted); font-weight: 700; user-select: none; }
+    .field-add-inline {
+      display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+      margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border);
+    }
 
     /* ===== Matrix Table ===== */
     .table-scroll {
-      overflow: auto; max-height: calc(100vh - 235px);
+      overflow: auto; max-height: calc(100vh - 230px);
       background: #fff; border: 1px solid var(--border);
       border-radius: var(--radius); box-shadow: var(--shadow-sm);
       -webkit-overflow-scrolling: touch;
     }
     table.matrix-table {
-      border-collapse: separate; border-spacing: 0; width: max-content; min-width: 100%;
-      font-size: 12px;
+      border-collapse: separate; border-spacing: 0;
+      width: max-content; min-width: 100%; font-size: 12px;
     }
     .matrix-table th, .matrix-table td {
       border-right: 1px solid var(--border);
@@ -257,7 +242,7 @@
     .matrix-table thead th.sticky-left { z-index: 15; background: var(--bg-sub); }
     .matrix-table .sticky-left-last { box-shadow: 2px 0 4px rgba(15, 23, 42, 0.06); }
 
-    .deck-col-cell { min-width: 138px; max-width: 185px; text-align: left !important; }
+    .deck-col-cell { min-width: 135px; max-width: 185px; text-align: left !important; }
     .deck-name-wrap { display: flex; align-items: center; gap: 5px; }
     .deck-name-text { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .col-header-deck { min-width: 66px; max-width: 92px; }
@@ -273,10 +258,7 @@
     .wr-err { background: var(--danger-soft) !important; color: var(--danger) !important; }
     .wr-sub { display: block; font-size: 10px; font-weight: 600; color: var(--text-muted); }
 
-    .mu-cell {
-      cursor: pointer; min-width: 62px; height: 36px;
-      transition: filter 0.1s; user-select: none;
-    }
+    .mu-cell { cursor: pointer; min-width: 62px; height: 36px; transition: filter 0.1s; user-select: none; }
     .mu-cell:hover { filter: brightness(0.95); }
     .mu-cell.active-cell { outline: 2px solid var(--primary); outline-offset: -2px; }
     .mu-cell.locked-cell { cursor: default; }
@@ -298,11 +280,12 @@
     }
     .dnd-over-row td, .dnd-over-row th { border-top: 2.5px solid var(--primary) !important; }
     .dnd-over-col { border-left: 2.5px solid var(--primary) !important; }
+    .matrix-footer-bar { margin-top: 8px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
-    /* High-Contrast Warm/Cool Heatmap */
+    /* Heatmap (暖色:有利 / ライトグレー:五分 / 寒色:不利) */
     .hm-win-strong { background: #fca5a5 !important; color: #7f1d1d !important; }
     .hm-win-slight { background: #fed7aa !important; color: #7c2d12 !important; }
-    .hm-even       { background: #cbd5e1 !important; color: #0f172a !important; }
+    .hm-even       { background: #e2e8f0 !important; color: #0f172a !important; }
     .hm-lose-slight{ background: #bae6fd !important; color: #0c4a6e !important; }
     .hm-lose-strong{ background: #93c5fd !important; color: #1e3a8a !important; }
     .hm-mirror     { background: #e2e8f0 !important; color: #475569 !important; }
@@ -311,21 +294,12 @@
     .delta-pos { color: #b91c1c !important; font-weight: 700; }
     .delta-neg { color: #1d4ed8 !important; font-weight: 700; }
 
-    /* ===== Tab 2: Single Deck Analysis (Stepped Area Chart) ===== */
-    .analysis-grid {
-      display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(290px, 1fr); gap: 12px;
-      align-items: start;
-    }
+    /* ===== Tab 2: Single Deck Analysis ===== */
+    .analysis-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(290px, 1fr); gap: 12px; align-items: start; }
     @media (max-width: 900px) { .analysis-grid { grid-template-columns: 1fr; } }
 
-    .kpi-strip {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px;
-      margin-bottom: 10px;
-    }
-    .kpi-pill {
-      background: var(--bg-page); border: 1px solid var(--border);
-      border-radius: var(--radius-sm); padding: 7px 10px;
-    }
+    .kpi-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; margin-bottom: 10px; }
+    .kpi-pill { background: var(--bg-page); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 7px 10px; }
     .kpi-pill.kpi-accent { background: var(--primary-soft); border-color: #bfdbfe; }
     .kpi-pill-label { font-size: 10.5px; font-weight: 700; color: var(--text-muted); }
     .kpi-pill-val { font-size: 16px; font-weight: 800; color: var(--text-main); margin-top: 2px; }
@@ -334,10 +308,10 @@
     .area-chart-wrap { width: 100%; overflow-x: auto; }
     .area-chart-wrap svg { width: 100%; height: auto; display: block; }
     .area-band { cursor: pointer; }
-    .area-band:hover rect:first-of-type { stroke: var(--text-main); stroke-width: 1.5; }
+    .area-band:hover rect:first-of-type { stroke: var(--text-main); stroke-width: 1.4; }
 
     .chart-tooltip {
-      position: fixed; z-index: 120; pointer-events: none; display: none;
+      position: fixed; z-index: 130; pointer-events: none; display: none;
       background: rgba(15, 23, 42, 0.94); color: #fff;
       padding: 8px 10px; border-radius: var(--radius-sm); font-size: 11.5px;
       box-shadow: var(--shadow-lg); line-height: 1.5; max-width: 240px;
@@ -345,14 +319,10 @@
     .chart-tooltip.show { display: block; }
 
     .breakdown-table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
-    .breakdown-table th, .breakdown-table td {
-      padding: 5px 6px; border-bottom: 1px solid var(--border); text-align: right;
-    }
+    .breakdown-table th, .breakdown-table td { padding: 5px 6px; border-bottom: 1px solid var(--border); text-align: right; }
     .breakdown-table th:first-child, .breakdown-table td:first-child { text-align: left; }
     .breakdown-table th { background: var(--bg-sub); font-weight: 700; color: var(--text-sub); }
-    .wr-chip {
-      display: inline-block; padding: 1px 6px; border-radius: 4px; font-weight: 800; min-width: 40px; text-align: center;
-    }
+    .wr-chip { display: inline-block; padding: 1px 6px; border-radius: 4px; font-weight: 800; min-width: 40px; text-align: center; }
     .zero-share-row { opacity: 0.55; }
 
     /* ===== Tab 3: Variant Lab ===== */
@@ -366,26 +336,13 @@
       padding: 1px 5px; border-radius: 4px; background: #fef08a; color: #854d0e; margin-left: 4px;
     }
     .lab-row-mix td, .lab-row-mix th { background: #eff6ff !important; font-weight: 700; }
-
-    .lab-sub-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px;
-      margin-top: 12px;
-    }
-    .wf-row {
-      display: grid; grid-template-columns: 140px 1fr 62px; align-items: center; gap: 8px;
-      margin-bottom: 6px; font-size: 11.5px;
-    }
-    .wf-track {
-      position: relative; height: 14px; background: var(--bg-sub); border-radius: 3px; overflow: hidden;
-    }
+    .lab-sub-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; margin-top: 12px; }
+    .wf-row { display: grid; grid-template-columns: 140px 1fr 62px; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 11.5px; }
+    .wf-track { position: relative; height: 14px; background: var(--bg-sub); border-radius: 3px; overflow: hidden; }
     .wf-zero { position: absolute; left: 50%; top: 0; bottom: 0; width: 1.5px; background: #94a3b8; }
     .wf-bar-pos { position: absolute; left: 50%; top: 2px; bottom: 2px; background: #f87171; border-radius: 0 2px 2px 0; }
     .wf-bar-neg { position: absolute; right: 50%; top: 2px; bottom: 2px; background: #60a5fa; border-radius: 2px 0 0 2px; }
-
-    .sim-slider-row {
-      display: grid; grid-template-columns: 110px 1fr 84px; align-items: center; gap: 8px;
-      margin-bottom: 6px; font-size: 11.5px;
-    }
+    .sim-slider-row { display: grid; grid-template-columns: 110px 1fr 86px; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 11.5px; }
     .sim-result-row {
       display: flex; justify-content: space-between; align-items: center;
       padding: 6px 9px; border: 1px solid var(--border); border-radius: var(--radius-sm);
@@ -393,56 +350,47 @@
     }
     .sim-result-row.is-top { background: #fefce8; border-color: #fde047; }
 
-    /* ===== Popovers & Modals ===== */
+    /* ===== Popovers & Modals (キーボード回避対応) ===== */
     .popover {
-      position: fixed; z-index: 90; display: none;
+      position: fixed; z-index: 95; display: none;
       background: #fff; border: 1px solid var(--border-strong);
       border-radius: var(--radius); box-shadow: var(--shadow-lg);
-      padding: 10px 12px; width: 256px;
+      padding: 10px 12px; width: 276px; max-width: calc(100vw - 20px);
       overflow-y: auto; -webkit-overflow-scrolling: touch;
     }
     .popover.open { display: block; }
-    .pop-head {
-      display: flex; align-items: center; justify-content: space-between;
-      margin-bottom: 8px; font-weight: 800; font-size: 12px;
-    }
+    .pop-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; font-weight: 800; font-size: 12.5px; gap: 6px; }
     .quick-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: 8px; }
     .quick-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-top: 6px; }
     .pop-meta-box {
       background: var(--bg-page); border: 1px solid var(--border);
       border-radius: var(--radius-sm); padding: 6px 8px; margin-bottom: 8px;
-      font-size: 11px; color: var(--text-sub); line-height: 1.5;
+      font-size: 11.5px; color: var(--text-sub); line-height: 1.5;
     }
     .pop-meta-box.is-over { background: var(--danger-soft); border-color: #fca5a5; color: var(--danger); }
     .suggest-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
-    .matrix-footer-bar {
-      margin-top: 8px; display: flex; align-items: center; justify-content: flex-start; gap: 8px; flex-wrap: wrap;
-    }
-    .field-add-inline {
-      display: flex; flex-wrap: wrap; gap: 5px; align-items: center;
-      margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border);
-    }
 
     .modal-backdrop {
-      position: fixed; inset: 0; z-index: 100; display: none;
-      background: rgba(15, 23, 42, 0.45); align-items: center; justify-content: center; padding: 14px;
-      overflow-y: auto; -webkit-overflow-scrolling: touch;
+      position: fixed; inset: 0; z-index: 110; display: none;
+      background: rgba(15, 23, 42, 0.45);
+      align-items: flex-start; justify-content: center;
+      padding: 16px 14px; overflow-y: auto; -webkit-overflow-scrolling: touch;
     }
     .modal-backdrop.open { display: flex; }
-    .modal-backdrop.kb-open { align-items: flex-start; padding-top: 12px; }
     .modal-box {
       background: #fff; border-radius: var(--radius); box-shadow: var(--shadow-lg);
-      width: 100%; max-width: 440px; padding: 16px; max-height: 85vh; overflow-y: auto;
+      width: 100%; max-width: 440px; padding: 16px;
+      max-height: calc(100vh - 32px); overflow-y: auto;
     }
     .modal-title { font-size: 14.5px; font-weight: 800; margin: 0 0 10px; }
     .modal-body { font-size: 12.5px; color: var(--text-sub); line-height: 1.6; }
-    .modal-actions { display: flex; justify-content: flex-end; gap: 6px; margin-top: 14px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 6px; margin-top: 14px; flex-wrap: wrap; }
     .modal-field { margin-bottom: 10px; }
-    .modal-field label { display: block; font-size: 11.5px; font-weight: 700; margin-bottom: 4px; color: var(--text-main); }
+    .modal-field label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px; color: var(--text-main); }
 
     /* ===== Toast ===== */
     .toast-container {
-      position: fixed; bottom: 16px; right: 16px; z-index: 150;
+      position: fixed; bottom: 16px; right: 16px; z-index: 160;
       display: flex; flex-direction: column; gap: 6px; pointer-events: none;
     }
     .toast {
@@ -451,18 +399,18 @@
     }
     .toast.toast-error { background: var(--danger); }
 
-    /* ===== Mobile Responsive (max-width: 640px) ===== */
+    /* ===== Mobile Responsive (640px以下) ===== */
     @media (max-width: 640px) {
       .app-header { padding: 6px 10px; gap: 6px; }
       .app-title { font-size: 13px; }
       .env-bar { padding: 5px 10px; }
       .nav-bar { padding: 0 8px; }
-      .nav-tab { padding: 8px 10px; font-size: 12.5px; }
+      .nav-tab { padding: 8px 11px; font-size: 12.5px; }
       .main-wrap { padding: 8px 8px 24px; }
-      .card { padding: 10px 10px; }
+      .card { padding: 10px; }
 
       .matrix-table th, .matrix-table td { padding: 4px 5px; font-size: 11px; }
-      .deck-col-cell { min-width: 96px; max-width: 118px; }
+      .deck-col-cell { min-width: 92px; max-width: 116px; }
       .deck-name-wrap { gap: 3px; }
       .drag-handle { font-size: 10px; }
       .col-header-wr { min-width: 52px; }
@@ -473,7 +421,7 @@
       .mu-cell { min-width: 54px; height: 34px; }
       .mu-main { font-size: 11px; }
       .mu-sub { font-size: 9.5px; }
-      .table-scroll { max-height: calc(100vh - 210px); }
+      .table-scroll { max-height: calc(100vh - 205px); }
     }
   </style>
 </head>
@@ -495,13 +443,7 @@
       <button type="button" id="btnJsonExport" class="btn btn-sm">JSON保存</button>
       <button type="button" id="btnJsonImport" class="btn btn-sm">JSON読込</button>
       <input type="file" id="jsonFileInput" accept=".json,application/json" style="display:none;">
-      <div class="dropdown" id="csvDropdown">
-        <button type="button" id="btnCsvMenu" class="btn btn-sm">CSV出力 ▾</button>
-        <div class="dropdown-menu">
-          <button type="button" id="btnCsvMatrix" class="dropdown-item">相性表CSV出力</button>
-          <button type="button" id="btnCsvLong" class="dropdown-item">分析用ロング形式CSV出力</button>
-        </div>
-      </div>
+      <button type="button" id="btnCsvExport" class="btn btn-sm">CSV出力</button>
       <button type="button" id="btnHelp" class="btn btn-sm">ヘルプ</button>
     </div>
   </header>
@@ -510,7 +452,7 @@
   <div class="env-bar">
     <div class="env-tabs" id="envTabsContainer"></div>
     <div class="env-tools">
-      <span id="shareStatusPill" class="share-pill">シェア合計: 0.0%（残 100.0%）</span>
+      <span id="shareStatusPill" class="share-pill">シェア合計: 0.0% (残 100.0%)</span>
       <button type="button" id="btnEnvRename" class="btn btn-xs">名称変更</button>
       <button type="button" id="btnEnvMemo" class="btn btn-xs">メモ</button>
       <button type="button" id="btnEnvDuplicate" class="btn btn-xs">複製</button>
@@ -518,7 +460,7 @@
     </div>
   </div>
 
-  <!-- Main Navigation Tabs -->
+  <!-- Main Navigation Tabs (3 tabs) -->
   <nav class="nav-bar" role="tablist">
     <button type="button" class="nav-tab active" data-view="matrix">相性表</button>
     <button type="button" class="nav-tab" data-view="detail">単体デッキ分析</button>
@@ -542,14 +484,14 @@
         </div>
         <div class="toolbar-group">
           <button type="button" id="btnAddDeckToolbar" class="btn btn-sm btn-primary">＋ デッキ追加</button>
-          <select id="displayModeSelect" class="select" aria-label="セル表示形式">
+          <select id="displayModeSelect" class="select select-compact" aria-label="セル表示形式">
             <option value="both">ラベル＋%</option>
             <option value="percent">%のみ</option>
             <option value="label">ラベルのみ</option>
           </select>
           <button type="button" id="btnCopyTourneyToRank" class="btn btn-sm">大会→ランクマへコピー</button>
           <button type="button" id="btnCopyRankToTourney" class="btn btn-sm" style="display:none;">ランクマ→大会へ反映</button>
-          <button type="button" id="btnTouchOrderModal" class="btn btn-sm">↕ 手動順編集</button>
+          <button type="button" id="btnTouchOrderModal" class="btn btn-sm">手動順編集</button>
           <button type="button" id="btnMatrixPng" class="btn btn-sm">PNG保存</button>
         </div>
       </div>
@@ -565,14 +507,14 @@
               <div class="pivot-box-title">行（自分）のグループ化＆並び替え</div>
               <div class="pivot-row">
                 <span style="font-size:11.5px;">グループ:</span>
-                <select id="rowGroupSelect" class="select"></select>
+                <select id="rowGroupSelect" class="select select-compact"></select>
                 <button type="button" id="btnRowExpandAll" class="btn btn-xs">全展開</button>
                 <button type="button" id="btnRowCollapseAll" class="btn btn-xs">全折畳</button>
               </div>
               <div class="pivot-row">
                 <span style="font-size:11.5px;">並び替え:</span>
-                <select id="rowSortSelect" class="select"></select>
-                <select id="rowSortVsSelect" class="select" style="display:none;"></select>
+                <select id="rowSortSelect" class="select select-compact"></select>
+                <select id="rowSortVsSelect" class="select select-compact" style="display:none;"></select>
                 <button type="button" id="btnRowSortDir" class="btn btn-xs">降順 ↓</button>
               </div>
             </div>
@@ -580,32 +522,32 @@
               <div class="pivot-box-title">列（相手）のグループ化＆並び替え</div>
               <div class="pivot-row">
                 <span style="font-size:11.5px;">グループ:</span>
-                <select id="colGroupSelect" class="select"></select>
+                <select id="colGroupSelect" class="select select-compact"></select>
                 <button type="button" id="btnColExpandAll" class="btn btn-xs">全展開</button>
                 <button type="button" id="btnColCollapseAll" class="btn btn-xs">全折畳</button>
               </div>
               <div class="pivot-row">
                 <span style="font-size:11.5px;">並び替え:</span>
-                <select id="colSortSelect" class="select"></select>
-                <select id="colSortVsSelect" class="select" style="display:none;"></select>
+                <select id="colSortSelect" class="select select-compact"></select>
+                <select id="colSortVsSelect" class="select select-compact" style="display:none;"></select>
                 <button type="button" id="btnColSortDir" class="btn btn-xs">降順 ↓</button>
               </div>
             </div>
           </div>
           <div class="pivot-box">
-            <div class="pivot-box-title">サマリー列の表示＆順序・カスタム項目管理（左固定：期待勝率・シェア・カスタム項目）</div>
+            <div class="pivot-box-title">サマリー列の表示＆順序・カスタム項目管理（左固定）</div>
             <div class="summary-chips" id="summaryConfigChips"></div>
             <form id="addFieldForm" class="field-add-inline">
-              <input type="text" id="newFieldName" class="input" placeholder="項目名" style="width:150px;" required>
-              <select id="newFieldType" class="select">
+              <input type="text" id="newFieldName" class="input" placeholder="項目名" style="width:140px;" required>
+              <select id="newFieldType" class="select select-compact">
                 <option value="number">数値型</option>
                 <option value="text">テキスト型</option>
               </select>
-              <input type="text" id="newFieldUnit" class="input" placeholder="単位" style="width:72px;">
+              <input type="text" id="newFieldUnit" class="input" placeholder="単位" style="width:76px;">
               <button type="submit" class="btn btn-primary btn-xs">＋ 項目追加</button>
             </form>
             <div style="margin-top:8px; padding-top:6px; border-top:1px dashed var(--border);">
-              <label style="display:inline-flex; align-items:center; gap:5px; font-size:11px; color:var(--text-sub); cursor:pointer;">
+              <label style="display:inline-flex; align-items:center; gap:5px; font-size:11.5px; color:var(--text-sub); cursor:pointer;">
                 <input type="checkbox" id="chkShowMiscCol" checked> 末尾に雑多列を表示
               </label>
             </div>
@@ -616,12 +558,12 @@
       <div id="matrixContainer"></div>
     </section>
 
-    <!-- VIEW 2: 単体デッキ分析（閲覧専用・階段状面積チャート） -->
+    <!-- VIEW 2: 単体デッキ分析（閲覧専用・階段状面積構成図） -->
     <section id="view-detail" class="view-panel">
       <div class="toolbar-row">
         <div class="toolbar-group">
           <label for="detailDeckSelect" style="font-weight:700; font-size:12px;">分析対象:</label>
-          <select id="detailDeckSelect" class="select" style="min-width:185px;"></select>
+          <select id="detailDeckSelect" class="select select-compact" style="min-width:185px;"></select>
           <span id="detailContextBadge" class="share-pill"></span>
         </div>
         <div class="toolbar-group">
@@ -631,17 +573,17 @@
       <div id="detailContentArea"></div>
     </section>
 
-    <!-- VIEW 3: 派生比較 -->
+    <!-- VIEW 3: 派生比較（峰探索＆比率管理） -->
     <section id="view-lab" class="view-panel">
       <div class="toolbar-row">
         <div class="toolbar-group">
           <label for="labParentSelect" style="font-weight:700; font-size:12px;">親デッキ:</label>
-          <select id="labParentSelect" class="select" style="min-width:175px;"></select>
+          <select id="labParentSelect" class="select select-compact" style="min-width:175px;"></select>
           <span id="labRatioStatus" class="ratio-pill">比率合計: 0%</span>
         </div>
         <div class="toolbar-group">
           <form id="addVariantForm" style="display:flex; gap:5px; align-items:center;">
-            <input type="text" id="newVariantName" class="input" placeholder="新しい派生名" style="width:155px;">
+            <input type="text" id="newVariantName" class="input" placeholder="派生名" style="width:150px;">
             <button type="submit" class="btn btn-sm btn-primary">＋ 派生を追加</button>
           </form>
           <button type="button" id="btnLabPng" class="btn btn-sm">PNG保存</button>
@@ -663,20 +605,20 @@
       <button type="button" id="popApplyBtn" class="btn btn-primary btn-sm">決定</button>
     </div>
     <div class="quick-grid-3">
+      <button type="button" class="btn btn-xs quick-btn" data-val="10">10%</button>
+      <button type="button" class="btn btn-xs quick-btn" data-val="20">20%</button>
       <button type="button" class="btn btn-xs quick-btn" data-val="30">30%</button>
-      <button type="button" class="btn btn-xs quick-btn" data-val="35">35%</button>
       <button type="button" class="btn btn-xs quick-btn" data-val="40">40%</button>
-      <button type="button" class="btn btn-xs quick-btn" data-val="45">45%</button>
       <button type="button" class="btn btn-xs quick-btn" data-val="50">50%</button>
-      <button type="button" class="btn btn-xs quick-btn" data-val="55">55%</button>
       <button type="button" class="btn btn-xs quick-btn" data-val="60">60%</button>
-      <button type="button" class="btn btn-xs quick-btn" data-val="65">65%</button>
       <button type="button" class="btn btn-xs quick-btn" data-val="70">70%</button>
+      <button type="button" class="btn btn-xs quick-btn" data-val="80">80%</button>
+      <button type="button" class="btn btn-xs quick-btn" data-val="90">90%</button>
     </div>
     <div class="quick-grid-3">
       <button type="button" class="btn btn-xs" id="popStepMinus">-5%</button>
       <button type="button" class="btn btn-xs" id="popStepPlus">+5%</button>
-      <button type="button" class="btn btn-xs btn-danger quick-btn" data-val="">未入力(?)</button>
+      <button type="button" class="btn btn-xs btn-danger quick-btn" data-val="">未入力</button>
     </div>
   </div>
 
@@ -716,7 +658,7 @@
     </div>
     <div id="sharePopMeta" class="pop-meta-box"></div>
     <div style="display:flex; gap:5px; align-items:center;">
-      <input type="number" id="sharePopInput" class="input" min="0" max="100" step="0.5" placeholder="0〜100" style="width:100%; font-weight:700;">
+      <input type="number" id="sharePopInput" class="input" min="0" max="100" step="0.5" placeholder="0" style="width:100%; font-weight:700;">
       <button type="button" id="sharePopZeroBtn" class="btn btn-xs btn-danger">0%</button>
     </div>
     <div class="quick-grid">
@@ -782,13 +724,16 @@
 (() => {
   'use strict';
 
+  /* =====================================================================
+     0. 安全なイベント登録ヘルパー＆基本ユーティリティ
+     ===================================================================== */
+  const on = (el, ev, fn) => { if (el) el.addEventListener(ev, fn); };
+  const $ = (id) => document.getElementById(id);
+
   const STORAGE_KEY = 'dmps_meta_analyzer_state_v5';
   const LEGACY_KEYS = ['dmps_meta_analyzer_v5', 'dmps_meta_analyzer_v4', 'dmps_meta_analyzer_v3', 'dmps_meta_analyzer_v2', 'dmps_analyzer_state'];
   const MAX_HISTORY = 30;
 
-  /* =====================================================================
-     1. ユーティリティ＆状態初期化・正規化
-     ===================================================================== */
   function nowIso() {
     const d = new Date();
     return `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
@@ -804,7 +749,13 @@
     const d = new Date();
     return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
   }
+  function isTouchDevice() {
+    return !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  }
 
+  /* =====================================================================
+     1. 状態初期化・マイグレーション（初期データは完全に空）
+     ===================================================================== */
   function createEmptyEnvironment(name = '新規環境') {
     return {
       id: uid('env'),
@@ -841,7 +792,7 @@
   function createInitialAppState() {
     const env = createEmptyEnvironment('新規環境');
     return {
-      version: 6.3,
+      version: 6.4,
       activeEnvId: env.id,
       mode: 'rank',
       displayMode: 'both',
@@ -963,7 +914,7 @@
     if (mode !== 'rank' && mode !== 'tourney') mode = 'rank';
 
     return {
-      version: 6.3,
+      version: 6.4,
       activeEnvId,
       mode,
       displayMode: ['both', 'percent', 'label'].includes(parsed.displayMode) ? parsed.displayMode : 'both',
@@ -992,7 +943,7 @@
   }
 
   /* =====================================================================
-     2. 状態管理・Undo/Redo・永続化
+     2. アプリ状態・履歴管理（Undo/Redo）・永続化
      ===================================================================== */
   let appState = loadAppState();
   let activeView = 'matrix';
@@ -1005,7 +956,8 @@
   let undoStack = [];
   let redoStack = [];
   let simDeltas = {};
-  const isTouchDevice = () => window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+
+  function getActiveEnv() {
     let env = appState.environments.find(e => e.id === appState.activeEnvId);
     if (!env) {
       if (appState.environments.length === 0) appState.environments.push(createEmptyEnvironment());
@@ -1047,8 +999,7 @@
   }
 
   function updateUndoRedoButtons() {
-    const u = document.getElementById('btnUndo');
-    const r = document.getElementById('btnRedo');
+    const u = $('btnUndo'), r = $('btnRedo');
     if (u) u.disabled = undoStack.length === 0;
     if (r) r.disabled = redoStack.length === 0;
   }
@@ -1058,7 +1009,7 @@
     env.updatedAt = nowIso();
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-      const el = document.getElementById('saveStatus');
+      const el = $('saveStatus');
       if (el) {
         const d = new Date();
         el.textContent = `保存 ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
@@ -1476,34 +1427,37 @@
   function renderHeaderAndSheetBar() {
     const env = getActiveEnv();
     const isRank = appState.mode === 'rank';
-    document.getElementById('btnModeRank').className = isRank ? 'active-rank' : '';
-    document.getElementById('btnModeTourney').className = !isRank ? 'active-tourney' : '';
+    const bRank = $('btnModeRank'), bTour = $('btnModeTourney');
+    if (bRank) bRank.className = isRank ? 'active-rank' : '';
+    if (bTour) bTour.className = !isRank ? 'active-tourney' : '';
     updateUndoRedoButtons();
 
-    const container = document.getElementById('envTabsContainer');
-    container.innerHTML = appState.environments.map(e => `
-      <button type="button" class="sheet-tab ${e.id === env.id ? 'active' : ''}" data-env-id="${escapeHtml(e.id)}">${escapeHtml(e.name)}</button>
-    `).join('') + `<button type="button" id="btnAddEnv" class="sheet-add-btn">＋ 新規環境</button>`;
+    const container = $('envTabsContainer');
+    if (container) {
+      container.innerHTML = appState.environments.map(e => `
+        <button type="button" class="sheet-tab ${e.id === env.id ? 'active' : ''}" data-env-id="${escapeHtml(e.id)}">${escapeHtml(e.name)}</button>
+      `).join('') + `<button type="button" id="btnAddEnv" class="sheet-add-btn">＋ 新規環境</button>`;
+    }
 
-    document.getElementById('btnEnvDelete').disabled = appState.environments.length <= 1;
+    const delBtn = $('btnEnvDelete');
+    if (delBtn) delBtn.disabled = appState.environments.length <= 1;
 
     const { totalShare, miscShare, isOver, overBy } = getShareSummary(env);
-    const pill = document.getElementById('shareStatusPill');
-    const banner = document.getElementById('shareErrorBanner');
+    const pill = $('shareStatusPill');
+    const banner = $('shareErrorBanner');
     if (isOver) {
-      pill.className = 'share-pill error';
-      pill.textContent = `シェア超過: ${totalShare.toFixed(1)}% (+${overBy.toFixed(1)}%)`;
-      document.getElementById('shareErrorText').textContent = `環境シェアの合計が100%を超えています（現在 ${totalShare.toFixed(1)}%）。相性表のシェア列をタップして調整してください。`;
-      banner.classList.add('show');
+      if (pill) { pill.className = 'share-pill error'; pill.textContent = `シェア超過: ${totalShare.toFixed(1)}% (+${overBy.toFixed(1)}%)`; }
+      const errTxt = $('shareErrorText');
+      if (errTxt) errTxt.textContent = `環境シェア合計が100%を超過しています（現在 ${totalShare.toFixed(1)}%）。相性表のシェア列をタップして調整してください。`;
+      if (banner) banner.classList.add('show');
     } else {
-      pill.className = 'share-pill';
-      pill.textContent = `シェア合計: ${totalShare.toFixed(1)}%（残 ${miscShare.toFixed(1)}%）`;
-      banner.classList.remove('show');
+      if (pill) { pill.className = 'share-pill'; pill.textContent = `シェア合計: ${totalShare.toFixed(1)}% (残 ${miscShare.toFixed(1)}%)`; }
+      if (banner) banner.classList.remove('show');
     }
   }
 
   /* =====================================================================
-     6. UI描画：VIEW 1 相性表（ピボット設定＋マトリクス本体）
+     6. UI描画：VIEW 1 相性表（ピボット設定＋マトリクス）
      ===================================================================== */
   function formatCellInner(val, isLockedMirror, delta = null) {
     if (isLockedMirror) return `<span class="mu-main">M</span><span class="mu-sub">50%</span>`;
@@ -1522,13 +1476,9 @@
       { v: 'variants', t: '派生を展開' },
       ...env.fields.map(f => ({ v: `field:${f.id}`, t: `項目: ${f.name}` }))
     ];
-    const colGroupOpts = [
-      { v: 'sync', t: '行と同期' },
-      ...rowGroupOpts
-    ];
+    const colGroupOpts = [{ v: 'sync', t: '行と同期' }, ...rowGroupOpts];
 
-    const rgSel = document.getElementById('rowGroupSelect');
-    const cgSel = document.getElementById('colGroupSelect');
+    const rgSel = $('rowGroupSelect'), cgSel = $('colGroupSelect');
     if (rgSel) {
       rgSel.innerHTML = rowGroupOpts.map(o => `<option value="${escapeHtml(o.v)}">${escapeHtml(o.t)}</option>`).join('');
       if (!rowGroupOpts.some(o => o.v === p.rowGroup)) p.rowGroup = 'none';
@@ -1550,8 +1500,7 @@
     ];
     const colSortOpts = [{ v: 'sync', t: '行と同期' }, ...baseSortOpts];
 
-    const rsSel = document.getElementById('rowSortSelect');
-    const csSel = document.getElementById('colSortSelect');
+    const rsSel = $('rowSortSelect'), csSel = $('colSortSelect');
     if (rsSel) {
       rsSel.innerHTML = baseSortOpts.map(o => `<option value="${escapeHtml(o.v)}">${escapeHtml(o.t)}</option>`).join('');
       if (!baseSortOpts.some(o => o.v === p.rowSort)) p.rowSort = 'expectedWR';
@@ -1563,20 +1512,15 @@
       csSel.value = p.colSort;
     }
 
-    const vsOpts = [
-      ...env.decks.map(d => ({ v: d.id, t: `vs ${d.name}` })),
-      { v: '__misc__', t: 'vs 雑多' }
-    ];
+    const vsOpts = [...env.decks.map(d => ({ v: d.id, t: `vs ${d.name}` })), { v: '__misc__', t: 'vs 雑多' }];
     const vsHtml = vsOpts.map(o => `<option value="${escapeHtml(o.v)}">${escapeHtml(o.t)}</option>`).join('');
-
-    const rsVs = document.getElementById('rowSortVsSelect');
+    const rsVs = $('rowSortVsSelect'), csVs = $('colSortVsSelect');
     if (rsVs) {
       rsVs.innerHTML = vsHtml;
       if (!vsOpts.some(o => o.v === p.rowSortVsId)) p.rowSortVsId = '__misc__';
       rsVs.value = p.rowSortVsId;
       rsVs.style.display = p.rowSort === 'vsDeck' ? '' : 'none';
     }
-    const csVs = document.getElementById('colSortVsSelect');
     if (csVs) {
       csVs.innerHTML = vsHtml;
       if (!vsOpts.some(o => o.v === p.colSortVsId)) p.colSortVsId = '__misc__';
@@ -1584,15 +1528,11 @@
       csVs.style.display = p.colSort === 'vsDeck' ? '' : 'none';
     }
 
-    const rDirBtn = document.getElementById('btnRowSortDir');
+    const rDirBtn = $('btnRowSortDir'), cDirBtn = $('btnColSortDir');
     if (rDirBtn) rDirBtn.textContent = p.rowSortDir === 'asc' ? '昇順 ↑' : '降順 ↓';
-    const cDirBtn = document.getElementById('btnColSortDir');
-    if (cDirBtn) {
-      cDirBtn.textContent = p.colSortDir === 'asc' ? '昇順 ↑' : '降順 ↓';
-      cDirBtn.disabled = p.colSort === 'sync';
-    }
+    if (cDirBtn) { cDirBtn.textContent = p.colSortDir === 'asc' ? '昇順 ↑' : '降順 ↓'; cDirBtn.disabled = p.colSort === 'sync'; }
 
-    const chipsEl = document.getElementById('summaryConfigChips');
+    const chipsEl = $('summaryConfigChips');
     if (chipsEl) {
       chipsEl.innerHTML = p.summaryCols.map((sc, idx) => {
         const meta = getSummaryColMeta(env, sc.key);
@@ -1601,14 +1541,13 @@
         return `<div class="summary-chip ${sc.visible ? '' : 'is-off'}" draggable="true" data-sum-idx="${idx}">
           <span class="drag-handle">⠿</span>
           <label><input type="checkbox" data-sum-vis="${escapeHtml(sc.key)}" ${sc.visible ? 'checked' : ''}> ${escapeHtml(meta.name)}</label>
-          ${isCustom ? `<button type="button" class="btn btn-xs" data-edit-field="${escapeHtml(sc.key)}" title="項目を編集">✎</button>` : ''}
+          ${isCustom ? `<button type="button" class="btn btn-xs" data-edit-field="${escapeHtml(sc.key)}" title="項目編集">✎</button>` : ''}
           <button type="button" class="btn btn-xs" data-sum-move="${idx}" data-dir="-1" ${idx === 0 ? 'disabled' : ''}>◀</button>
           <button type="button" class="btn btn-xs" data-sum-move="${idx}" data-dir="1" ${idx === p.summaryCols.length - 1 ? 'disabled' : ''}>▶</button>
         </div>`;
       }).join('');
     }
-
-    const miscChk = document.getElementById('chkShowMiscCol');
+    const miscChk = $('chkShowMiscCol');
     if (miscChk) miscChk.checked = p.showMiscCol !== false;
   }
 
@@ -1617,16 +1556,19 @@
     const mode = appState.mode;
     const { miscShare, isOver } = getShareSummary(env);
 
-    document.getElementById('displayModeSelect').value = appState.displayMode;
-    document.getElementById('btnCopyTourneyToRank').style.display = mode === 'rank' ? '' : 'none';
-    document.getElementById('btnCopyRankToTourney').style.display = mode === 'tourney' ? '' : 'none';
-    document.getElementById('modeHintText').textContent = mode === 'rank'
+    const dispSel = $('displayModeSelect');
+    if (dispSel) dispSel.value = appState.displayMode;
+    const btnC1 = $('btnCopyTourneyToRank'), btnC2 = $('btnCopyRankToTourney'), hintEl = $('modeHintText');
+    if (btnC1) btnC1.style.display = mode === 'rank' ? '' : 'none';
+    if (btnC2) btnC2.style.display = mode === 'tourney' ? '' : 'none';
+    if (hintEl) hintEl.textContent = mode === 'rank'
       ? '【ランクマ】行＝自分・列＝相手で独立入力（ミラーも編集可）'
       : '【大会】対称入力（A→B入力でB→Aを自動反転・ミラー50%固定）';
 
     renderPivotControls(env);
 
-    const container = document.getElementById('matrixContainer');
+    const container = $('matrixContainer');
+    if (!container) return;
     if (env.decks.length === 0) {
       container.innerHTML = renderEmptyStateHtml();
       return;
@@ -1790,9 +1732,9 @@
     container.innerHTML = `<div class="table-scroll"><table class="matrix-table" id="matrixTable">${thead}${tbody}</table></div>
       <div class="matrix-footer-bar">
         <button type="button" class="btn btn-sm" data-open-add-deck="1">＋ デッキ追加</button>
-        <span style="font-size:11px; color:var(--text-muted);">※ デッキ名・シェア・各項目・勝率セルはすべてタップで直接編集できます</span>
+        <span style="font-size:11px; color:var(--text-muted);">※ デッキ名・シェア・各項目・勝率セルはタップで直接編集できます</span>
       </div>`;
-    const tableEl = document.getElementById('matrixTable');
+    const tableEl = $('matrixTable');
     if (tableEl) requestAnimationFrame(() => updateStickyLeftOffsets(tableEl));
   }
 
@@ -1811,7 +1753,7 @@
   }
 
   /* =====================================================================
-     7. UI描画：VIEW 2 単体デッキ分析（閲覧専用・階段状面積チャート）
+     7. UI描画：VIEW 2 単体デッキ分析（閲覧専用・階段状面積構成図）
      ===================================================================== */
   function buildDetailData(env, mode, targetKey) {
     const { miscShare, isOver } = getShareSummary(env);
@@ -1859,9 +1801,11 @@
   function renderDetailView() {
     const env = getActiveEnv();
     const mode = appState.mode;
-    const sel = document.getElementById('detailDeckSelect');
-    const area = document.getElementById('detailContentArea');
-    document.getElementById('detailContextBadge').textContent = `${env.name} / ${mode === 'rank' ? 'ランクマ' : '大会'}`;
+    const sel = $('detailDeckSelect');
+    const area = $('detailContentArea');
+    const badge = $('detailContextBadge');
+    if (badge) badge.textContent = `${env.name} / ${mode === 'rank' ? 'ランクマ' : '大会'}`;
+    if (!sel || !area) return;
 
     if (env.decks.length === 0) {
       sel.innerHTML = '<option value="">（デッキ未登録）</option>';
@@ -1886,10 +1830,9 @@
     if (isOver) {
       chartHtml = `<div style="padding:36px 16px; text-align:center; color:var(--danger); font-weight:700;">環境シェア合計が100%を超過しているため描画できません。「相性表」タブでシェアを調整してください。</div>`;
     } else {
-      const svgW = 620, padL = 36, padR = 16, padT = 56, padB = 26, plotW = svgW - padL - padR, plotH = 360, svgH = padT + plotH + padB;
+      const svgW = 620, padL = 36, padR = 16, padT = 58, padB = 26, plotW = svgW - padL - padR, plotH = 360, svgH = padT + plotH + padB;
       const bands = [...activeEntered, ...activeMissing];
       const totalBandShare = bands.reduce((s, b) => s + b.share, 0) || 100;
-      const cov = expInfo.coverage || 100;
 
       let svg = `<svg viewBox="0 0 ${svgW} ${svgH}" xmlns="http://www.w3.org/2000/svg">
         <defs><pattern id="diagHatch" width="8" height="8" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
@@ -1913,8 +1856,8 @@
         const isMissing = b.wr === null;
         const barW = isMissing ? plotW : (plotW * b.wr) / 100;
         const col = getHeatmapHex(b.wr, false);
-        const contrib = !isMissing && cov > 0 ? round2((b.wr * b.share) / 100) : null;
-        const vs50 = !isMissing && cov > 0 ? round2(((b.wr - 50) * b.share) / 100) : null;
+        const contrib = !isMissing ? round2((b.wr * b.share) / 100) : null;
+        const vs50 = !isMissing ? round2(((b.wr - 50) * b.share) / 100) : null;
 
         svg += `<g class="area-band" data-tip-name="${escapeHtml(b.name)}" data-tip-share="${b.share}" data-tip-wr="${isMissing ? '' : b.wr}" data-tip-contrib="${contrib ?? ''}" data-tip-vs50="${vs50 ?? ''}">`;
         svg += `<rect x="${padL}" y="${curY}" width="${plotW}" height="${bh}" fill="${isMissing ? 'url(#diagHatch)' : 'transparent'}" stroke="#e2e8f0" stroke-width="0.8"/>`;
@@ -1930,16 +1873,18 @@
         curY += bh;
       });
 
+      // 50%基準線ラベルは下段（プロット上端のすぐ上）
       const x50 = padL + plotW * 0.5;
       svg += `<line x1="${x50}" y1="${padT}" x2="${x50}" y2="${padT + plotH}" stroke="#64748b" stroke-width="1.3" stroke-dasharray="4 3" pointer-events="none"/>
         <text x="${x50}" y="${padT - 8}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#64748b">50%</text>`;
 
+      // 総合勝率ピルバッジは上段に配置（50%と絶対に重ならない）
       if (expInfo.expectedWR !== null) {
         const xExp = padL + (plotW * expInfo.expectedWR) / 100;
         const badgeText = `総合勝率 ${expInfo.expectedWR.toFixed(1)}%`;
-        const badgeW = 108, badgeH = 22;
+        const badgeW = 112, badgeH = 22;
         const badgeX = Math.max(padL, Math.min(padL + plotW - badgeW, xExp - badgeW / 2));
-        const badgeY = padT - 48;
+        const badgeY = padT - 50;
         svg += `<line x1="${xExp}" y1="${badgeY + badgeH}" x2="${xExp}" y2="${padT + plotH}" stroke="#2563eb" stroke-width="2.2" pointer-events="none"/>
           <rect x="${badgeX}" y="${badgeY}" width="${badgeW}" height="${badgeH}" rx="11" fill="#eff6ff" stroke="#2563eb" stroke-width="1.4" pointer-events="none"/>
           <text x="${badgeX + badgeW / 2}" y="${badgeY + badgeH / 2 + 4}" text-anchor="middle" font-size="11" font-weight="800" fill="#1d4ed8" pointer-events="none">${badgeText}</text>`;
@@ -2003,19 +1948,20 @@
   }
 
   /* =====================================================================
-     8. UI描画：VIEW 3 派生比較
+     8. UI描画：VIEW 3 派生比較（峰探索＆比率管理）
      ===================================================================== */
   function renderLabView() {
     const env = getActiveEnv();
     const mode = appState.mode;
     const { miscShare, isOver: shareOver } = getShareSummary(env);
-    const parentSel = document.getElementById('labParentSelect');
-    const area = document.getElementById('labContentArea');
+    const parentSel = $('labParentSelect');
+    const area = $('labContentArea');
+    const rPill = $('labRatioStatus');
+    if (!parentSel || !area) return;
 
     if (env.decks.length === 0) {
       parentSel.innerHTML = '<option value="">（デッキ未登録）</option>';
-      document.getElementById('labRatioStatus').className = 'ratio-pill';
-      document.getElementById('labRatioStatus').textContent = '比率合計: 0%';
+      if (rPill) { rPill.className = 'ratio-pill'; rPill.textContent = '比率合計: 0%'; }
       area.innerHTML = renderEmptyStateHtml();
       return;
     }
@@ -2030,9 +1976,10 @@
     const parent = env.decks.find(d => d.id === appState.labParentId);
     const variants = env.variantsByDeck?.[parent.id] || [];
     const ratioInfo = getVariantRatioSummary(env, parent.id);
-    const rPill = document.getElementById('labRatioStatus');
-    rPill.className = `ratio-pill ${ratioInfo.isOver ? 'error' : ''}`;
-    rPill.textContent = ratioInfo.isOver ? `比率超過: ${ratioInfo.totalRatio}% (+${ratioInfo.overBy}%)` : `比率合計: ${ratioInfo.totalRatio}%（ベース補完: ${ratioInfo.baseRatio}%）`;
+    if (rPill) {
+      rPill.className = `ratio-pill ${ratioInfo.isOver ? 'error' : ''}`;
+      rPill.textContent = ratioInfo.isOver ? `比率超過: ${ratioInfo.totalRatio}% (+${ratioInfo.overBy}%)` : `比率合計: ${ratioInfo.totalRatio}% (ベース補完: ${ratioInfo.baseRatio}%)`;
+    }
 
     const baseExp = calcExpectedWR(env, mode, parent.id);
     const varExps = variants.map(v => ({ id: v.id, exp: calcVariantExpectedWR(env, mode, parent.id, v.id) }));
@@ -2049,14 +1996,14 @@
       + '<th class="sticky-left deck-col-cell" style="min-width:170px;">派生型・メモ</th>'
       + '<th class="sticky-left col-header-wr">期待勝率</th>'
       + '<th class="sticky-left" style="min-width:64px;">比率(%)</th>'
-      + '<th class="sticky-left sticky-left-last" style="min-width:108px;">操作</th>';
+      + '<th class="sticky-left sticky-left-last" style="min-width:112px;">操作</th>';
     for (const c of cols) thead += `<th class="col-header-deck">${escapeHtml(c.name)}<br><span style="font-weight:500;">(${c.share ?? 0}%)</span></th>`;
     thead += `<th class="col-header-misc">雑多<br><span style="font-weight:500; font-size:10px;">(${miscSubLabel})</span></th></tr></thead>`;
 
     let tbody = '<tbody>';
     tbody += `<tr>
       <th class="sticky-left deck-col-cell">
-        <div class="deck-name-text">📌 ベース（${escapeHtml(parent.name)}）${bestId === '__base__' && bestWR >= 0 ? '<span class="rank1-badge">👑1位</span>' : ''}</div>
+        <div class="deck-name-text">📌 ベース（${escapeHtml(parent.name)}）${bestId === '__base__' && bestWR >= 0 ? '<span class="rank1-badge">★1位</span>' : ''}</div>
       </th>
       <td class="sticky-left stat-col wr-col ${baseExp.error ? 'wr-err' : ''}">${baseExp.error ? '-' : (baseExp.expectedWR !== null ? baseExp.expectedWR.toFixed(1) + '%' : '-')}</td>
       <td class="sticky-left stat-col">${ratioInfo.isOver ? '超過' : ratioInfo.baseRatio + '%'}</td>
@@ -2080,18 +2027,18 @@
       tbody += `<tr>
         <th class="sticky-left deck-col-cell" style="padding:5px 7px;">
           <div style="display:flex; align-items:center; gap:4px; margin-bottom:3px;">
-            <input class="input" type="text" data-var-name="${escapeHtml(v.id)}" value="${escapeHtml(v.name)}" placeholder="派生名" style="padding:2px 5px; font-size:11.5px; font-weight:700; width:115px;">
-            ${bestId === v.id && bestWR >= 0 ? '<span class="rank1-badge">👑1位</span>' : ''}
+            <input class="input" type="text" data-var-name="${escapeHtml(v.id)}" value="${escapeHtml(v.name)}" placeholder="派生名" style="padding:2px 5px; font-size:13px; font-weight:700; width:115px;">
+            ${bestId === v.id && bestWR >= 0 ? '<span class="rank1-badge">★1位</span>' : ''}
           </div>
-          <input class="input" type="text" data-var-memo="${escapeHtml(v.id)}" value="${escapeHtml(v.memo || '')}" placeholder="メモ" style="width:100%; padding:2px 5px; font-size:10.5px;">
+          <input class="input" type="text" data-var-memo="${escapeHtml(v.id)}" value="${escapeHtml(v.memo || '')}" placeholder="メモ" style="width:100%; padding:2px 5px; font-size:12px;">
         </th>
         ${wrCellHtml}
         <td class="sticky-left stat-col">
-          <input class="input ${ratioInfo.isOver ? 'input-error' : ''}" type="number" min="0" max="100" step="1" data-var-ratio="${escapeHtml(v.id)}" value="${v.ratio ? v.ratio : ''}" placeholder="0" style="width:48px; padding:2px 4px; font-size:11.5px; text-align:right; font-weight:700;">
+          <input class="input ${ratioInfo.isOver ? 'input-error' : ''}" type="number" min="0" max="100" step="1" data-var-ratio="${escapeHtml(v.id)}" value="${v.ratio ? v.ratio : ''}" placeholder="0" style="width:52px; padding:2px 4px; font-size:13px; text-align:right; font-weight:700;">
         </td>
         <td class="sticky-left sticky-left-last">
           <div style="display:flex; flex-direction:column; gap:3px;">
-            <button class="btn btn-xs btn-primary" type="button" data-apply-var="${escapeHtml(v.id)}">👑 メイン反映</button>
+            <button class="btn btn-xs btn-primary" type="button" data-apply-var="${escapeHtml(v.id)}">メイン表へ反映</button>
             <button class="btn btn-xs btn-danger" type="button" data-del-var="${escapeHtml(v.id)}">削除</button>
           </div>
         </td>`;
@@ -2118,7 +2065,7 @@
       ${mixWrCell}
       <td class="sticky-left stat-col">100%</td>
       <td class="sticky-left sticky-left-last">
-        <button class="btn btn-xs btn-success" type="button" id="btnApplyMixToMain" ${ratioInfo.isOver ? 'disabled' : ''}>${mode === 'rank' ? '相手列をミックス更新' : '📊 ミックス反映'}</button>
+        <button class="btn btn-xs btn-success" type="button" id="btnApplyMixToMain" ${ratioInfo.isOver ? 'disabled' : ''}>${mode === 'rank' ? '相手列をミックス更新' : 'ミックス反映'}</button>
       </td>`;
     for (const c of cols) { const mw = getMixEffectiveWR(env, mode, parent.id, c.id); tbody += `<td>${ratioInfo.isOver ? '-' : (mw !== null ? mw + '%' : '?')}</td>`; }
     const mm = getMixEffectiveWR(env, mode, parent.id, '__misc__');
@@ -2131,9 +2078,9 @@
           <div class="card-header">
             <h3 class="card-title">寄与度分解（Δw × シェア）</h3>
             <div style="display:flex; gap:5px; align-items:center; flex-wrap:wrap;">
-              <select id="wfBaseSelect" class="select"></select>
+              <select id="wfBaseSelect" class="select select-compact"></select>
               <span style="font-size:11px;">→</span>
-              <select id="wfTargetSelect" class="select"></select>
+              <select id="wfTargetSelect" class="select select-compact"></select>
             </div>
           </div>
           <div id="wfSummaryText" style="font-size:12px; margin-bottom:8px;"></div>
@@ -2150,15 +2097,14 @@
       </div>
     `;
 
-    const labTbl = document.getElementById('labMatrixTable');
+    const labTbl = $('labMatrixTable');
     if (labTbl) requestAnimationFrame(() => updateStickyLeftOffsets(labTbl));
     renderWaterfallPanel(env, mode, parent, variants, cols, miscShare, shareOver);
     renderSimulatorPanel(env, mode, parent, variants);
   }
 
   function renderWaterfallPanel(env, mode, parent, variants, cols, miscShare, shareOver) {
-    const baseSel = document.getElementById('wfBaseSelect');
-    const targetSel = document.getElementById('wfTargetSelect');
+    const baseSel = $('wfBaseSelect'), targetSel = $('wfTargetSelect');
     if (!baseSel || !targetSel) return;
     const choices = [{ id: '__base__', name: `ベース（${parent.name}）` }, ...variants.map(v => ({ id: v.id, name: v.name }))];
     const optHtml = choices.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`).join('');
@@ -2171,8 +2117,8 @@
       ? (oppKey === '__misc__' ? getMiscWR(env, mode, parent.id) : getMatchupVal(env, mode, parent.id, oppKey))
       : getVariantEffectiveWR(env, mode, parent.id, cid, oppKey).value;
 
-    const container = document.getElementById('wfChartContainer');
-    const summaryEl = document.getElementById('wfSummaryText');
+    const container = $('wfChartContainer'), summaryEl = $('wfSummaryText');
+    if (!container || !summaryEl) return;
     if (shareOver) { summaryEl.innerHTML = `<span style="color:var(--danger);">シェア超過のため計算できません。</span>`; container.innerHTML = ''; return; }
 
     const rows = []; let total = 0;
@@ -2213,8 +2159,7 @@
   }
 
   function renderSimulatorPanel(env, mode, parent, variants) {
-    const slidersEl = document.getElementById('simSlidersArea');
-    const resultsEl = document.getElementById('simResultsArea');
+    const slidersEl = $('simSlidersArea'), resultsEl = $('simResultsArea');
     if (!slidersEl || !resultsEl) return;
 
     const topDecks = [...env.decks].sort((a, b) => (Number(b.share) || 0) - (Number(a.share) || 0)).slice(0, 6);
@@ -2240,7 +2185,7 @@
     ].sort((a, b) => (b.wr ?? -1) - (a.wr ?? -1));
 
     resultsEl.innerHTML = candidates.map((c, i) => `<div class="sim-result-row ${i === 0 ? 'is-top' : ''}">
-      <span style="font-weight:700;">${i + 1}位: ${escapeHtml(c.name)} ${i === 0 ? '<span class="rank1-badge">👑1位</span>' : ''}</span>
+      <span style="font-weight:700;">${i + 1}位: ${escapeHtml(c.name)} ${i === 0 ? '<span class="rank1-badge">★1位</span>' : ''}</span>
       <span style="font-weight:800;">${c.wr !== null ? c.wr.toFixed(2) + '%' : '-'}</span>
     </div>`).join('');
   }
@@ -2273,6 +2218,19 @@
     return s + '…';
   }
 
+  function drawCanvasCell(ctx, cx, cy, w, h, bg, fg, text, sub = '', align = 'center') {
+    ctx.fillStyle = bg; ctx.fillRect(cx, cy, w, h);
+    ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1; ctx.strokeRect(cx, cy, w, h);
+    ctx.fillStyle = fg; ctx.textAlign = align; ctx.textBaseline = 'middle';
+    const tx = align === 'left' ? cx + 7 : cx + w / 2;
+    if (sub) {
+      ctx.font = 'bold 11px sans-serif'; ctx.fillText(truncateText(ctx, text, w - 8), tx, cy + h / 2 - 6);
+      ctx.font = '9.5px sans-serif'; ctx.fillText(truncateText(ctx, sub, w - 8), tx, cy + h / 2 + 7);
+    } else {
+      ctx.font = 'bold 11px sans-serif'; ctx.fillText(truncateText(ctx, text, w - 8), tx, cy + h / 2);
+    }
+  }
+
   function exportMatrixPng() {
     const env = getActiveEnv(), mode = appState.mode;
     if (env.decks.length === 0) { showToast('デッキが登録されていません', true); return; }
@@ -2295,41 +2253,28 @@
     ctx.fillStyle = '#64748b'; ctx.font = '10.5px sans-serif';
     ctx.fillText(`出力: ${nowIso()} / シェア合計: ${getShareSummary(env).totalShare}%`, pad, titleH / 2 + 11);
 
-    const drawCell = (cx, cy, w, h, bg, fg, text, sub = '', align = 'center') => {
-      ctx.fillStyle = bg; ctx.fillRect(cx, cy, w, h);
-      ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1; ctx.strokeRect(cx, cy, w, h);
-      ctx.fillStyle = fg; ctx.textAlign = align; ctx.textBaseline = 'middle';
-      const tx = align === 'left' ? cx + 7 : cx + w / 2;
-      if (sub) {
-        ctx.font = 'bold 11px sans-serif'; ctx.fillText(truncateText(ctx, text, w - 8), tx, cy + h / 2 - 6);
-        ctx.font = '9.5px sans-serif'; ctx.fillText(truncateText(ctx, sub, w - 8), tx, cy + h / 2 + 7);
-      } else {
-        ctx.font = 'bold 11px sans-serif'; ctx.fillText(truncateText(ctx, text, w - 8), tx, cy + h / 2);
-      }
-    };
-
     const startY = titleH + pad;
     let x = pad;
-    drawCell(x, startY, nameW, headerH, '#f1f5f9', '#0f172a', '自分↓ / 相手→', '', 'left'); x += nameW;
-    leftSum.forEach(sc => { const m = getSummaryColMeta(env, sc.key); drawCell(x, startY, sumW, headerH, sc.key === 'expectedWR' ? '#eff6ff' : '#f1f5f9', sc.key === 'expectedWR' ? '#1d4ed8' : '#0f172a', m.name); x += sumW; });
-    leafCols.forEach(c => { const lbl = c.type === 'deck' ? c.deck.name : (c.type === 'colVariant' ? c.variant.name : (c.type === 'colGroupAgg' ? c.groupName : 'ベース')); drawCell(x, startY, colW, headerH, '#f1f5f9', '#0f172a', lbl); x += colW; });
-    if (showMisc) drawCell(x, startY, sumW, headerH, '#f1f5f9', '#475569', '雑多');
+    drawCanvasCell(ctx, x, startY, nameW, headerH, '#f1f5f9', '#0f172a', '自分↓ / 相手→', '', 'left'); x += nameW;
+    leftSum.forEach(sc => { const m = getSummaryColMeta(env, sc.key); drawCanvasCell(ctx, x, startY, sumW, headerH, sc.key === 'expectedWR' ? '#eff6ff' : '#f1f5f9', sc.key === 'expectedWR' ? '#1d4ed8' : '#0f172a', m.name); x += sumW; });
+    leafCols.forEach(c => { const lbl = c.type === 'deck' ? c.deck.name : (c.type === 'colVariant' ? c.variant.name : (c.type === 'colGroupAgg' ? c.groupName : 'ベース')); drawCanvasCell(ctx, x, startY, colW, headerH, '#f1f5f9', '#0f172a', lbl); x += colW; });
+    if (showMisc) drawCanvasCell(ctx, x, startY, sumW, headerH, '#f1f5f9', '#475569', '雑多');
 
     pivotRows.forEach((rItem, ri) => {
       const y = startY + headerH + ri * rowH; let cx = pad;
       const rName = rItem.type === 'deck' ? rItem.deck.name : (rItem.type === 'variant' ? `└ ${rItem.variant.name}` : `▼ ${rItem.groupName}`);
-      drawCell(cx, y, nameW, rowH, rItem.type === 'group' ? '#f1f5f9' : '#ffffff', '#0f172a', rName, '', 'left'); cx += nameW;
+      drawCanvasCell(ctx, cx, y, nameW, rowH, rItem.type === 'group' ? '#f1f5f9' : '#ffffff', '#0f172a', rName, '', 'left'); cx += nameW;
       leftSum.forEach(sc => {
         if (sc.key === 'expectedWR') {
           const info = rItem.type === 'deck' ? calcExpectedWR(env, mode, rItem.deck.id) : (rItem.type === 'variant' ? calcVariantExpectedWR(env, mode, rItem.parent.id, rItem.variant.id) : { error: false, expectedWR: null });
-          drawCell(cx, y, sumW, rowH, '#eff6ff', '#1d4ed8', info.error ? '-' : (info.expectedWR !== null ? `${info.expectedWR.toFixed(1)}%` : '-'));
+          drawCanvasCell(ctx, cx, y, sumW, rowH, '#eff6ff', '#1d4ed8', info.error ? '-' : (info.expectedWR !== null ? `${info.expectedWR.toFixed(1)}%` : '-'));
         } else if (sc.key === 'share') {
           const v = rItem.type === 'deck' ? `${rItem.deck.share ?? 0}%` : (rItem.type === 'group' ? `${round1(rItem.decks.reduce((s, d) => s + (Number(d.share) || 0), 0))}%` : `${rItem.variant.ratio ?? 0}%`);
-          drawCell(cx, y, sumW, rowH, '#ffffff', '#475569', v);
+          drawCanvasCell(ctx, cx, y, sumW, rowH, '#ffffff', '#475569', v);
         } else {
           const f = env.fields.find(x => x.id === sc.key);
           const v = rItem.type === 'deck' ? (rItem.deck.values?.[sc.key] ?? '-') : '-';
-          drawCell(cx, y, sumW, rowH, '#ffffff', '#475569', v === '-' ? '-' : `${v}${f?.unit || ''}`);
+          drawCanvasCell(ctx, cx, y, sumW, rowH, '#ffffff', '#475569', v === '-' ? '-' : `${v}${f?.unit || ''}`);
         }
         cx += sumW;
       });
@@ -2338,12 +2283,12 @@
         const { bg, fg } = getHeatmapHex(res.val, res.isLockedMirror);
         const main = res.isLockedMirror ? 'M' : (res.val !== null ? getLabel(res.val) : '?');
         const sub = res.isLockedMirror ? '50%' : (res.val !== null ? `${res.val}%` : '');
-        drawCell(cx, y, colW, rowH, bg, fg, main, sub); cx += colW;
+        drawCanvasCell(ctx, cx, y, colW, rowH, bg, fg, main, sub); cx += colW;
       });
       if (showMisc) {
         const v = rItem.type === 'deck' ? getMiscWR(env, mode, rItem.deck.id) : null;
         const col = getHeatmapHex(v, false);
-        drawCell(cx, y, sumW, rowH, col.bg, col.fg, v !== null ? `${v}%` : '?');
+        drawCanvasCell(ctx, cx, y, sumW, rowH, col.bg, col.fg, v !== null ? `${v}%` : '?');
       }
     });
 
@@ -2357,7 +2302,7 @@
     const data = buildDetailData(env, mode, appState.detailTarget);
     if (data.isOver) { showToast('シェア超過のため出力できません', true); return; }
 
-    const W = 720, H = 510, padL = 46, padR = 24, padT = 102, padB = 34;
+    const W = 720, H = 516, padL = 46, padR = 24, padT = 104, padB = 34;
     const plotW = W - padL - padR, plotH = H - padT - padB;
     const canvas = document.createElement('canvas'); canvas.width = W * 2; canvas.height = H * 2;
     const ctx = canvas.getContext('2d'); ctx.scale(2, 2);
@@ -2410,7 +2355,7 @@
       const xExp = padL + (plotW * data.expInfo.expectedWR) / 100;
       const badgeW = 114, badgeH = 22;
       const badgeX = Math.max(padL, Math.min(padL + plotW - badgeW, xExp - badgeW / 2));
-      const badgeY = padT - 48;
+      const badgeY = padT - 50;
       ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 2.4;
       ctx.beginPath(); ctx.moveTo(xExp, badgeY + badgeH); ctx.lineTo(xExp, padT + plotH); ctx.stroke();
       ctx.fillStyle = '#eff6ff';
@@ -2426,70 +2371,52 @@
     const a = document.createElement('a'); a.download = `dmps_area_${data.targetLabel}_${dateStamp()}.png`; a.href = canvas.toDataURL('image/png'); a.click();
     showToast('面積チャートをPNG保存しました');
   }
-  function getVisualViewportMetrics() {
-    const vv = window.visualViewport;
-    const width = vv ? vv.width : window.innerWidth;
-    const height = vv ? vv.height : window.innerHeight;
-    const offsetTop = vv ? vv.offsetTop : 0;
-    const offsetLeft = vv ? vv.offsetLeft : 0;
-    const kbOpen = vv ? (vv.height < window.innerHeight * 0.85) : false;
-    return { width, height, offsetTop, offsetLeft, kbOpen };
-  }
 
-  function positionPopover(popEl, tdEl) {
-    activePopoverState = { popEl, anchorEl: tdEl };
-    popEl.classList.add('open');
-    const { width: vvW, height: vvH, offsetTop: vvTop, offsetLeft: vvLeft, kbOpen } = getVisualViewportMetrics();
-    popEl.style.maxHeight = `${Math.max(180, Math.floor(vvH - 24))}px`;
+  function exportLabPng() {
+    const env = getActiveEnv(), mode = appState.mode;
+    const parent = env.decks.find(d => d.id === appState.labParentId);
+    if (!parent) { showToast('デッキが登録されていません', true); return; }
+    const variants = env.variantsByDeck?.[parent.id] || [];
+    const cols = [...env.decks].sort((a, b) => (Number(b.share) || 0) - (Number(a.share) || 0));
+    const ratioInfo = getVariantRatioSummary(env, parent.id);
 
-    const pRect = popEl.getBoundingClientRect();
-    const activeInPop = document.activeElement && popEl.contains(document.activeElement) && (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA');
+    const rowsData = [
+      { label: `ベース(${parent.name})`, exp: calcExpectedWR(env, mode, parent.id), ratio: ratioInfo.isOver ? '超過' : `${ratioInfo.baseRatio}%`, vals: cols.map(c => getMatchupVal(env, mode, parent.id, c.id)), misc: getMiscWR(env, mode, parent.id) },
+      ...variants.map(v => ({ label: v.name, exp: calcVariantExpectedWR(env, mode, parent.id, v.id), ratio: `${v.ratio ?? 0}%`, vals: cols.map(c => getVariantEffectiveWR(env, mode, parent.id, v.id, c.id).value), misc: getVariantEffectiveWR(env, mode, parent.id, v.id, '__misc__').value })),
+      { label: '比率ミックス', exp: calcMixExpectedWR(env, mode, parent.id), ratio: '100%', vals: cols.map(c => getMixEffectiveWR(env, mode, parent.id, c.id)), misc: getMixEffectiveWR(env, mode, parent.id, '__misc__') }
+    ];
 
-    if (kbOpen || (isTouchDevice() && activeInPop)) {
-      const left = vvLeft + Math.max(10, (vvW - pRect.width) / 2);
-      const top = vvTop + Math.max(10, Math.min(24, (vvH - pRect.height) / 2));
-      popEl.style.left = `${left}px`;
-      popEl.style.top = `${top}px`;
-      return;
-    }
+    const nameW = 160, statW = 68, colW = 66, rowH = 34, headerH = 42, titleH = 44, pad = 14;
+    const totalW = pad * 2 + nameW + statW * 2 + (cols.length + 1) * colW;
+    const totalH = pad * 2 + titleH + headerH + rowsData.length * rowH;
 
-    const rect = tdEl ? tdEl.getBoundingClientRect() : { left: vvW / 2 - pRect.width / 2, bottom: vvH / 3, top: vvH / 3 };
-    let left = rect.left;
-    let top = rect.bottom + 6;
-    if (left + pRect.width > vvLeft + vvW - 10) left = vvLeft + vvW - pRect.width - 10;
-    if (top + pRect.height > vvTop + vvH - 10) top = Math.max(vvTop + 10, rect.top - pRect.height - 6);
-    popEl.style.left = `${Math.max(vvLeft + 10, left)}px`;
-    popEl.style.top = `${Math.max(vvTop + 10, top)}px`;
-  }
+    const canvas = document.createElement('canvas'); canvas.width = totalW * 2; canvas.height = totalH * 2;
+    const ctx = canvas.getContext('2d'); ctx.scale(2, 2);
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, totalW, totalH);
+    ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, totalW, titleH);
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 14px sans-serif'; ctx.textBaseline = 'middle';
+    ctx.fillText(`派生比較：${parent.name}（${env.name} / ${mode === 'rank' ? 'ランクマ' : '大会'}）`, pad, titleH / 2);
 
-  function syncModalViewport() {
-    const backdrop = document.getElementById('modalBackdrop');
-    if (!backdrop || !backdrop.classList.contains('open')) return;
-    const { height: vvH, offsetTop: vvTop, kbOpen } = getVisualViewportMetrics();
-    backdrop.style.top = `${vvTop}px`;
-    backdrop.style.height = `${vvH}px`;
-    backdrop.style.bottom = 'auto';
-    backdrop.classList.toggle('kb-open', kbOpen);
-    const box = backdrop.querySelector('.modal-box');
-    if (box) box.style.maxHeight = `${Math.max(180, Math.floor(vvH - 24))}px`;
-  }
+    const startY = titleH + pad;
+    let x = pad;
+    drawCanvasCell(ctx, x, startY, nameW, headerH, '#f1f5f9', '#0f172a', '派生型', '', 'left'); x += nameW;
+    drawCanvasCell(ctx, x, startY, statW, headerH, '#eff6ff', '#1d4ed8', '期待勝率'); x += statW;
+    drawCanvasCell(ctx, x, startY, statW, headerH, '#f1f5f9', '#0f172a', '比率'); x += statW;
+    cols.forEach(c => { drawCanvasCell(ctx, x, startY, colW, headerH, '#f1f5f9', '#0f172a', c.name, `${c.share ?? 0}%`); x += colW; });
+    drawCanvasCell(ctx, x, startY, colW, headerH, '#f1f5f9', '#475569', '雑多');
 
-  function repositionFloatingUI() {
-    if (activePopoverState && activePopoverState.popEl.classList.contains('open')) {
-      positionPopover(activePopoverState.popEl, activePopoverState.anchorEl);
-    }
-    syncModalViewport();
-  }
+    rowsData.forEach((r, ri) => {
+      const y = startY + headerH + ri * rowH; let cx = pad;
+      drawCanvasCell(ctx, cx, y, nameW, rowH, ri === rowsData.length - 1 ? '#eff6ff' : '#ffffff', '#0f172a', r.label, '', 'left'); cx += nameW;
+      drawCanvasCell(ctx, cx, y, statW, rowH, '#eff6ff', '#1d4ed8', r.exp.error ? '-' : (r.exp.expectedWR !== null ? `${r.exp.expectedWR.toFixed(1)}%` : '-')); cx += statW;
+      drawCanvasCell(ctx, cx, y, statW, rowH, '#ffffff', '#475569', r.ratio); cx += statW;
+      r.vals.forEach(v => { const col = getHeatmapHex(v, false); drawCanvasCell(ctx, cx, y, colW, rowH, col.bg, col.fg, v !== null ? `${v}%` : '?'); cx += colW; });
+      const mc = getHeatmapHex(r.misc, false);
+      drawCanvasCell(ctx, cx, y, colW, rowH, mc.bg, mc.fg, r.misc !== null ? `${r.misc}%` : '?');
+    });
 
-  function closeAllPopovers() {
-    if (editingCell?.tdEl) editingCell.tdEl.classList.remove('active-cell');
-    editingCell = null; popover.classList.remove('open');
-    if (editingLabCell?.tdEl) editingLabCell.tdEl.classList.remove('active-cell');
-    editingLabCell = null; labPopover.classList.remove('open');
-    editingShareDeckId = null; sharePopover.classList.remove('open');
-    editingFieldCell = null; fieldPopover.classList.remove('open');
-    editingDeckId = null; deckPopover.classList.remove('open');
-    activePopoverState = null;
+    const a = document.createElement('a'); a.download = `dmps_lab_${parent.name}_${dateStamp()}.png`; a.href = canvas.toDataURL('image/png'); a.click();
+    showToast('派生比較表をPNG保存しました');
   }
 
   function downloadFile(content, filename, mime) {
@@ -2516,52 +2443,84 @@
     showToast('相性表CSVを出力しました');
   }
 
-  function exportLongCsv() {
-    const env = getActiveEnv(), mode = appState.mode;
-    const { miscShare, isOver } = getShareSummary(env);
-    const rows = [['環境名', 'モード', '自分デッキ', '相手デッキ', '勝率(%)', 'ラベル', '相手シェア(%)'].map(csvCell).join(',')];
-    for (const r of env.decks) {
-      for (const c of env.decks) {
-        const v = getMatchupVal(env, mode, r.id, c.id);
-        rows.push([env.name, mode === 'rank' ? 'ランクマ' : '大会', r.name, c.name, v ?? '', getLabel(v), c.share ?? 0].map(csvCell).join(','));
-      }
-      const mv = getMiscWR(env, mode, r.id);
-      rows.push([env.name, mode === 'rank' ? 'ランクマ' : '大会', r.name, '雑多', mv ?? '', getLabel(mv), isOver ? '超過' : miscShare].map(csvCell).join(','));
-    }
-    downloadFile('\uFEFF' + rows.join('\r\n'), `dmps_long_${env.name}_${mode}_${dateStamp()}.csv`, 'text/csv;charset=utf-8');
-    showToast('分析用ロング形式CSVを出力しました');
+  /* =====================================================================
+     11. ポップオーバー・モーダル・キーボード回避・トースト
+     ===================================================================== */
+  const popover = $('cellPopover');
+  const popInput = $('popInput');
+  const labPopover = $('labPopover');
+  const sharePopover = $('sharePopover');
+  const sharePopInput = $('sharePopInput');
+  const fieldPopover = $('fieldPopover');
+  const fieldPopInput = $('fieldPopInput');
+  const deckPopover = $('deckPopover');
+  const deckPopNameInput = $('deckPopNameInput');
+
+  function getVisualViewportMetrics() {
+    const vv = window.visualViewport;
+    const width = vv ? vv.width : window.innerWidth;
+    const height = vv ? vv.height : window.innerHeight;
+    const offsetTop = vv ? vv.offsetTop : 0;
+    const offsetLeft = vv ? vv.offsetLeft : 0;
+    const kbOpen = vv ? (vv.height < window.innerHeight * 0.85) : false;
+    return { width, height, offsetTop, offsetLeft, kbOpen };
   }
 
-  /* =====================================================================
-     11. ポップオーバー・モーダル・トースト
-     ===================================================================== */
-  const popover = document.getElementById('cellPopover');
-  const popInput = document.getElementById('popInput');
-  const labPopover = document.getElementById('labPopover');
-  const sharePopover = document.getElementById('sharePopover');
-  const sharePopInput = document.getElementById('sharePopInput');
-  const fieldPopover = document.getElementById('fieldPopover');
-  const fieldPopInput = document.getElementById('fieldPopInput');
-  const deckPopover = document.getElementById('deckPopover');
-  const deckPopNameInput = document.getElementById('deckPopNameInput');
-
   function positionPopover(popEl, tdEl) {
+    if (!popEl) return;
+    activePopoverState = { popEl, anchorEl: tdEl };
     popEl.classList.add('open');
-    const rect = tdEl.getBoundingClientRect(), pRect = popEl.getBoundingClientRect();
-    let left = rect.left, top = rect.bottom + 6;
-    if (left + pRect.width > window.innerWidth - 10) left = window.innerWidth - pRect.width - 10;
-    if (top + pRect.height > window.innerHeight - 10) top = Math.max(10, rect.top - pRect.height - 6);
-    popEl.style.left = `${Math.max(10, left)}px`; popEl.style.top = `${top}px`;
+    const { width: vvW, height: vvH, offsetTop: vvTop, offsetLeft: vvLeft, kbOpen } = getVisualViewportMetrics();
+    popEl.style.maxHeight = `${Math.max(180, Math.floor(vvH - 24))}px`;
+
+    const pRect = popEl.getBoundingClientRect();
+    const isNarrow = vvW <= 768;
+
+    // モバイル・狭い画面・キーボード展開時は上部固定表示にしてスライド不要にする
+    if (kbOpen || isNarrow || isTouchDevice()) {
+      const left = vvLeft + Math.max(10, (vvW - pRect.width) / 2);
+      const top = vvTop + 12;
+      popEl.style.left = `${left}px`;
+      popEl.style.top = `${top}px`;
+      return;
+    }
+
+    const rect = tdEl ? tdEl.getBoundingClientRect() : { left: vvW / 2 - pRect.width / 2, bottom: vvH / 3, top: vvH / 3 };
+    let left = rect.left;
+    let top = rect.bottom + 6;
+    if (left + pRect.width > vvLeft + vvW - 10) left = vvLeft + vvW - pRect.width - 10;
+    if (top + pRect.height > vvTop + vvH - 10) top = Math.max(vvTop + 10, rect.top - pRect.height - 6);
+    popEl.style.left = `${Math.max(vvLeft + 10, left)}px`;
+    popEl.style.top = `${Math.max(vvTop + 10, top)}px`;
+  }
+
+  function syncModalViewport() {
+    const backdrop = $('modalBackdrop');
+    if (!backdrop || !backdrop.classList.contains('open')) return;
+    const { height: vvH, offsetTop: vvTop } = getVisualViewportMetrics();
+    backdrop.style.top = `${vvTop}px`;
+    backdrop.style.height = `${vvH}px`;
+    backdrop.style.bottom = 'auto';
+    const box = backdrop.querySelector('.modal-box');
+    if (box) box.style.maxHeight = `${Math.max(180, Math.floor(vvH - 32))}px`;
+  }
+
+  function repositionFloatingUI() {
+    if (activePopoverState && activePopoverState.popEl.classList.contains('open')) {
+      positionPopover(activePopoverState.popEl, activePopoverState.anchorEl);
+    }
+    syncModalViewport();
   }
 
   function closeAllPopovers() {
     if (editingCell?.tdEl) editingCell.tdEl.classList.remove('active-cell');
-    editingCell = null; popover.classList.remove('open');
+    editingCell = null; if (popover) popover.classList.remove('open');
     if (editingLabCell?.tdEl) editingLabCell.tdEl.classList.remove('active-cell');
-    editingLabCell = null; labPopover.classList.remove('open');
-    editingShareDeckId = null; sharePopover.classList.remove('open');
-    editingFieldCell = null; fieldPopover.classList.remove('open');
-    editingDeckId = null; deckPopover.classList.remove('open');
+    editingLabCell = null; if (labPopover) labPopover.classList.remove('open');
+    editingShareDeckId = null; if (sharePopover) sharePopover.classList.remove('open');
+    editingFieldCell = null; if (fieldPopover) fieldPopover.classList.remove('open');
+    editingDeckId = null; if (deckPopover) deckPopover.classList.remove('open');
+    activePopoverState = null;
   }
 
   function updateSharePopoverMeta() {
@@ -2571,12 +2530,13 @@
     if (!d) return;
     const { totalShare, miscShare, isOver, overBy } = getShareSummary(env);
     const exp = calcExpectedWR(env, appState.mode, d.id);
-    const metaEl = document.getElementById('sharePopMeta');
+    const metaEl = $('sharePopMeta');
+    if (!metaEl) return;
     metaEl.className = `pop-meta-box ${isOver ? 'is-over' : ''}`;
     const wrStr = exp.error ? '-' : (exp.expectedWR !== null ? `${exp.expectedWR.toFixed(1)}%` : '-');
     metaEl.innerHTML = isOver
       ? `<div><strong>⚠ シェア合計超過: ${totalShare.toFixed(1)}% (+${overBy.toFixed(1)}%)</strong></div><div>期待勝率: <strong>-</strong></div>`
-      : `<div>シェア合計: <strong>${totalShare.toFixed(1)}%</strong>（残雑多: ${miscShare.toFixed(1)}%）</div><div>このデッキの期待勝率: <strong style="color:var(--primary-hover);">${wrStr}</strong></div>`;
+      : `<div>シェア合計: <strong>${totalShare.toFixed(1)}%</strong>（残: ${miscShare.toFixed(1)}%）</div><div>このデッキの期待勝率: <strong style="color:var(--primary-hover);">${wrStr}</strong></div>`;
   }
 
   function openSharePopover(tdEl, deckId) {
@@ -2585,12 +2545,15 @@
     if (!d) return;
     closeAllPopovers();
     editingShareDeckId = deckId;
-    document.getElementById('sharePopTitle').textContent = `${d.name} のシェア(%)`;
-    sharePopInput.value = d.share ? d.share : '';
-    sharePopInput.placeholder = '0';
+    const titleEl = $('sharePopTitle');
+    if (titleEl) titleEl.textContent = `${d.name} のシェア(%)`;
+    if (sharePopInput) {
+      sharePopInput.value = d.share ? d.share : '';
+      sharePopInput.placeholder = '0';
+    }
     updateSharePopoverMeta();
     positionPopover(sharePopover, tdEl);
-    if (!isTouchDevice()) { sharePopInput.focus(); sharePopInput.select(); }
+    if (!isTouchDevice() && sharePopInput) { sharePopInput.focus(); sharePopInput.select(); }
   }
 
   function applyShareRealtime(newVal) {
@@ -2601,7 +2564,7 @@
     const clamped = Math.max(0, Math.min(100, round1(Number(newVal) || 0)));
     if (d.share === clamped) return;
     commitChange(() => { d.share = clamped; });
-    sharePopInput.value = clamped;
+    if (sharePopInput) sharePopInput.value = clamped ? clamped : '';
     renderHeaderAndSheetBar();
     renderMatrixView();
     updateSharePopoverMeta();
@@ -2614,24 +2577,26 @@
     if (!d || !f) return;
     closeAllPopovers();
     editingFieldCell = { deckId, fieldId };
-    document.getElementById('fieldPopTitle').textContent = `${d.name} / ${f.name}${f.unit ? `(${f.unit})` : ''}`;
+    const titleEl = $('fieldPopTitle');
+    if (titleEl) titleEl.textContent = `${d.name} / ${f.name}${f.unit ? `(${f.unit})` : ''}`;
     const cur = d.values?.[fieldId] ?? '';
-    fieldPopInput.type = f.type === 'number' ? 'number' : 'text';
-    fieldPopInput.step = f.type === 'number' ? 'any' : '';
-    fieldPopInput.value = cur;
+    if (fieldPopInput) {
+      fieldPopInput.type = f.type === 'number' ? 'number' : 'text';
+      fieldPopInput.step = f.type === 'number' ? 'any' : '';
+      fieldPopInput.value = cur;
+    }
 
-    const numBtns = document.getElementById('fieldPopNumBtns');
-    const sugEl = document.getElementById('fieldPopSuggests');
+    const numBtns = $('fieldPopNumBtns'), sugEl = $('fieldPopSuggests');
     if (f.type === 'number') {
-      numBtns.style.display = 'grid';
-      sugEl.innerHTML = '';
+      if (numBtns) numBtns.style.display = 'grid';
+      if (sugEl) sugEl.innerHTML = '';
     } else {
-      numBtns.style.display = 'none';
+      if (numBtns) numBtns.style.display = 'none';
       const uniq = [...new Set(env.decks.map(x => x.values?.[fieldId]).filter(v => v !== undefined && v !== null && String(v).trim() !== ''))];
-      sugEl.innerHTML = uniq.map(v => `<button type="button" class="btn btn-xs" data-field-suggest="${escapeHtml(String(v))}">${escapeHtml(String(v))}</button>`).join('');
+      if (sugEl) sugEl.innerHTML = uniq.map(v => `<button type="button" class="btn btn-xs" data-field-suggest="${escapeHtml(String(v))}">${escapeHtml(String(v))}</button>`).join('');
     }
     positionPopover(fieldPopover, tdEl);
-    if (!isTouchDevice()) { fieldPopInput.focus(); fieldPopInput.select(); }
+    if (!isTouchDevice() && fieldPopInput) { fieldPopInput.focus(); fieldPopInput.select(); }
   }
 
   function commitFieldPopover(val) {
@@ -2656,16 +2621,17 @@
     if (!d) return;
     closeAllPopovers();
     editingDeckId = deckId;
-    deckPopNameInput.value = d.name;
+    if (deckPopNameInput) deckPopNameInput.value = d.name;
     positionPopover(deckPopover, thEl);
-    if (!isTouchDevice()) { deckPopNameInput.focus(); deckPopNameInput.select(); }
+    if (!isTouchDevice() && deckPopNameInput) { deckPopNameInput.focus(); deckPopNameInput.select(); }
   }
 
   function addDeckToEnv(name, shareVal) {
     const env = getActiveEnv();
     const trimmed = String(name || '').trim();
     if (!trimmed) return false;
-    const share = Math.max(0, Math.min(100, round1(Number(shareVal) || 0)));
+    const share = (shareVal === '' || shareVal === null || shareVal === undefined)
+      ? 0 : Math.max(0, Math.min(100, round1(Number(shareVal) || 0)));
     commitChange(() => {
       const id = uid('deck');
       env.decks.push({ id, name: trimmed, share, values: {} });
@@ -2689,7 +2655,7 @@
             <input id="modalAddDeckName" class="input" type="text" style="width:100%;" placeholder="デッキ名" required>
           </div>
           <div class="modal-field">
-            <label for="modalAddDeckShare">初期シェア %（現在残り ${isOver ? '0' : miscShare}% / 合計 ${totalShare}%）</label>
+            <label for="modalAddDeckShare">初期シェア %（任意・現在残り ${isOver ? '0' : miscShare}% / 合計 ${totalShare}%）</label>
             <input id="modalAddDeckShare" class="input" type="number" min="0" max="100" step="0.5" style="width:100%;" value="" placeholder="0">
           </div>
         </form>`,
@@ -2699,34 +2665,33 @@
           label: '追加して続ける',
           keepOpen: true,
           onClick: () => {
-            const nEl = document.getElementById('modalAddDeckName');
-            const sEl = document.getElementById('modalAddDeckShare');
-            if (!addDeckToEnv(nEl.value, sEl.value)) { showToast('デッキ名を入力してください', true); nEl.focus(); return; }
-            nEl.value = ''; sEl.value = ''; nEl.focus();
+            const nEl = $('modalAddDeckName'), sEl = $('modalAddDeckShare');
+            if (!nEl || !addDeckToEnv(nEl.value, sEl ? sEl.value : '')) {
+              showToast('デッキ名を入力してください', true);
+              if (nEl) nEl.focus();
+              return;
+            }
+            nEl.value = ''; if (sEl) sEl.value = ''; nEl.focus();
           }
         },
         {
           label: '追加',
           cls: 'btn-primary',
           onClick: () => {
-            const nEl = document.getElementById('modalAddDeckName');
-            const sEl = document.getElementById('modalAddDeckShare');
-            if (!addDeckToEnv(nEl.value, sEl.value)) showToast('デッキ名を入力してください', true);
+            const nEl = $('modalAddDeckName'), sEl = $('modalAddDeckShare');
+            if (!nEl || !addDeckToEnv(nEl.value, sEl ? sEl.value : '')) showToast('デッキ名を入力してください', true);
           }
         }
       ]
     });
-    const form = document.getElementById('modalAddDeckForm');
-    if (form) {
-      form.addEventListener('submit', e => {
-        e.preventDefault();
-        const nEl = document.getElementById('modalAddDeckName');
-        const sEl = document.getElementById('modalAddDeckShare');
-        if (addDeckToEnv(nEl.value, sEl.value)) closeModal();
-        else { showToast('デッキ名を入力してください', true); nEl.focus(); }
-      });
-    }
-    setTimeout(() => document.getElementById('modalAddDeckName')?.focus(), 30);
+    const form = $('modalAddDeckForm');
+    on(form, 'submit', e => {
+      e.preventDefault();
+      const nEl = $('modalAddDeckName'), sEl = $('modalAddDeckShare');
+      if (nEl && addDeckToEnv(nEl.value, sEl ? sEl.value : '')) closeModal();
+      else { showToast('デッキ名を入力してください', true); if (nEl) nEl.focus(); }
+    });
+    setTimeout(() => { const nEl = $('modalAddDeckName'); if (nEl) nEl.focus(); }, 40);
   }
 
   function openEditFieldModal(fieldId) {
@@ -2753,8 +2718,7 @@
         </div>`,
       buttons: [
         {
-          label: '削除',
-          cls: 'btn-danger',
+          label: '削除', cls: 'btn-danger',
           onClick: () => {
             commitChange(() => {
               env.fields = env.fields.filter(x => x.id !== fieldId);
@@ -2766,15 +2730,14 @@
         },
         { label: 'キャンセル' },
         {
-          label: '保存',
-          cls: 'btn-primary',
+          label: '保存', cls: 'btn-primary',
           onClick: () => {
-            const newName = (document.getElementById('editFieldNameInp').value || '').trim();
+            const newName = ($('editFieldNameInp')?.value || '').trim();
             if (!newName) return;
             commitChange(() => {
               f.name = newName;
-              f.type = document.getElementById('editFieldTypeSel').value;
-              f.unit = (document.getElementById('editFieldUnitInp').value || '').trim();
+              f.type = $('editFieldTypeSel')?.value || 'number';
+              f.unit = ($('editFieldUnitInp')?.value || '').trim();
             }, '項目を更新しました');
             renderAll();
           }
@@ -2792,16 +2755,18 @@
 
     editingCell = { rowId, colId, isMisc, tdEl };
     tdEl.classList.add('active-cell');
-    document.getElementById('popTitleText').textContent = isMisc ? `${rD.name} vs 雑多` : `${rD.name} vs ${cD.name}`;
+    const tEl = $('popTitleText');
+    if (tEl) tEl.textContent = isMisc ? `${rD.name} vs 雑多` : `${rD.name} vs ${cD.name}`;
     const cur = isMisc ? getMiscWR(env, appState.mode, rowId) : getMatchupVal(env, appState.mode, rowId, colId);
-    popInput.value = cur !== null ? cur : '';
+    if (popInput) popInput.value = cur !== null ? cur : '';
     positionPopover(popover, tdEl);
-    if (!isTouchDevice()) { popInput.focus(); popInput.select(); }
+    if (!isTouchDevice() && popInput) { popInput.focus(); popInput.select(); }
   }
 
   function commitMatrixPopover(moveDir) {
     if (!editingCell) return;
-    const env = getActiveEnv(), { rowId, colId, isMisc } = editingCell, raw = popInput.value.trim();
+    const env = getActiveEnv(), { rowId, colId, isMisc } = editingCell;
+    const raw = (popInput?.value || '').trim();
     commitChange(() => {
       if (isMisc) setMiscWR(env, appState.mode, rowId, raw === '' ? null : Number(raw));
       else setMatchupVal(env, appState.mode, rowId, colId, raw === '' ? null : Number(raw));
@@ -2834,10 +2799,12 @@
     tdEl.classList.add('active-cell');
     const oppName = oppKey === '__misc__' ? '雑多' : (env.decks.find(d => d.id === oppKey)?.name || '');
     const eff = getVariantEffectiveWR(env, appState.mode, parentId, variantId, oppKey);
-    document.getElementById('labPopTitle').textContent = `${v.name} vs ${oppName}`;
-    document.getElementById('labPopBaseInfo').textContent = `ベース: ${eff.baseWR !== null ? eff.baseWR + '%' : '未入力'} / 現在: ${eff.value !== null ? eff.value + '%' : '?'}`;
-    document.getElementById('labPopDeltaInput').value = eff.isOverride && eff.delta !== null ? eff.delta : '';
-    document.getElementById('labPopAbsInput').value = eff.value !== null ? eff.value : '';
+    const tEl = $('labPopTitle'), bEl = $('labPopBaseInfo');
+    if (tEl) tEl.textContent = `${v.name} vs ${oppName}`;
+    if (bEl) bEl.textContent = `ベース: ${eff.baseWR !== null ? eff.baseWR + '%' : '未入力'} / 現在: ${eff.value !== null ? eff.value + '%' : '?'}`;
+    const dIn = $('labPopDeltaInput'), aIn = $('labPopAbsInput');
+    if (dIn) dIn.value = eff.isOverride && eff.delta !== null ? eff.delta : '';
+    if (aIn) aIn.value = eff.value !== null ? eff.value : '';
     positionPopover(labPopover, tdEl);
   }
 
@@ -2855,50 +2822,56 @@
   }
 
   function showModal({ title, bodyHtml, buttons }) {
-    document.getElementById('modalTitle').textContent = title;
-    document.getElementById('modalBody').innerHTML = bodyHtml;
-    const act = document.getElementById('modalActions'); act.innerHTML = '';
-    for (const b of buttons) {
-      const btn = document.createElement('button');
-      btn.type = 'button'; btn.className = `btn ${b.cls || ''}`; btn.textContent = b.label;
-      btn.addEventListener('click', () => { if (!b.keepOpen) closeModal(); if (b.onClick) b.onClick(); });
-      act.appendChild(btn);
+    const tEl = $('modalTitle'), bEl = $('modalBody'), act = $('modalActions'), bd = $('modalBackdrop');
+    if (!bd) return;
+    if (tEl) tEl.textContent = title;
+    if (bEl) bEl.innerHTML = bodyHtml;
+    if (act) {
+      act.innerHTML = '';
+      for (const b of buttons) {
+        const btn = document.createElement('button');
+        btn.type = 'button'; btn.className = `btn ${b.cls || ''}`; btn.textContent = b.label;
+        on(btn, 'click', () => { if (!b.keepOpen) closeModal(); if (b.onClick) b.onClick(); });
+        act.appendChild(btn);
+      }
     }
-    document.getElementById('modalBackdrop').classList.add('open');
+    bd.classList.add('open');
     syncModalViewport();
   }
+
   function closeModal() {
-    const backdrop = document.getElementById('modalBackdrop');
-    backdrop.classList.remove('open', 'kb-open');
-    backdrop.style.top = '';
-    backdrop.style.height = '';
-    backdrop.style.bottom = '';
+    const bd = $('modalBackdrop');
+    if (!bd) return;
+    bd.classList.remove('open');
+    bd.style.top = ''; bd.style.height = ''; bd.style.bottom = '';
   }
-  function closeModal() { document.getElementById('modalBackdrop').classList.remove('open'); }
+
   function showToast(msg, isError = false) {
-    const c = document.getElementById('toastContainer'), t = document.createElement('div');
+    const c = $('toastContainer');
+    if (!c) return;
+    const t = document.createElement('div');
     t.className = `toast ${isError ? 'toast-error' : ''}`; t.textContent = msg;
     c.appendChild(t); setTimeout(() => t.remove(), 2500);
   }
 
   /* =====================================================================
-     12. イベントリスナー登録
+     12. イベントリスナー登録（すべて安全ヘルパー `on` を使用）
      ===================================================================== */
   document.querySelectorAll('.nav-tab').forEach(tab => {
-    tab.addEventListener('click', () => switchTab(tab.dataset.view));
+    on(tab, 'click', () => switchTab(tab.dataset.view));
   });
 
-  document.addEventListener('click', e => {
+  on(document, 'click', e => {
     if (e.target.closest('[data-open-add-deck]')) { openAddDeckModal(); return; }
-    if (e.target.closest('[data-trigger-import]')) { document.getElementById('jsonFileInput').click(); return; }
+    if (e.target.closest('[data-trigger-import]')) { const fi = $('jsonFileInput'); if (fi) fi.click(); return; }
   });
 
-  document.getElementById('btnAddDeckToolbar').addEventListener('click', openAddDeckModal);
-  document.getElementById('btnGoToShareFix').addEventListener('click', () => switchTab('matrix'));
-  document.getElementById('btnUndo').addEventListener('click', performUndo);
-  document.getElementById('btnRedo').addEventListener('click', performRedo);
+  on($('btnAddDeckToolbar'), 'click', openAddDeckModal);
+  on($('btnGoToShareFix'), 'click', () => switchTab('matrix'));
+  on($('btnUndo'), 'click', performUndo);
+  on($('btnRedo'), 'click', performRedo);
 
-  document.addEventListener('keydown', e => {
+  on(document, 'keydown', e => {
     if ((e.ctrlKey || e.metaKey) && !e.altKey) {
       const tag = document.activeElement?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA') return;
@@ -2908,16 +2881,16 @@
     if (e.key === 'Escape') { closeModal(); closeAllPopovers(); }
   });
 
-  document.getElementById('btnModeRank').addEventListener('click', () => {
+  on($('btnModeRank'), 'click', () => {
     if (appState.mode === 'rank') return;
     closeAllPopovers(); appState.mode = 'rank'; saveState('ランクマモードに切り替えました'); renderAll();
   });
-  document.getElementById('btnModeTourney').addEventListener('click', () => {
+  on($('btnModeTourney'), 'click', () => {
     if (appState.mode === 'tourney') return;
     closeAllPopovers(); appState.mode = 'tourney'; saveState('大会モードに切り替えました'); renderAll();
   });
 
-  document.getElementById('btnCopyTourneyToRank').addEventListener('click', () => {
+  on($('btnCopyTourneyToRank'), 'click', () => {
     const env = getActiveEnv();
     showModal({
       title: '大会 → ランクマへコピー',
@@ -2929,7 +2902,7 @@
     });
   });
 
-  document.getElementById('btnCopyRankToTourney').addEventListener('click', () => {
+  on($('btnCopyRankToTourney'), 'click', () => {
     const env = getActiveEnv();
     showModal({
       title: 'ランクマ → 大会（対称）へ反映',
@@ -2955,9 +2928,8 @@
                   const ab = getMatchupVal(env, 'rank', a, b);
                   const ba = getMatchupVal(env, 'rank', b, a);
                   let val = null;
-                  if (method === 'upper') {
-                    val = ab !== null ? ab : (ba !== null ? round1(100 - ba) : null);
-                  } else {
+                  if (method === 'upper') val = ab !== null ? ab : (ba !== null ? round1(100 - ba) : null);
+                  else {
                     if (ab !== null && ba !== null) val = round1((ab + (100 - ba)) / 2);
                     else if (ab !== null) val = ab;
                     else if (ba !== null) val = round1(100 - ba);
@@ -2973,7 +2945,7 @@
     });
   });
 
-  document.getElementById('btnTouchOrderModal').addEventListener('click', () => {
+  on($('btnTouchOrderModal'), 'click', () => {
     const env = getActiveEnv();
     if (env.decks.length === 0) { showToast('デッキが登録されていません', true); return; }
     const renderOrderModal = (axis) => {
@@ -2989,17 +2961,17 @@
         </div>`;
       }).join('');
       showModal({
-        title: `↕ 手動順の編集（${axis === 'row' ? '行' : '列'}）`,
+        title: `手動順の編集（${axis === 'row' ? '行' : '列'}）`,
         bodyHtml: `<div style="display:flex; gap:6px; margin-bottom:10px;">
           <button type="button" class="btn btn-sm ${axis === 'row' ? 'btn-primary' : ''}" id="btnSwitchOrdRow">行の順序</button>
           <button type="button" class="btn btn-sm ${axis === 'col' ? 'btn-primary' : ''}" id="btnSwitchOrdCol">列の順序</button>
-        </div><div style="border:1px solid var(--border); border-radius:6px; max-height:320px; overflow-y:auto;">${listHtml}</div>`,
+        </div><div style="border:1px solid var(--border); border-radius:6px; max-height:300px; overflow-y:auto;">${listHtml}</div>`,
         buttons: [{ label: '閉じる', cls: 'btn-primary' }]
       });
-      document.getElementById('btnSwitchOrdRow').onclick = () => renderOrderModal('row');
-      document.getElementById('btnSwitchOrdCol').onclick = () => renderOrderModal('col');
+      on($('btnSwitchOrdRow'), 'click', () => renderOrderModal('row'));
+      on($('btnSwitchOrdCol'), 'click', () => renderOrderModal('col'));
       document.querySelectorAll('[data-ord-axis]').forEach(btn => {
-        btn.onclick = () => {
+        on(btn, 'click', () => {
           const ax = btn.dataset.ordAxis, idx = Number(btn.dataset.ordIdx), dir = Number(btn.dataset.ordDir);
           commitChange(() => {
             const arr = ax === 'row' ? env.pivot.rowOrder : env.pivot.colOrder;
@@ -3007,34 +2979,34 @@
             if (ax === 'row') env.pivot.rowSort = 'manual'; else env.pivot.colSort = 'manual';
           });
           renderMatrixView(); renderOrderModal(ax);
-        };
+        });
       });
     };
     renderOrderModal('row');
   });
 
-  // ピボット操作
-  document.getElementById('rowGroupSelect').addEventListener('change', e => { const env = getActiveEnv(); commitChange(() => { env.pivot.rowGroup = e.target.value; }); renderMatrixView(); });
-  document.getElementById('colGroupSelect').addEventListener('change', e => { const env = getActiveEnv(); commitChange(() => { env.pivot.colGroup = e.target.value; }); renderMatrixView(); });
-  document.getElementById('rowSortSelect').addEventListener('change', e => {
+  // ピボット設定
+  on($('rowGroupSelect'), 'change', e => { const env = getActiveEnv(); commitChange(() => { env.pivot.rowGroup = e.target.value; }); renderMatrixView(); });
+  on($('colGroupSelect'), 'change', e => { const env = getActiveEnv(); commitChange(() => { env.pivot.colGroup = e.target.value; }); renderMatrixView(); });
+  on($('rowSortSelect'), 'change', e => {
     const env = getActiveEnv();
     commitChange(() => { env.pivot.rowSort = e.target.value; env.pivot.rowSortDir = ['expectedWR', 'share', 'vsDeck'].includes(e.target.value) ? 'desc' : 'asc'; });
     renderMatrixView();
   });
-  document.getElementById('rowSortVsSelect').addEventListener('change', e => { const env = getActiveEnv(); commitChange(() => { env.pivot.rowSortVsId = e.target.value; }); renderMatrixView(); });
-  document.getElementById('btnRowSortDir').addEventListener('click', () => { const env = getActiveEnv(); commitChange(() => { env.pivot.rowSortDir = env.pivot.rowSortDir === 'asc' ? 'desc' : 'asc'; }); renderMatrixView(); });
-  document.getElementById('colSortSelect').addEventListener('change', e => {
+  on($('rowSortVsSelect'), 'change', e => { const env = getActiveEnv(); commitChange(() => { env.pivot.rowSortVsId = e.target.value; }); renderMatrixView(); });
+  on($('btnRowSortDir'), 'click', () => { const env = getActiveEnv(); commitChange(() => { env.pivot.rowSortDir = env.pivot.rowSortDir === 'asc' ? 'desc' : 'asc'; }); renderMatrixView(); });
+  on($('colSortSelect'), 'change', e => {
     const env = getActiveEnv();
     commitChange(() => { env.pivot.colSort = e.target.value; env.pivot.colSortDir = ['expectedWR', 'share', 'vsDeck'].includes(e.target.value) ? 'desc' : 'asc'; });
     renderMatrixView();
   });
-  document.getElementById('colSortVsSelect').addEventListener('change', e => { const env = getActiveEnv(); commitChange(() => { env.pivot.colSortVsId = e.target.value; }); renderMatrixView(); });
-  document.getElementById('btnColSortDir').addEventListener('click', () => { const env = getActiveEnv(); commitChange(() => { env.pivot.colSortDir = env.pivot.colSortDir === 'asc' ? 'desc' : 'asc'; }); renderMatrixView(); });
-  document.getElementById('chkShowMiscCol').addEventListener('change', e => { const env = getActiveEnv(); commitChange(() => { env.pivot.showMiscCol = e.target.checked; }); renderMatrixView(); });
-  document.getElementById('displayModeSelect').addEventListener('change', e => { appState.displayMode = e.target.value; saveState(); renderMatrixView(); });
+  on($('colSortVsSelect'), 'change', e => { const env = getActiveEnv(); commitChange(() => { env.pivot.colSortVsId = e.target.value; }); renderMatrixView(); });
+  on($('btnColSortDir'), 'click', () => { const env = getActiveEnv(); commitChange(() => { env.pivot.colSortDir = env.pivot.colSortDir === 'asc' ? 'desc' : 'asc'; }); renderMatrixView(); });
+  on($('chkShowMiscCol'), 'change', e => { const env = getActiveEnv(); commitChange(() => { env.pivot.showMiscCol = e.target.checked; }); renderMatrixView(); });
+  on($('displayModeSelect'), 'change', e => { appState.displayMode = e.target.value; saveState(); renderMatrixView(); });
 
-  document.getElementById('btnRowExpandAll').addEventListener('click', () => { const env = getActiveEnv(); commitChange(() => { env.pivot.collapsedRowGroups = {}; }); renderMatrixView(); });
-  document.getElementById('btnRowCollapseAll').addEventListener('click', () => {
+  on($('btnRowExpandAll'), 'click', () => { const env = getActiveEnv(); commitChange(() => { env.pivot.collapsedRowGroups = {}; }); renderMatrixView(); });
+  on($('btnRowCollapseAll'), 'click', () => {
     const env = getActiveEnv();
     commitChange(() => {
       const p = env.pivot;
@@ -3046,12 +3018,11 @@
     });
     renderMatrixView();
   });
-  document.getElementById('btnColExpandAll').addEventListener('click', () => { const env = getActiveEnv(); commitChange(() => { env.pivot.collapsedColGroups = {}; }); renderMatrixView(); });
-  document.getElementById('btnColCollapseAll').addEventListener('click', () => {
+  on($('btnColExpandAll'), 'click', () => { const env = getActiveEnv(); commitChange(() => { env.pivot.collapsedColGroups = {}; }); renderMatrixView(); });
+  on($('btnColCollapseAll'), 'click', () => {
     const env = getActiveEnv();
     commitChange(() => {
-      const p = env.pivot;
-      const effG = p.colGroup === 'sync' ? p.rowGroup : p.colGroup;
+      const p = env.pivot, effG = p.colGroup === 'sync' ? p.rowGroup : p.colGroup;
       if (effG === 'variants') env.decks.forEach(d => { p.collapsedColGroups[`cvar_${d.id}`] = true; });
       else if (effG.startsWith('field:')) {
         const fid = effG.slice(6), f = env.fields.find(x => x.id === fid);
@@ -3062,15 +3033,15 @@
   });
 
   // サマリー列設定
-  const sumChips = document.getElementById('summaryConfigChips');
-  sumChips.addEventListener('change', e => {
+  const sumChips = $('summaryConfigChips');
+  on(sumChips, 'change', e => {
     if (e.target.dataset.sumVis) {
       const env = getActiveEnv();
       commitChange(() => { const sc = env.pivot.summaryCols.find(x => x.key === e.target.dataset.sumVis); if (sc) sc.visible = e.target.checked; });
       renderMatrixView();
     }
   });
-  sumChips.addEventListener('click', e => {
+  on(sumChips, 'click', e => {
     const editBtn = e.target.closest('[data-edit-field]');
     if (editBtn) { openEditFieldModal(editBtn.dataset.editField); return; }
     if (e.target.dataset.sumMove !== undefined) {
@@ -3079,9 +3050,9 @@
     }
   });
   let dragSumIdx = null;
-  sumChips.addEventListener('dragstart', e => { const chip = e.target.closest('.summary-chip'); if (chip) { dragSumIdx = Number(chip.dataset.sumIdx); e.dataTransfer.effectAllowed = 'move'; } });
-  sumChips.addEventListener('dragover', e => { if (dragSumIdx !== null) e.preventDefault(); });
-  sumChips.addEventListener('drop', e => {
+  on(sumChips, 'dragstart', e => { const chip = e.target.closest('.summary-chip'); if (chip) { dragSumIdx = Number(chip.dataset.sumIdx); e.dataTransfer.effectAllowed = 'move'; } });
+  on(sumChips, 'dragover', e => { if (dragSumIdx !== null) e.preventDefault(); });
+  on(sumChips, 'drop', e => {
     const chip = e.target.closest('.summary-chip');
     if (chip && dragSumIdx !== null) {
       e.preventDefault(); const targetIdx = Number(chip.dataset.sumIdx);
@@ -3091,8 +3062,8 @@
   });
 
   // マトリクス本体イベント委譲
-  const matrixContainer = document.getElementById('matrixContainer');
-  matrixContainer.addEventListener('click', e => {
+  const matrixContainer = $('matrixContainer');
+  on(matrixContainer, 'click', e => {
     const env = getActiveEnv();
     const rowToggle = e.target.closest('[data-toggle-row]');
     if (rowToggle) { env.pivot.collapsedRowGroups[rowToggle.dataset.toggleRow] = !env.pivot.collapsedRowGroups[rowToggle.dataset.toggleRow]; saveState(); renderMatrixView(); return; }
@@ -3101,10 +3072,8 @@
 
     const shareTd = e.target.closest('[data-edit-share]');
     if (shareTd) { openSharePopover(shareTd, shareTd.dataset.editShare); return; }
-
     const fieldTd = e.target.closest('[data-edit-fdeck]');
     if (fieldTd) { openFieldPopover(fieldTd, fieldTd.dataset.editFdeck, fieldTd.dataset.editFid); return; }
-
     const deckTh = e.target.closest('[data-edit-deck]');
     if (deckTh && !e.target.closest('.drag-handle')) { openDeckPopover(deckTh, deckTh.dataset.editDeck); return; }
 
@@ -3114,17 +3083,17 @@
   });
 
   let dndType = null, dndId = null;
-  matrixContainer.addEventListener('dragstart', e => {
+  on(matrixContainer, 'dragstart', e => {
     const tr = e.target.closest('tr[data-dnd-row]'), th = e.target.closest('th[data-dnd-col]');
     if (th) { dndType = 'col'; dndId = th.dataset.dndCol; e.dataTransfer.effectAllowed = 'move'; }
     else if (tr) { dndType = 'row'; dndId = tr.dataset.dndRow; e.dataTransfer.effectAllowed = 'move'; }
   });
-  matrixContainer.addEventListener('dragover', e => {
+  on(matrixContainer, 'dragover', e => {
     if (!dndType) return;
     if (dndType === 'row') { const tr = e.target.closest('tr[data-dnd-row]'); if (tr) { e.preventDefault(); matrixContainer.querySelectorAll('.dnd-over-row').forEach(x => x.classList.remove('dnd-over-row')); tr.classList.add('dnd-over-row'); } }
     else if (dndType === 'col') { const th = e.target.closest('th[data-dnd-col]'); if (th) { e.preventDefault(); matrixContainer.querySelectorAll('.dnd-over-col').forEach(x => x.classList.remove('dnd-over-col')); th.classList.add('dnd-over-col'); } }
   });
-  matrixContainer.addEventListener('drop', e => {
+  on(matrixContainer, 'drop', e => {
     if (!dndType) return;
     const env = getActiveEnv();
     if (dndType === 'row') {
@@ -3153,12 +3122,12 @@
     matrixContainer.querySelectorAll('.dnd-over-row,.dnd-over-col').forEach(x => x.classList.remove('dnd-over-row', 'dnd-over-col'));
     dndType = null; dndId = null;
   });
-  matrixContainer.addEventListener('dragend', () => { matrixContainer.querySelectorAll('.dnd-over-row,.dnd-over-col').forEach(x => x.classList.remove('dnd-over-row', 'dnd-over-col')); dndType = null; dndId = null; });
+  on(matrixContainer, 'dragend', () => { matrixContainer.querySelectorAll('.dnd-over-row,.dnd-over-col').forEach(x => x.classList.remove('dnd-over-row', 'dnd-over-col')); dndType = null; dndId = null; });
 
   // 面積チャート ツールチップ
-  const detailArea = document.getElementById('detailContentArea');
-  const tooltip = document.getElementById('chartTooltip');
+  const detailArea = $('detailContentArea'), tooltip = $('chartTooltip');
   const showBandTip = (band, clientX, clientY) => {
+    if (!tooltip) return;
     const name = band.dataset.tipName, sh = band.dataset.tipShare, wr = band.dataset.tipWr;
     const contrib = band.dataset.tipContrib, vs50 = band.dataset.tipVs50;
     tooltip.innerHTML = `<div style="font-weight:700; margin-bottom:3px;">${escapeHtml(name)}</div>
@@ -3173,94 +3142,71 @@
     if (y + th > window.innerHeight - 10) y = clientY - th - 12;
     tooltip.style.left = `${Math.max(8, x)}px`; tooltip.style.top = `${Math.max(8, y)}px`;
   };
-  detailArea.addEventListener('mousemove', e => {
-    const band = e.target.closest('.area-band');
-    if (band) showBandTip(band, e.clientX, e.clientY);
-    else tooltip.classList.remove('show');
-  });
-  detailArea.addEventListener('mouseleave', () => tooltip.classList.remove('show'));
-  detailArea.addEventListener('click', e => {
-    const band = e.target.closest('.area-band');
-    if (band) showBandTip(band, e.clientX, e.clientY);
-    else tooltip.classList.remove('show');
-  });
+  on(detailArea, 'mousemove', e => { const band = e.target.closest('.area-band'); if (band) showBandTip(band, e.clientX, e.clientY); else if (tooltip) tooltip.classList.remove('show'); });
+  on(detailArea, 'mouseleave', () => { if (tooltip) tooltip.classList.remove('show'); });
+  on(detailArea, 'click', e => { const band = e.target.closest('.area-band'); if (band) showBandTip(band, e.clientX, e.clientY); else if (tooltip) tooltip.classList.remove('show'); });
 
   // ポップオーバー操作
-  document.getElementById('popCloseBtn').addEventListener('click', closeAllPopovers);
-  document.getElementById('popApplyBtn').addEventListener('click', () => commitMatrixPopover(null));
-  document.getElementById('popStepMinus').addEventListener('click', () => {
-    const cur = popInput.value === '' ? 50 : Number(popInput.value);
-    popInput.value = Math.max(0, round1(cur - 5));
+  on($('popCloseBtn'), 'click', closeAllPopovers);
+  on($('popApplyBtn'), 'click', () => commitMatrixPopover(null));
+  on($('popStepMinus'), 'click', () => {
+    const cur = (popInput?.value || '') === '' ? 50 : Number(popInput.value);
+    if (popInput) popInput.value = Math.max(0, round1(cur - 5));
     commitMatrixPopover(null);
   });
-  document.getElementById('popStepPlus').addEventListener('click', () => {
-    const cur = popInput.value === '' ? 50 : Number(popInput.value);
-    popInput.value = Math.min(100, round1(cur + 5));
+  on($('popStepPlus'), 'click', () => {
+    const cur = (popInput?.value || '') === '' ? 50 : Number(popInput.value);
+    if (popInput) popInput.value = Math.min(100, round1(cur + 5));
     commitMatrixPopover(null);
   });
-  popInput.addEventListener('keydown', e => {
+  on(popInput, 'keydown', e => {
     if (e.key === 'Enter' || e.key === 'ArrowDown') { e.preventDefault(); commitMatrixPopover('down'); }
     else if (e.key === 'ArrowUp') { e.preventDefault(); commitMatrixPopover('up'); }
     else if (e.key === 'Tab' || e.key === 'ArrowRight') { e.preventDefault(); commitMatrixPopover('right'); }
     else if (e.key === 'ArrowLeft') { e.preventDefault(); commitMatrixPopover('left'); }
   });
-  popover.querySelectorAll('.quick-btn').forEach(btn => btn.addEventListener('click', () => { popInput.value = btn.dataset.val; commitMatrixPopover(null); }));
+  if (popover) popover.querySelectorAll('.quick-btn').forEach(btn => on(btn, 'click', () => { if (popInput) popInput.value = btn.dataset.val; commitMatrixPopover(null); }));
 
-  document.getElementById('labPopCloseBtn').addEventListener('click', closeAllPopovers);
-  labPopover.querySelectorAll('[data-lab-delta]').forEach(btn => btn.addEventListener('click', () => applyLabOverride('delta', btn.dataset.labDelta)));
-  document.getElementById('labPopDeltaApply').addEventListener('click', () => { const v = document.getElementById('labPopDeltaInput').value.trim(); if (v !== '') applyLabOverride('delta', v); });
-  document.getElementById('labPopAbsApply').addEventListener('click', () => { const v = document.getElementById('labPopAbsInput').value.trim(); if (v !== '') applyLabOverride('abs', v); });
-  document.getElementById('labPopInheritBtn').addEventListener('click', () => applyLabOverride('clear', null));
+  on($('labPopCloseBtn'), 'click', closeAllPopovers);
+  if (labPopover) labPopover.querySelectorAll('[data-lab-delta]').forEach(btn => on(btn, 'click', () => applyLabOverride('delta', btn.dataset.labDelta)));
+  on($('labPopDeltaApply'), 'click', () => { const v = ($('labPopDeltaInput')?.value || '').trim(); if (v !== '') applyLabOverride('delta', v); });
+  on($('labPopAbsApply'), 'click', () => { const v = ($('labPopAbsInput')?.value || '').trim(); if (v !== '') applyLabOverride('abs', v); });
+  on($('labPopInheritBtn'), 'click', () => applyLabOverride('clear', null));
 
-  // シェア編集ポップオーバー（リアルタイム反映）
-  document.getElementById('sharePopCloseBtn').addEventListener('click', closeAllPopovers);
-  sharePopInput.addEventListener('input', () => {
-    if (sharePopInput.value === '') return;
-    applyShareRealtime(sharePopInput.value);
-  });
-  sharePopInput.addEventListener('keydown', e => { if (e.key === 'Enter') closeAllPopovers(); });
-  document.getElementById('sharePopZeroBtn').addEventListener('click', () => applyShareRealtime(0));
-  sharePopover.querySelectorAll('[data-share-delta]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const cur = Number(sharePopInput.value) || 0;
-      applyShareRealtime(cur + Number(btn.dataset.shareDelta));
-    });
+  // シェア編集ポップオーバー
+  on($('sharePopCloseBtn'), 'click', closeAllPopovers);
+  on(sharePopInput, 'input', () => { if (sharePopInput.value === '') return; applyShareRealtime(sharePopInput.value); });
+  on(sharePopInput, 'keydown', e => { if (e.key === 'Enter') closeAllPopovers(); });
+  on($('sharePopZeroBtn'), 'click', () => applyShareRealtime(0));
+  if (sharePopover) sharePopover.querySelectorAll('[data-share-delta]').forEach(btn => {
+    on(btn, 'click', () => { const cur = Number(sharePopInput?.value) || 0; applyShareRealtime(cur + Number(btn.dataset.shareDelta)); });
   });
 
   // カスタム項目セルポップオーバー
-  document.getElementById('fieldPopCloseBtn').addEventListener('click', closeAllPopovers);
-  document.getElementById('fieldPopApplyBtn').addEventListener('click', () => commitFieldPopover(fieldPopInput.value));
-  fieldPopInput.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); commitFieldPopover(fieldPopInput.value); } });
-  document.getElementById('fieldPopClearBtn').addEventListener('click', () => commitFieldPopover(''));
-  fieldPopover.querySelectorAll('[data-field-delta]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const cur = Number(fieldPopInput.value) || 0;
-      fieldPopInput.value = round1(cur + Number(btn.dataset.fieldDelta));
-      commitFieldPopover(fieldPopInput.value);
+  on($('fieldPopCloseBtn'), 'click', closeAllPopovers);
+  on($('fieldPopApplyBtn'), 'click', () => commitFieldPopover(fieldPopInput?.value ?? ''));
+  on(fieldPopInput, 'keydown', e => { if (e.key === 'Enter') { e.preventDefault(); commitFieldPopover(fieldPopInput.value); } });
+  on($('fieldPopClearBtn'), 'click', () => commitFieldPopover(''));
+  if (fieldPopover) fieldPopover.querySelectorAll('[data-field-delta]').forEach(btn => {
+    on(btn, 'click', () => {
+      const cur = Number(fieldPopInput?.value) || 0;
+      if (fieldPopInput) fieldPopInput.value = round1(cur + Number(btn.dataset.fieldDelta));
+      commitFieldPopover(fieldPopInput?.value ?? '');
     });
   });
-  document.getElementById('fieldPopSuggests').addEventListener('click', e => {
-    const btn = e.target.closest('[data-field-suggest]');
-    if (btn) commitFieldPopover(btn.dataset.fieldSuggest);
-  });
+  on($('fieldPopSuggests'), 'click', e => { const btn = e.target.closest('[data-field-suggest]'); if (btn) commitFieldPopover(btn.dataset.fieldSuggest); });
 
   // デッキ名ポップオーバー
-  document.getElementById('deckPopCloseBtn').addEventListener('click', closeAllPopovers);
-  document.getElementById('deckPopRenameBtn').addEventListener('click', () => {
+  on($('deckPopCloseBtn'), 'click', closeAllPopovers);
+  on($('deckPopRenameBtn'), 'click', () => {
     if (!editingDeckId) return;
-    const env = getActiveEnv(), d = env.decks.find(x => x.id === editingDeckId), v = deckPopNameInput.value.trim();
+    const env = getActiveEnv(), d = env.decks.find(x => x.id === editingDeckId), v = (deckPopNameInput?.value || '').trim();
     if (d && v) { commitChange(() => { d.name = v; }, 'デッキ名を変更しました'); closeAllPopovers(); renderAll(); }
   });
-  deckPopNameInput.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); document.getElementById('deckPopRenameBtn').click(); } });
-  document.getElementById('deckPopGoDetailBtn').addEventListener('click', () => {
-    if (!editingDeckId) return;
-    appState.detailTarget = editingDeckId; closeAllPopovers(); switchTab('detail');
-  });
-  document.getElementById('deckPopGoLabBtn').addEventListener('click', () => {
-    if (!editingDeckId) return;
-    appState.labParentId = editingDeckId; closeAllPopovers(); switchTab('lab');
-  });
-  document.getElementById('deckPopDeleteBtn').addEventListener('click', () => {
+  on(deckPopNameInput, 'keydown', e => { if (e.key === 'Enter') { e.preventDefault(); const b = $('deckPopRenameBtn'); if (b) b.click(); } });
+  on($('deckPopGoDetailBtn'), 'click', () => { if (!editingDeckId) return; appState.detailTarget = editingDeckId; closeAllPopovers(); switchTab('detail'); });
+  on($('deckPopGoLabBtn'), 'click', () => { if (!editingDeckId) return; appState.labParentId = editingDeckId; closeAllPopovers(); switchTab('lab'); });
+  on($('deckPopDeleteBtn'), 'click', () => {
     if (!editingDeckId) return;
     const env = getActiveEnv(), targetId = editingDeckId, d = env.decks.find(x => x.id === targetId);
     if (!d) return;
@@ -3280,12 +3226,12 @@
   });
 
   // PNG保存
-  document.getElementById('btnMatrixPng').addEventListener('click', exportMatrixPng);
-  document.getElementById('btnAnalysisPng').addEventListener('click', exportAnalysisPng);
-  document.getElementById('btnLabPng').addEventListener('click', exportLabPng);
+  on($('btnMatrixPng'), 'click', exportMatrixPng);
+  on($('btnAnalysisPng'), 'click', exportAnalysisPng);
+  on($('btnLabPng'), 'click', exportLabPng);
 
   // 環境シート操作
-  document.getElementById('envTabsContainer').addEventListener('click', e => {
+  on($('envTabsContainer'), 'click', e => {
     if (e.target.closest('#btnAddEnv')) {
       const curEnv = getActiveEnv();
       showModal({
@@ -3300,7 +3246,7 @@
         buttons: [{ label: 'キャンセル' }, {
           label: '作成', cls: 'btn-primary',
           onClick: () => {
-            const name = (document.getElementById('newEnvNameInput').value || '').trim() || '新規環境';
+            const name = ($('newEnvNameInput')?.value || '').trim() || '新規環境';
             const r = document.querySelector('input[name="envCreateType"]:checked')?.value || 'empty';
             commitChange(() => {
               const newEnv = r === 'clone' ? ensureEnvIntegrity(deepClone(curEnv)) : createEmptyEnvironment(name);
@@ -3319,26 +3265,26 @@
     }
   });
 
-  document.getElementById('btnEnvRename').addEventListener('click', () => {
+  on($('btnEnvRename'), 'click', () => {
     const env = getActiveEnv();
     showModal({
       title: '環境名の変更', bodyHtml: `<input id="renameEnvInput" class="input" type="text" placeholder="環境名" style="width:100%;" value="${escapeHtml(env.name)}">`,
-      buttons: [{ label: 'キャンセル' }, { label: '変更', cls: 'btn-primary', onClick: () => { const v = document.getElementById('renameEnvInput').value.trim(); if (v) { commitChange(() => { env.name = v; }); renderHeaderAndSheetBar(); } } }]
+      buttons: [{ label: 'キャンセル' }, { label: '変更', cls: 'btn-primary', onClick: () => { const v = ($('renameEnvInput')?.value || '').trim(); if (v) { commitChange(() => { env.name = v; }); renderHeaderAndSheetBar(); } } }]
     });
   });
-  document.getElementById('btnEnvMemo').addEventListener('click', () => {
+  on($('btnEnvMemo'), 'click', () => {
     const env = getActiveEnv();
     showModal({
-      title: `環境メモ（${env.name}）`, bodyHtml: `<textarea id="envMemoTextarea" class="input" rows="5" placeholder="環境メモ" style="width:100%;">${escapeHtml(env.memo || '')}</textarea>`,
-      buttons: [{ label: '閉じる' }, { label: '保存', cls: 'btn-primary', onClick: () => commitChange(() => { env.memo = document.getElementById('envMemoTextarea').value; }, 'メモを保存しました') }]
+      title: `環境メモ（${env.name}）`, bodyHtml: `<textarea id="envMemoTextarea" class="input" rows="5" placeholder="メモ" style="width:100%;">${escapeHtml(env.memo || '')}</textarea>`,
+      buttons: [{ label: '閉じる' }, { label: '保存', cls: 'btn-primary', onClick: () => commitChange(() => { env.memo = $('envMemoTextarea')?.value || ''; }, 'メモを保存しました') }]
     });
   });
-  document.getElementById('btnEnvDuplicate').addEventListener('click', () => {
+  on($('btnEnvDuplicate'), 'click', () => {
     const env = getActiveEnv();
     commitChange(() => { const c = deepClone(env); c.id = uid('env'); c.name = `${env.name} (コピー)`; c.updatedAt = nowIso(); appState.environments.push(c); appState.activeEnvId = c.id; }, '環境を複製しました');
     renderAll();
   });
-  document.getElementById('btnEnvDelete').addEventListener('click', () => {
+  on($('btnEnvDelete'), 'click', () => {
     if (appState.environments.length <= 1) return;
     const env = getActiveEnv();
     showModal({
@@ -3348,31 +3294,31 @@
   });
 
   // VIEW 2 操作
-  document.getElementById('detailDeckSelect').addEventListener('change', e => { appState.detailTarget = e.target.value; saveState(); renderDetailView(); });
+  on($('detailDeckSelect'), 'change', e => { appState.detailTarget = e.target.value; saveState(); renderDetailView(); });
 
-  // VIEW 3 操作（派生比較）
-  document.getElementById('labParentSelect').addEventListener('change', e => {
+  // VIEW 3 操作
+  on($('labParentSelect'), 'change', e => {
     appState.labParentId = e.target.value; appState.wfBaseId = '__base__';
     const vars = getActiveEnv().variantsByDeck?.[appState.labParentId] || [];
     appState.wfTargetId = vars.length > 0 ? vars[0].id : '__base__';
     saveState(); renderLabView();
   });
-  document.getElementById('addVariantForm').addEventListener('submit', e => {
+  on($('addVariantForm'), 'submit', e => {
     e.preventDefault();
     const env = getActiveEnv();
     if (env.decks.length === 0) { showToast('先にデッキを追加してください', true); return; }
-    const inp = document.getElementById('newVariantName'), name = inp.value.trim(); if (!name) return;
+    const inp = $('newVariantName'), name = (inp?.value || '').trim(); if (!name) return;
     commitChange(() => {
       if (!env.variantsByDeck[appState.labParentId]) env.variantsByDeck[appState.labParentId] = [];
       const id = uid('var');
       env.variantsByDeck[appState.labParentId].push({ id, name, ratio: 0, memo: '' });
       appState.wfTargetId = id;
     }, `派生「${name}」を追加しました`);
-    inp.value = ''; renderLabView();
+    if (inp) inp.value = ''; renderLabView();
   });
 
-  const labArea = document.getElementById('labContentArea');
-  labArea.addEventListener('change', e => {
+  const labArea = $('labContentArea');
+  on(labArea, 'change', e => {
     const env = getActiveEnv(), t = e.target;
     if (t.id === 'wfBaseSelect') { appState.wfBaseId = t.value; saveState(); renderLabView(); return; }
     if (t.id === 'wfTargetSelect') { appState.wfTargetId = t.value; saveState(); renderLabView(); return; }
@@ -3381,14 +3327,14 @@
     else if (t.dataset.varRatio) { const v = list.find(x => x.id === t.dataset.varRatio); if (v) { commitChange(() => { v.ratio = Math.max(0, round1(Number(t.value) || 0)); }); renderLabView(); } }
     else if (t.dataset.varMemo !== undefined) { const v = list.find(x => x.id === t.dataset.varMemo); if (v) commitChange(() => { v.memo = t.value; }); }
   });
-  labArea.addEventListener('input', e => {
+  on(labArea, 'input', e => {
     if (e.target.dataset.simDeck) {
       simDeltas[e.target.dataset.simDeck] = Number(e.target.value);
       const env = getActiveEnv(), p = env.decks.find(d => d.id === appState.labParentId);
       if (p) renderSimulatorPanel(env, appState.mode, p, env.variantsByDeck?.[p.id] || []);
     }
   });
-  labArea.addEventListener('click', e => {
+  on(labArea, 'click', e => {
     const env = getActiveEnv(), mode = appState.mode, parentId = appState.labParentId, parent = env.decks.find(d => d.id === parentId);
     if (e.target.id === 'btnSimReset') { simDeltas = {}; if (parent) renderSimulatorPanel(env, mode, parent, env.variantsByDeck?.[parent.id] || []); return; }
     const td = e.target.closest('td[data-lab-var]');
@@ -3428,41 +3374,34 @@
     }
   });
 
-  // カスタム項目追加（ピボット設定内）
-  const addFieldFormEl = document.getElementById('addFieldForm');
-  if (addFieldFormEl) {
-    addFieldFormEl.addEventListener('submit', e => {
-      e.preventDefault();
-      const env = getActiveEnv();
-      const nEl = document.getElementById('newFieldName');
-      const uEl = document.getElementById('newFieldUnit');
-      const tEl = document.getElementById('newFieldType');
-      const name = (nEl?.value || '').trim();
-      if (!name) return;
-      commitChange(() => {
-        const id = uid('col');
-        env.fields.push({ id, name, type: tEl ? tEl.value : 'number', unit: (uEl?.value || '').trim() });
-        env.pivot.summaryCols.push({ key: id, visible: true });
-      }, `項目「${name}」を追加しました`);
-      if (nEl) nEl.value = '';
-      if (uEl) uEl.value = '';
-      renderMatrixView();
-    });
-  }
+  // カスタム項目追加
+  on($('addFieldForm'), 'submit', e => {
+    e.preventDefault();
+    const env = getActiveEnv();
+    const nEl = $('newFieldName'), uEl = $('newFieldUnit'), tEl = $('newFieldType');
+    const name = (nEl?.value || '').trim();
+    if (!name) return;
+    commitChange(() => {
+      const id = uid('col');
+      env.fields.push({ id, name, type: tEl ? tEl.value : 'number', unit: (uEl?.value || '').trim() });
+      env.pivot.summaryCols.push({ key: id, visible: true });
+    }, `項目「${name}」を追加しました`);
+    if (nEl) nEl.value = ''; if (uEl) uEl.value = '';
+    renderMatrixView();
+  });
 
   // JSON / CSV / ヘルプ
-  document.getElementById('btnJsonExport').addEventListener('click', () => {
+  on($('btnJsonExport'), 'click', () => {
     downloadFile(JSON.stringify(appState, null, 2), `dmps_all_envs_${dateStamp()}.json`, 'application/json');
     showToast('全環境JSONを保存しました');
   });
-  document.getElementById('btnJsonImport').addEventListener('click', () => document.getElementById('jsonFileInput').click());
-  document.getElementById('jsonFileInput').addEventListener('change', e => {
+  on($('btnJsonImport'), 'click', () => { const fi = $('jsonFileInput'); if (fi) fi.click(); });
+  on($('jsonFileInput'), 'change', e => {
     const file = e.target.files?.[0]; if (!file) return;
     const reader = new FileReader();
     reader.onload = () => {
       try {
-        const parsed = JSON.parse(reader.result);
-        const migrated = normalizeState(parsed);
+        const migrated = normalizeState(JSON.parse(reader.result));
         pushHistory(); appState = migrated; saveState('JSONを読み込みました'); renderAll();
       } catch (err) {
         showModal({ title: 'JSON読込エラー', bodyHtml: '有効なJSONファイルではありませんでした。', buttons: [{ label: '閉じる', cls: 'btn-primary' }] });
@@ -3471,58 +3410,47 @@
     };
     reader.readAsText(file);
   });
-
-  document.getElementById('btnCsvMenu').addEventListener('click', () => document.getElementById('csvDropdown').classList.toggle('open'));
-  document.getElementById('btnCsvMatrix').addEventListener('click', () => { document.getElementById('csvDropdown').classList.remove('open'); exportMatrixCsv(); });
-  document.getElementById('btnCsvLong').addEventListener('click', () => { document.getElementById('csvDropdown').classList.remove('open'); exportLongCsv(); });
-  document.getElementById('btnHelp').addEventListener('click', () => {
+  on($('btnCsvExport'), 'click', exportMatrixCsv);
+  on($('btnHelp'), 'click', () => {
     showModal({
       title: '使い方ガイド',
       bodyHtml: `<ul style="padding-left:18px; line-height:1.7; margin:0;">
         <li><strong>ランクマ / 大会</strong>：左「ランクマ」（非対称・デフォルト）と右「大会」（対称 100-x 自動反転）で独立保存されます。</li>
         <li><strong>相性表</strong>：デッキ名・シェア・カスタム項目・勝率セルはすべてタップで直接編集できます。シェア変更時は裏の期待勝率がリアルタイムに再計算されます。</li>
         <li><strong>ピボット設定</strong>：グループ化・並び替え・サマリー列の表示＆順序・カスタム項目の追加/編集/削除をまとめて管理できます。</li>
-        <li><strong>単体デッキ分析</strong>：閲覧専用の階段状面積チャートで、長方形に対する色付き面積＝期待総合勝率を確認できます。</li>
+        <li><strong>単体デッキ分析</strong>：閲覧専用の階段状面積構成図で、長方形に対する色付き面積＝期待総合勝率を確認できます。</li>
         <li><strong>派生比較</strong>：親デッキを継承し、変わる対面だけΔ差分で比較・比率ミックス計算・シェア変動シミュレーションができます。</li>
       </ul>`,
       buttons: [{ label: '閉じる', cls: 'btn-primary' }]
     });
   });
 
-  document.addEventListener('click', e => {
-    if (popover.classList.contains('open') && !popover.contains(e.target) && !e.target.closest('.mu-cell')) closeAllPopovers();
-    if (labPopover.classList.contains('open') && !labPopover.contains(e.target) && !e.target.closest('.mu-cell')) closeAllPopovers();
-    if (sharePopover.classList.contains('open') && !sharePopover.contains(e.target) && !e.target.closest('[data-edit-share]')) closeAllPopovers();
-    if (fieldPopover.classList.contains('open') && !fieldPopover.contains(e.target) && !e.target.closest('[data-edit-fdeck]')) closeAllPopovers();
-    if (deckPopover.classList.contains('open') && !deckPopover.contains(e.target) && !e.target.closest('[data-edit-deck]')) closeAllPopovers();
-    const csvMenu = document.getElementById('csvDropdown');
-    if (csvMenu.classList.contains('open') && !e.target.closest('.dropdown')) csvMenu.classList.remove('open');
+  on(document, 'click', e => {
+    if (popover && popover.classList.contains('open') && !popover.contains(e.target) && !e.target.closest('.mu-cell')) closeAllPopovers();
+    if (labPopover && labPopover.classList.contains('open') && !labPopover.contains(e.target) && !e.target.closest('.mu-cell')) closeAllPopovers();
+    if (sharePopover && sharePopover.classList.contains('open') && !sharePopover.contains(e.target) && !e.target.closest('[data-edit-share]')) closeAllPopovers();
+    if (fieldPopover && fieldPopover.classList.contains('open') && !fieldPopover.contains(e.target) && !e.target.closest('[data-edit-fdeck]')) closeAllPopovers();
+    if (deckPopover && deckPopover.classList.contains('open') && !deckPopover.contains(e.target) && !e.target.closest('[data-edit-deck]')) closeAllPopovers();
   });
-  document.getElementById('modalBackdrop').addEventListener('click', e => { if (e.target.id === 'modalBackdrop') closeModal(); });
+  on($('modalBackdrop'), 'click', e => { if (e.target.id === 'modalBackdrop') closeModal(); });
 
-  // iOS/iPadOS ソフトウェアキーボード展開時のポップアップ・モーダル位置追従
+  // iOS/iPadOS キーボード展開時のポップアップ・モーダル位置追従
   if (window.visualViewport) {
-    window.visualViewport.addEventListener('resize', repositionFloatingUI);
-    window.visualViewport.addEventListener('scroll', repositionFloatingUI);
+    on(window.visualViewport, 'resize', repositionFloatingUI);
+    on(window.visualViewport, 'scroll', repositionFloatingUI);
   }
-  document.addEventListener('focusin', e => {
+  on(document, 'focusin', e => {
     const t = e.target;
-    if (t && t.tagName === 'INPUT' && t.type === 'number') {
-      if (t.value === '0') t.value = '';
-      else setTimeout(() => { try { t.select(); } catch (_) {} }, 10);
-    }
     if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT')) {
       setTimeout(repositionFloatingUI, 50);
-      setTimeout(repositionFloatingUI, 180);
-      setTimeout(repositionFloatingUI, 350);
+      setTimeout(repositionFloatingUI, 200);
     }
   });
-
-  window.addEventListener('resize', () => {
+  on(window, 'resize', () => {
     repositionFloatingUI();
-    const t = document.getElementById('matrixTable');
+    const t = $('matrixTable');
     if (activeView === 'matrix' && t) updateStickyLeftOffsets(t);
-    const lt = document.getElementById('labMatrixTable');
+    const lt = $('labMatrixTable');
     if (activeView === 'lab' && lt) updateStickyLeftOffsets(lt);
   });
 
