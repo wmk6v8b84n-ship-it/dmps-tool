@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="DMPS分析">
+  <meta name="apple-mobile-web-app-title" content="デュエプレ環境分析">
   <meta name="theme-color" content="#ffffff">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ffffff' stroke='%23e2e8f0' stroke-width='2'/%3E%3Crect x='8' y='8' width='21' height='21' rx='5' fill='%23fca5a5'/%3E%3Crect x='35' y='8' width='21' height='21' rx='5' fill='%23fed7aa'/%3E%3Crect x='8' y='35' width='21' height='21' rx='5' fill='%23bae6fd'/%3E%3Crect x='35' y='35' width='21' height='21' rx='5' fill='%2393c5fd'/%3E%3C/svg%3E">
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='36' fill='%23ffffff'/%3E%3Crect x='24' y='24' width='60' height='60' rx='14' fill='%23fca5a5'/%3E%3Crect x='96' y='24' width='60' height='60' rx='14' fill='%23fed7aa'/%3E%3Crect x='24' y='96' width='60' height='60' rx='14' fill='%23bae6fd'/%3E%3Crect x='96' y='96' width='60' height='60' rx='14' fill='%2393c5fd'/%3E%3C/svg%3E">
+  <link rel="apple-touch-icon" href="./icon.png">
+  <link rel="icon" type="image/png" href="./icon.png">
   <title>デュエプレ 環境相性表＆メタ分析ツール</title>
   <style>
     :root {
@@ -270,6 +270,10 @@
     .col-header-misc { min-width: 66px; color: var(--text-sub); }
 
     .stat-col { font-weight: 700; color: var(--text-sub); min-width: 58px; white-space: nowrap; }
+    .editable-stat { cursor: pointer; transition: background 0.12s; }
+    .editable-stat:hover { background: #eff6ff !important; }
+    .editable-deck-name { cursor: pointer; }
+    .editable-deck-name:hover .deck-name-text { color: var(--primary); text-decoration: underline; }
     .wr-col { background: #f8fbff !important; color: var(--primary-hover) !important; font-weight: 800; }
     .wr-err { background: var(--danger-soft) !important; color: var(--danger) !important; }
     .wr-sub { display: block; font-size: 10px; font-weight: 600; color: var(--text-muted); }
@@ -419,6 +423,20 @@
       margin-bottom: 8px; font-weight: 800; font-size: 12px;
     }
     .quick-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: 8px; }
+    .pop-meta-box {
+      background: var(--bg-page); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 6px 8px; margin-bottom: 8px;
+      font-size: 11px; color: var(--text-sub); line-height: 1.5;
+    }
+    .pop-meta-box.is-over { background: var(--danger-soft); border-color: #fca5a5; color: var(--danger); }
+    .suggest-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+    .matrix-footer-bar {
+      margin-top: 8px; display: flex; align-items: center; justify-content: flex-start; gap: 8px;
+    }
+    .field-add-inline {
+      display: flex; flex-wrap: wrap; gap: 5px; align-items: center;
+      margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border);
+    }
 
     .modal-backdrop {
       position: fixed; inset: 0; z-index: 100; display: none;
@@ -519,13 +537,12 @@
     <button type="button" class="nav-tab active" data-view="matrix">相性表</button>
     <button type="button" class="nav-tab" data-view="detail">単体デッキ分析</button>
     <button type="button" class="nav-tab" data-view="lab">派生比較</button>
-    <button type="button" class="nav-tab" data-view="settings">設定</button>
   </nav>
 
   <!-- Share Error Banner -->
   <div id="shareErrorBanner" class="error-banner">
     <span id="shareErrorText"></span>
-    <button type="button" id="btnGoToShareFix" class="btn btn-xs btn-danger">「設定」タブで修正</button>
+    <button type="button" id="btnGoToShareFix" class="btn btn-xs btn-danger">相性表で修正</button>
   </div>
 
   <!-- Main Content -->
@@ -538,6 +555,7 @@
           <span id="modeHintText" style="font-size:11.5px; font-weight:700; color:var(--text-sub);"></span>
         </div>
         <div class="toolbar-group">
+          <button type="button" id="btnAddDeckToolbar" class="btn btn-sm btn-primary">＋ デッキ追加</button>
           <select id="displayModeSelect" class="select" aria-label="セル表示形式">
             <option value="both">ラベル＋%</option>
             <option value="percent">%のみ</option>
@@ -546,13 +564,13 @@
           <button type="button" id="btnCopyTourneyToRank" class="btn btn-sm">大会→ランクマへコピー</button>
           <button type="button" id="btnCopyRankToTourney" class="btn btn-sm" style="display:none;">ランクマ→大会へ反映</button>
           <button type="button" id="btnTouchOrderModal" class="btn btn-sm">↕ 手動順編集</button>
-          <button type="button" id="btnMatrixPng" class="btn btn-sm btn-primary">PNG保存</button>
+          <button type="button" id="btnMatrixPng" class="btn btn-sm">PNG保存</button>
         </div>
       </div>
 
       <details class="pivot-details">
         <summary>
-          <span>⚙ ピボット設定（グループ化・並び替え・サマリー列）</span>
+          <span>⚙ ピボット設定（グループ化・並び替え・サマリー列＆項目管理）</span>
           <span style="font-size:11px; color:var(--text-muted);">クリックで開閉</span>
         </summary>
         <div class="pivot-body">
@@ -589,8 +607,17 @@
             </div>
           </div>
           <div class="pivot-box">
-            <div class="pivot-box-title">サマリー列の表示＆順序（左固定：期待勝率・シェア・カスタム項目）</div>
+            <div class="pivot-box-title">サマリー列の表示＆順序・カスタム項目管理（左固定：期待勝率・シェア・カスタム項目）</div>
             <div class="summary-chips" id="summaryConfigChips"></div>
+            <form id="addFieldForm" class="field-add-inline">
+              <input type="text" id="newFieldName" class="input" placeholder="＋ カスタム項目名（例: MAXキル）" style="width:170px;" required>
+              <select id="newFieldType" class="select">
+                <option value="number">数値型</option>
+                <option value="text">テキスト型</option>
+              </select>
+              <input type="text" id="newFieldUnit" class="input" placeholder="単位（例: T）" style="width:76px;">
+              <button type="submit" class="btn btn-primary btn-xs">＋ 項目追加</button>
+            </form>
             <div style="margin-top:8px; padding-top:6px; border-top:1px dashed var(--border);">
               <label style="display:inline-flex; align-items:center; gap:5px; font-size:11px; color:var(--text-sub); cursor:pointer;">
                 <input type="checkbox" id="chkShowMiscCol" checked> 末尾に雑多列を表示
@@ -635,48 +662,6 @@
         </div>
       </div>
       <div id="labContentArea"></div>
-    </section>
-
-    <!-- VIEW 4: 設定（上段：カスタム項目管理 ／ 下段：デッキ一覧） -->
-    <section id="view-settings" class="view-panel">
-      <!-- TOP Card: カスタム項目管理 -->
-      <div class="card">
-        <div class="card-header">
-          <div>
-            <h2 class="card-title">カスタム項目管理</h2>
-            <div class="card-sub">キルターン・タイプなど、デッキに紐づく自由項目を管理します（不変ID管理のためリネームしてもデータは壊れません）。</div>
-          </div>
-        </div>
-        <form id="addFieldForm" style="display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-bottom:10px;">
-          <input type="text" id="newFieldName" class="input" placeholder="項目名（例: MAXキル）" style="width:160px;" required>
-          <select id="newFieldType" class="select">
-            <option value="number">数値型</option>
-            <option value="text">テキスト型</option>
-          </select>
-          <input type="text" id="newFieldUnit" class="input" placeholder="単位（例: T）" style="width:82px;">
-          <button type="submit" class="btn btn-primary btn-sm">＋ 項目を追加</button>
-        </form>
-        <div style="overflow-x:auto;">
-          <table class="manage-table" id="fieldManageTable"></table>
-        </div>
-      </div>
-
-      <!-- BOTTOM Card: デッキ一覧（対雑多勝率列・注記は完全削除） -->
-      <div class="card">
-        <div class="card-header">
-          <div>
-            <h2 class="card-title">デッキ一覧（環境シェア・各項目値）</h2>
-          </div>
-          <div id="settingsShareMeter" class="share-pill"></div>
-        </div>
-        <form id="addDeckForm" style="display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-bottom:10px;">
-          <input type="text" id="newDeckName" class="input" placeholder="新しいデッキ名" style="width:200px;" required>
-          <button type="submit" class="btn btn-primary btn-sm">＋ デッキを追加</button>
-        </form>
-        <div style="overflow-x:auto;">
-          <table class="manage-table" id="deckManageTable"></table>
-        </div>
-      </div>
     </section>
 
   </main>
@@ -730,6 +715,63 @@
       <button type="button" id="labPopAbsApply" class="btn btn-primary btn-sm">上書き</button>
     </div>
     <button type="button" id="labPopInheritBtn" class="btn btn-xs btn-danger" style="width:100%;">親（ベース）を継承に戻す</button>
+  </div>
+
+  <!-- Share Direct Edit Popover (Realtime Recalc) -->
+  <div id="sharePopover" class="popover" role="dialog" aria-label="環境シェア編集">
+    <div class="pop-head">
+      <span id="sharePopTitle">シェア編集</span>
+      <button type="button" id="sharePopCloseBtn" class="btn btn-xs">✕</button>
+    </div>
+    <div id="sharePopMeta" class="pop-meta-box"></div>
+    <div style="display:flex; gap:5px; align-items:center;">
+      <input type="number" id="sharePopInput" class="input" min="0" max="100" step="0.5" placeholder="0〜100" style="width:100%; font-weight:700;">
+      <button type="button" id="sharePopZeroBtn" class="btn btn-xs btn-danger">0%</button>
+    </div>
+    <div class="quick-grid">
+      <button type="button" class="btn btn-xs" data-share-delta="-5">-5%</button>
+      <button type="button" class="btn btn-xs" data-share-delta="-1">-1%</button>
+      <button type="button" class="btn btn-xs" data-share-delta="1">+1%</button>
+      <button type="button" class="btn btn-xs" data-share-delta="5">+5%</button>
+    </div>
+    <div style="font-size:10.5px; color:var(--text-muted); margin-top:7px;">変更すると裏の期待勝率が即時再計算されます</div>
+  </div>
+
+  <!-- Custom Field Cell Popover -->
+  <div id="fieldPopover" class="popover" role="dialog" aria-label="項目値編集">
+    <div class="pop-head">
+      <span id="fieldPopTitle">項目編集</span>
+      <button type="button" id="fieldPopCloseBtn" class="btn btn-xs">✕</button>
+    </div>
+    <div style="display:flex; gap:5px; align-items:center;">
+      <input type="text" id="fieldPopInput" class="input" style="width:100%; font-weight:700;">
+      <button type="button" id="fieldPopApplyBtn" class="btn btn-primary btn-sm">決定</button>
+    </div>
+    <div id="fieldPopNumBtns" class="quick-grid" style="display:none;">
+      <button type="button" class="btn btn-xs" data-field-delta="-1">-1</button>
+      <button type="button" class="btn btn-xs" data-field-delta="-0.5">-0.5</button>
+      <button type="button" class="btn btn-xs" data-field-delta="0.5">+0.5</button>
+      <button type="button" class="btn btn-xs" data-field-delta="1">+1</button>
+    </div>
+    <div id="fieldPopSuggests" class="suggest-chips"></div>
+    <button type="button" id="fieldPopClearBtn" class="btn btn-xs btn-danger" style="width:100%; margin-top:8px;">値をクリア</button>
+  </div>
+
+  <!-- Deck Name Action Popover -->
+  <div id="deckPopover" class="popover" role="dialog" aria-label="デッキ操作">
+    <div class="pop-head">
+      <span>デッキ編集</span>
+      <button type="button" id="deckPopCloseBtn" class="btn btn-xs">✕</button>
+    </div>
+    <div style="display:flex; gap:5px; align-items:center; margin-bottom:8px;">
+      <input type="text" id="deckPopNameInput" class="input" style="width:100%; font-weight:700;">
+      <button type="button" id="deckPopRenameBtn" class="btn btn-primary btn-sm">変更</button>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:5px;">
+      <button type="button" id="deckPopGoDetailBtn" class="btn btn-xs">📊 単体デッキ分析で見る</button>
+      <button type="button" id="deckPopGoLabBtn" class="btn btn-xs">🔬 派生比較で見る</button>
+      <button type="button" id="deckPopDeleteBtn" class="btn btn-xs btn-danger">🗑 このデッキを削除</button>
+    </div>
   </div>
 
   <!-- Generic Modal -->
@@ -808,7 +850,7 @@
   function createInitialAppState() {
     const env = createEmptyEnvironment('新規環境');
     return {
-      version: 5.5,
+      version: 6.0,
       activeEnvId: env.id,
       mode: 'rank', // 左=ランクマ（デフォルト）, 右=大会
       displayMode: 'both',
@@ -928,7 +970,7 @@
     if (mode !== 'rank' && mode !== 'tourney') mode = 'rank';
 
     return {
-      version: 5.5,
+      version: 6.0,
       activeEnvId,
       mode,
       displayMode: ['both', 'percent', 'label'].includes(parsed.displayMode) ? parsed.displayMode : 'both',
@@ -963,6 +1005,9 @@
   let activeView = 'matrix';
   let editingCell = null;
   let editingLabCell = null;
+  let editingShareDeckId = null;
+  let editingFieldCell = null;
+  let editingDeckId = null;
   let undoStack = [];
   let redoStack = [];
   let simDeltas = {};
@@ -1217,11 +1262,11 @@
       <div class="empty-state-card">
         <div class="empty-state-title">${escapeHtml(title)}</div>
         <div class="empty-state-desc">
-          「<strong>設定</strong>」タブでデッキを追加するか、<br>
+          「<strong>＋ デッキを追加</strong>」から環境デッキを登録するか、<br>
           「<strong>JSON読込</strong>」から保存済みデータを取り込んでください。
         </div>
         <div class="empty-state-actions">
-          <button type="button" class="btn btn-primary" data-jump-settings="1">設定タブを開く</button>
+          <button type="button" class="btn btn-primary" data-open-add-deck="1">＋ デッキを追加</button>
           <button type="button" class="btn" data-trigger-import="1">JSON読込</button>
         </div>
       </div>
@@ -1454,7 +1499,7 @@
     if (isOver) {
       pill.className = 'share-pill error';
       pill.textContent = `シェア超過: ${totalShare.toFixed(1)}% (+${overBy.toFixed(1)}%)`;
-      document.getElementById('shareErrorText').textContent = `環境シェアの合計が100%を超えています（現在 ${totalShare.toFixed(1)}%）。「設定」タブで調整してください。`;
+      document.getElementById('shareErrorText').textContent = `環境シェアの合計が100%を超えています（現在 ${totalShare.toFixed(1)}%）。相性表のシェア列をタップして調整してください。`;
       banner.classList.add('show');
     } else {
       pill.className = 'share-pill';
@@ -1544,6 +1589,8 @@
     chipsEl.innerHTML = p.summaryCols.map((sc, idx) => {
       const meta = getSummaryColMeta(env, sc.key);
       if (!meta) return '';
+      const isCustom = sc.key !== 'expectedWR' && sc.key !== 'share';
+      const editBtn = isCustom ? `<button type="button" class="btn btn-xs btn-icon" data-edit-field="${escapeHtml(sc.key)}" title="項目を編集・削除">✎</button>` : '';
       return `
         <div class="summary-chip ${sc.visible ? '' : 'is-off'}" draggable="true" data-sum-idx="${idx}">
           <span class="drag-handle" title="ドラッグで順序変更">⠿</span>
@@ -1551,6 +1598,7 @@
             <input type="checkbox" data-sum-vis="${escapeHtml(sc.key)}" ${sc.visible ? 'checked' : ''}>
             <strong>${escapeHtml(meta.name)}</strong>
           </label>
+          ${editBtn}
           <button type="button" class="btn btn-xs btn-icon" data-sum-move="${idx}" data-dir="-1" ${idx === 0 ? 'disabled' : ''}>◀</button>
           <button type="button" class="btn btn-xs btn-icon" data-sum-move="${idx}" data-dir="1" ${idx === p.summaryCols.length - 1 ? 'disabled' : ''}>▶</button>
         </div>
@@ -1656,7 +1704,10 @@
         return `<td class="stat-col wr-col ${stickyCls}">${info.expectedWR.toFixed(1)}%${sub}</td>`;
       }
       if (sc.key === 'share') {
-        if (rowItem.type === 'deck') return `<td class="stat-col ${stickyCls}">${Number(rowItem.deck.share || 0)}%</td>`;
+        if (rowItem.type === 'deck') {
+          const errCls = isOver ? 'wr-err' : '';
+          return `<td class="stat-col editable-stat ${errCls} ${stickyCls}" data-edit-share="${escapeHtml(rowItem.deck.id)}" title="タップしてシェア編集">${Number(rowItem.deck.share || 0)}%</td>`;
+        }
         if (rowItem.type === 'variant') {
           const effS = round1((Number(rowItem.parent.share || 0) * Number(rowItem.variant.ratio || 0)) / 100);
           return `<td class="stat-col ${stickyCls}">${effS}%<span class="wr-sub">(${rowItem.variant.ratio ?? 0}%)</span></td>`;
@@ -1668,7 +1719,7 @@
       if (rowItem.type === 'deck') {
         const val = rowItem.deck.values?.[sc.key];
         const disp = (val === undefined || val === null || val === '') ? '-' : `${val}${f?.unit || ''}`;
-        return `<td class="stat-col ${stickyCls}">${escapeHtml(disp)}</td>`;
+        return `<td class="stat-col editable-stat ${stickyCls}" data-edit-fdeck="${escapeHtml(rowItem.deck.id)}" data-edit-fid="${escapeHtml(sc.key)}" title="タップして編集">${escapeHtml(disp)}</td>`;
       }
       return `<td class="stat-col ${stickyCls}">-</td>`;
     };
@@ -1704,7 +1755,7 @@
       const lastDeckSticky = leftSumCols.length === 0 ? 'sticky-left-last' : '';
       if (rItem.type === 'deck') {
         const tBtn = rItem.hasVars ? `<button type="button" class="toggle-btn" data-toggle-row="var_${escapeHtml(rItem.deck.id)}">${rItem.collapsed ? '▶' : '▼'}</button>` : '';
-        tbody += `<th class="sticky-left deck-col-cell ${lastDeckSticky}"><div class="deck-name-wrap"><span class="drag-handle">⠿</span>${tBtn}<span class="deck-name-text" title="${escapeHtml(rItem.deck.name)}">${escapeHtml(rItem.deck.name)}</span></div></th>`;
+        tbody += `<th class="sticky-left deck-col-cell editable-deck-name ${lastDeckSticky}" data-edit-deck="${escapeHtml(rItem.deck.id)}" title="タップしてデッキ名変更・削除"><div class="deck-name-wrap"><span class="drag-handle">⠿</span>${tBtn}<span class="deck-name-text" title="${escapeHtml(rItem.deck.name)}">${escapeHtml(rItem.deck.name)}</span></div></th>`;
       } else if (rItem.type === 'variant') {
         tbody += `<th class="sticky-left deck-col-cell ${lastDeckSticky}"><div class="deck-name-wrap"><span style="color:var(--text-muted);">└</span><span class="deck-name-text">${escapeHtml(rItem.variant.name)}</span><span class="variant-badge">${rItem.variant.ratio ?? 0}%</span></div></th>`;
       } else {
@@ -1731,7 +1782,11 @@
     }
     tbody += '</tbody>';
 
-    container.innerHTML = `<div class="table-scroll"><table class="matrix-table" id="matrixTable">${thead}${tbody}</table></div>`;
+    container.innerHTML = `<div class="table-scroll"><table class="matrix-table" id="matrixTable">${thead}${tbody}</table></div>
+      <div class="matrix-footer-bar">
+        <button type="button" class="btn btn-sm" data-open-add-deck="1">＋ デッキを追加</button>
+        <span style="font-size:11px; color:var(--text-muted);">※ デッキ名・シェア・各項目・勝率セルはすべてタップで直接編集できます</span>
+      </div>`;
     const tableEl = document.getElementById('matrixTable');
     if (tableEl) requestAnimationFrame(() => updateStickyLeftOffsets(tableEl));
   }
@@ -1827,7 +1882,7 @@
 
     let chartHtml = '';
     if (isOver) {
-      chartHtml = `<div style="padding:36px 16px; text-align:center; color:var(--danger); font-weight:700;">環境シェア合計が100%を超過しているため描画できません。「設定」タブで修正してください。</div>`;
+      chartHtml = `<div style="padding:36px 16px; text-align:center; color:var(--danger); font-weight:700;">環境シェア合計が100%を超過しているため描画できません。「相性表」タブでシェアを調整してください。</div>`;
     } else {
       const svgW = 620, padL = 36, padR = 16, padT = 30, padB = 26, plotW = svgW - padL - padR, plotH = 360, svgH = padT + plotH + padB;
       const bands = [...activeEntered, ...activeMissing];
@@ -2182,74 +2237,13 @@
   }
 
   /* =====================================================================
-     9. UI描画：VIEW 4 設定（上段：カスタム項目管理 ／ 下段：デッキ一覧）
+     9. 全体描画・タブ切替
      ===================================================================== */
-  function renderSettingsView() {
-    const env = getActiveEnv();
-    const { totalShare, miscShare, isOver, overBy } = getShareSummary(env);
-
-    const meter = document.getElementById('settingsShareMeter');
-    meter.className = `share-pill ${isOver ? 'error' : ''}`;
-    meter.textContent = isOver ? `シェア超過: ${totalShare.toFixed(1)}% (+${overBy.toFixed(1)}%)` : `シェア合計: ${totalShare.toFixed(1)}%（残 ${miscShare.toFixed(1)}%）`;
-
-    // 上段：カスタム項目管理
-    const fTable = document.getElementById('fieldManageTable');
-    let fHtml = '<thead><tr><th style="width:68px;">順序</th><th>項目名</th><th style="width:105px;">型</th><th style="width:80px;">単位</th><th style="width:58px; text-align:center;">削除</th></tr></thead><tbody>';
-    if (env.fields.length === 0) {
-      fHtml += '<tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding:14px;">カスタム項目はまだありません。上のフォームから追加できます。</td></tr>';
-    } else {
-      env.fields.forEach((f, idx) => {
-        fHtml += `<tr>
-          <td style="white-space:nowrap;">
-            <button class="btn btn-xs btn-icon" type="button" data-field-up="${escapeHtml(f.id)}" ${idx === 0 ? 'disabled' : ''}>↑</button>
-            <button class="btn btn-xs btn-icon" type="button" data-field-down="${escapeHtml(f.id)}" ${idx === env.fields.length - 1 ? 'disabled' : ''}>↓</button>
-          </td>
-          <td><input class="cell-input" type="text" data-field-rename="${escapeHtml(f.id)}" value="${escapeHtml(f.name)}"></td>
-          <td><select class="cell-input" data-field-type="${escapeHtml(f.id)}">
-            <option value="number" ${f.type === 'number' ? 'selected' : ''}>数値型</option>
-            <option value="text" ${f.type === 'text' ? 'selected' : ''}>テキスト型</option>
-          </select></td>
-          <td><input class="cell-input" type="text" placeholder="なし" data-field-unit="${escapeHtml(f.id)}" value="${escapeHtml(f.unit || '')}"></td>
-          <td style="text-align:center;"><button class="btn btn-xs btn-danger" type="button" data-field-del="${escapeHtml(f.id)}">削除</button></td>
-        </tr>`;
-      });
-    }
-    fTable.innerHTML = fHtml + '</tbody>';
-
-    // 下段：デッキ一覧（対雑多勝率列なし）
-    const dTable = document.getElementById('deckManageTable');
-    let dHtml = '<thead><tr><th style="width:68px;">順序</th><th style="min-width:150px;">デッキ名</th><th style="width:92px;">シェア(%)</th>';
-    for (const f of env.fields) dHtml += `<th>${escapeHtml(f.name)}${f.unit ? ` (${escapeHtml(f.unit)})` : ''}</th>`;
-    dHtml += '<th style="width:58px; text-align:center;">削除</th></tr></thead><tbody>';
-
-    if (env.decks.length === 0) {
-      dHtml += `<tr><td colspan="${4 + env.fields.length}" style="text-align:center; color:var(--text-muted); padding:18px;">デッキがまだ登録されていません。上のフォームから追加してください。</td></tr>`;
-    } else {
-      env.decks.forEach((d, idx) => {
-        dHtml += `<tr>
-          <td style="white-space:nowrap;">
-            <button class="btn btn-xs btn-icon" type="button" data-deck-up="${escapeHtml(d.id)}" ${idx === 0 ? 'disabled' : ''}>↑</button>
-            <button class="btn btn-xs btn-icon" type="button" data-deck-down="${escapeHtml(d.id)}" ${idx === env.decks.length - 1 ? 'disabled' : ''}>↓</button>
-          </td>
-          <td><input class="cell-input" type="text" data-deck-name="${escapeHtml(d.id)}" value="${escapeHtml(d.name)}"></td>
-          <td><input class="cell-input ${isOver ? 'input-error' : ''}" type="number" min="0" max="100" step="0.5" data-deck-share="${escapeHtml(d.id)}" value="${d.share ?? 0}"></td>`;
-        for (const f of env.fields) {
-          const val = d.values?.[f.id] ?? '';
-          const typeAttr = f.type === 'number' ? 'number" step="any' : 'text';
-          dHtml += `<td><input class="cell-input" type="${typeAttr}" data-deck-val="${escapeHtml(d.id)}" data-field-id="${escapeHtml(f.id)}" value="${escapeHtml(String(val))}"></td>`;
-        }
-        dHtml += `<td style="text-align:center;"><button class="btn btn-xs btn-danger" type="button" data-deck-del="${escapeHtml(d.id)}">削除</button></td></tr>`;
-      });
-    }
-    dTable.innerHTML = dHtml + '</tbody>';
-  }
-
   function renderAll() {
     renderHeaderAndSheetBar();
     if (activeView === 'matrix') renderMatrixView();
     if (activeView === 'detail') renderDetailView();
     if (activeView === 'lab') renderLabView();
-    if (activeView === 'settings') renderSettingsView();
   }
 
   function switchTab(viewName) {
@@ -2518,6 +2512,12 @@
   const popover = document.getElementById('cellPopover');
   const popInput = document.getElementById('popInput');
   const labPopover = document.getElementById('labPopover');
+  const sharePopover = document.getElementById('sharePopover');
+  const sharePopInput = document.getElementById('sharePopInput');
+  const fieldPopover = document.getElementById('fieldPopover');
+  const fieldPopInput = document.getElementById('fieldPopInput');
+  const deckPopover = document.getElementById('deckPopover');
+  const deckPopNameInput = document.getElementById('deckPopNameInput');
 
   function positionPopover(popEl, tdEl) {
     popEl.classList.add('open');
@@ -2533,6 +2533,214 @@
     editingCell = null; popover.classList.remove('open');
     if (editingLabCell?.tdEl) editingLabCell.tdEl.classList.remove('active-cell');
     editingLabCell = null; labPopover.classList.remove('open');
+    editingShareDeckId = null; sharePopover.classList.remove('open');
+    editingFieldCell = null; fieldPopover.classList.remove('open');
+    editingDeckId = null; deckPopover.classList.remove('open');
+  }
+
+  function updateSharePopoverMeta() {
+    if (!editingShareDeckId) return;
+    const env = getActiveEnv();
+    const d = env.decks.find(x => x.id === editingShareDeckId);
+    if (!d) return;
+    const { totalShare, miscShare, isOver, overBy } = getShareSummary(env);
+    const exp = calcExpectedWR(env, appState.mode, d.id);
+    const metaEl = document.getElementById('sharePopMeta');
+    metaEl.className = `pop-meta-box ${isOver ? 'is-over' : ''}`;
+    const wrStr = exp.error ? 'ERR' : (exp.expectedWR !== null ? `${exp.expectedWR.toFixed(1)}%` : '-');
+    metaEl.innerHTML = isOver
+      ? `<div><strong>⚠ シェア合計超過: ${totalShare.toFixed(1)}% (+${overBy.toFixed(1)}%)</strong></div><div>期待勝率: <strong>ERR</strong></div>`
+      : `<div>シェア合計: <strong>${totalShare.toFixed(1)}%</strong>（残雑多: ${miscShare.toFixed(1)}%）</div><div>このデッキの期待勝率: <strong style="color:var(--primary-hover);">${wrStr}</strong></div>`;
+  }
+
+  function openSharePopover(tdEl, deckId) {
+    const env = getActiveEnv();
+    const d = env.decks.find(x => x.id === deckId);
+    if (!d) return;
+    closeAllPopovers();
+    editingShareDeckId = deckId;
+    document.getElementById('sharePopTitle').textContent = `${d.name} のシェア(%)`;
+    sharePopInput.value = d.share ?? 0;
+    updateSharePopoverMeta();
+    positionPopover(sharePopover, tdEl);
+    sharePopInput.focus(); sharePopInput.select();
+  }
+
+  function applyShareRealtime(newVal) {
+    if (!editingShareDeckId) return;
+    const env = getActiveEnv();
+    const d = env.decks.find(x => x.id === editingShareDeckId);
+    if (!d) return;
+    const clamped = Math.max(0, Math.min(100, round1(Number(newVal) || 0)));
+    if (d.share === clamped) return;
+    commitChange(() => { d.share = clamped; });
+    sharePopInput.value = clamped;
+    renderHeaderAndSheetBar();
+    renderMatrixView();
+    updateSharePopoverMeta();
+  }
+
+  function openFieldPopover(tdEl, deckId, fieldId) {
+    const env = getActiveEnv();
+    const d = env.decks.find(x => x.id === deckId);
+    const f = env.fields.find(x => x.id === fieldId);
+    if (!d || !f) return;
+    closeAllPopovers();
+    editingFieldCell = { deckId, fieldId };
+    document.getElementById('fieldPopTitle').textContent = `${d.name} / ${f.name}${f.unit ? `(${f.unit})` : ''}`;
+    const cur = d.values?.[fieldId] ?? '';
+    fieldPopInput.type = f.type === 'number' ? 'number' : 'text';
+    fieldPopInput.step = f.type === 'number' ? 'any' : '';
+    fieldPopInput.value = cur;
+
+    const numBtns = document.getElementById('fieldPopNumBtns');
+    const sugEl = document.getElementById('fieldPopSuggests');
+    if (f.type === 'number') {
+      numBtns.style.display = 'grid';
+      sugEl.innerHTML = '';
+    } else {
+      numBtns.style.display = 'none';
+      const uniq = [...new Set(env.decks.map(x => x.values?.[fieldId]).filter(v => v !== undefined && v !== null && String(v).trim() !== ''))];
+      sugEl.innerHTML = uniq.map(v => `<button type="button" class="btn btn-xs" data-field-suggest="${escapeHtml(String(v))}">${escapeHtml(String(v))}</button>`).join('');
+    }
+    positionPopover(fieldPopover, tdEl);
+    fieldPopInput.focus(); fieldPopInput.select();
+  }
+
+  function commitFieldPopover(val) {
+    if (!editingFieldCell) return;
+    const env = getActiveEnv();
+    const { deckId, fieldId } = editingFieldCell;
+    const d = env.decks.find(x => x.id === deckId);
+    const f = env.fields.find(x => x.id === fieldId);
+    if (!d || !f) return;
+    commitChange(() => {
+      if (!d.values) d.values = {};
+      if (val === '' || val === null || val === undefined) delete d.values[fieldId];
+      else d.values[fieldId] = f.type === 'number' ? Number(val) : String(val).trim();
+    });
+    closeAllPopovers();
+    renderMatrixView();
+  }
+
+  function openDeckPopover(thEl, deckId) {
+    const env = getActiveEnv();
+    const d = env.decks.find(x => x.id === deckId);
+    if (!d) return;
+    closeAllPopovers();
+    editingDeckId = deckId;
+    deckPopNameInput.value = d.name;
+    positionPopover(deckPopover, thEl);
+    deckPopNameInput.focus(); deckPopNameInput.select();
+  }
+
+  function openAddDeckModal() {
+    closeAllPopovers();
+    const env = getActiveEnv();
+    const { totalShare, miscShare, isOver } = getShareSummary(env);
+    showModal({
+      title: '＋ 新しいデッキを追加',
+      bodyHtml: `
+        <div class="modal-field">
+          <label>デッキ名（必須）</label>
+          <input id="modalAddDeckName" class="input" type="text" style="width:100%;" placeholder="例: 緑ジョーカーズ">
+        </div>
+        <div class="modal-field">
+          <label>初期シェア %（任意・現在残り ${isOver ? '0' : miscShare}% / 合計 ${totalShare}%）</label>
+          <input id="modalAddDeckShare" class="input" type="number" min="0" max="100" step="0.5" style="width:100%;" value="0">
+        </div>`,
+      buttons: [
+        { label: '閉じる' },
+        {
+          label: '追加して続ける',
+          keepOpen: true,
+          onClick: () => {
+            const nEl = document.getElementById('modalAddDeckName');
+            const sEl = document.getElementById('modalAddDeckShare');
+            const name = (nEl.value || '').trim();
+            if (!name) { showToast('デッキ名を入力してください', true); nEl.focus(); return; }
+            const share = Math.max(0, round1(Number(sEl.value) || 0));
+            commitChange(() => {
+              const id = uid('deck');
+              env.decks.push({ id, name, share, values: {} });
+              env.pivot.rowOrder.push(id); env.pivot.colOrder.push(id);
+            }, `「${name}」を追加しました`);
+            renderAll();
+            nEl.value = ''; sEl.value = '0'; nEl.focus();
+          }
+        },
+        {
+          label: '追加',
+          cls: 'btn-primary',
+          onClick: () => {
+            const name = (document.getElementById('modalAddDeckName').value || '').trim();
+            if (!name) return;
+            const share = Math.max(0, round1(Number(document.getElementById('modalAddDeckShare').value) || 0));
+            commitChange(() => {
+              const id = uid('deck');
+              env.decks.push({ id, name, share, values: {} });
+              env.pivot.rowOrder.push(id); env.pivot.colOrder.push(id);
+            }, `「${name}」を追加しました`);
+            renderAll();
+          }
+        }
+      ]
+    });
+    setTimeout(() => document.getElementById('modalAddDeckName')?.focus(), 30);
+  }
+
+  function openEditFieldModal(fieldId) {
+    const env = getActiveEnv();
+    const f = env.fields.find(x => x.id === fieldId);
+    if (!f) return;
+    showModal({
+      title: `カスタム項目編集：${f.name}`,
+      bodyHtml: `
+        <div class="modal-field">
+          <label>項目名（不変ID管理のため変更してもデータは壊れません）</label>
+          <input id="editFieldNameInp" class="input" type="text" style="width:100%;" value="${escapeHtml(f.name)}">
+        </div>
+        <div class="modal-field">
+          <label>型</label>
+          <select id="editFieldTypeSel" class="select" style="width:100%;">
+            <option value="number" ${f.type === 'number' ? 'selected' : ''}>数値型</option>
+            <option value="text" ${f.type === 'text' ? 'selected' : ''}>テキスト型</option>
+          </select>
+        </div>
+        <div class="modal-field">
+          <label>単位（任意）</label>
+          <input id="editFieldUnitInp" class="input" type="text" style="width:100%;" placeholder="例: T" value="${escapeHtml(f.unit || '')}">
+        </div>`,
+      buttons: [
+        {
+          label: '削除',
+          cls: 'btn-danger',
+          onClick: () => {
+            commitChange(() => {
+              env.fields = env.fields.filter(x => x.id !== fieldId);
+              env.pivot.summaryCols = env.pivot.summaryCols.filter(c => c.key !== fieldId);
+              env.decks.forEach(d => { if (d.values) delete d.values[fieldId]; });
+            }, `項目「${f.name}」を削除しました`);
+            renderAll();
+          }
+        },
+        { label: 'キャンセル' },
+        {
+          label: '保存',
+          cls: 'btn-primary',
+          onClick: () => {
+            const newName = (document.getElementById('editFieldNameInp').value || '').trim();
+            if (!newName) return;
+            commitChange(() => {
+              f.name = newName;
+              f.type = document.getElementById('editFieldTypeSel').value;
+              f.unit = (document.getElementById('editFieldUnitInp').value || '').trim();
+            }, '項目を更新しました');
+            renderAll();
+          }
+        }
+      ]
+    });
   }
 
   function openMatrixPopover(tdEl, rowId, colId, isMisc) {
@@ -2633,11 +2841,12 @@
   });
 
   document.addEventListener('click', e => {
-    if (e.target.closest('[data-jump-settings]')) { switchTab('settings'); return; }
+    if (e.target.closest('[data-open-add-deck]')) { openAddDeckModal(); return; }
     if (e.target.closest('[data-trigger-import]')) { document.getElementById('jsonFileInput').click(); return; }
   });
 
-  document.getElementById('btnGoToShareFix').addEventListener('click', () => switchTab('settings'));
+  document.getElementById('btnAddDeckToolbar').addEventListener('click', openAddDeckModal);
+  document.getElementById('btnGoToShareFix').addEventListener('click', () => switchTab('matrix'));
   document.getElementById('btnUndo').addEventListener('click', performUndo);
   document.getElementById('btnRedo').addEventListener('click', performRedo);
 
@@ -2813,6 +3022,8 @@
     }
   });
   sumChips.addEventListener('click', e => {
+    const editBtn = e.target.closest('[data-edit-field]');
+    if (editBtn) { openEditFieldModal(editBtn.dataset.editField); return; }
     if (e.target.dataset.sumMove !== undefined) {
       const idx = Number(e.target.dataset.sumMove), dir = Number(e.target.dataset.dir), arr = getActiveEnv().pivot.summaryCols;
       if (idx + dir >= 0 && idx + dir < arr.length) { commitChange(() => { [arr[idx], arr[idx + dir]] = [arr[idx + dir], arr[idx]]; }); renderMatrixView(); }
@@ -2838,6 +3049,16 @@
     if (rowToggle) { env.pivot.collapsedRowGroups[rowToggle.dataset.toggleRow] = !env.pivot.collapsedRowGroups[rowToggle.dataset.toggleRow]; persistOnly(); renderMatrixView(); return; }
     const colToggle = e.target.closest('[data-toggle-col]');
     if (colToggle) { env.pivot.collapsedColGroups[colToggle.dataset.toggleCol] = !env.pivot.collapsedColGroups[colToggle.dataset.toggleCol]; persistOnly(); renderMatrixView(); return; }
+
+    const shareTd = e.target.closest('[data-edit-share]');
+    if (shareTd) { openSharePopover(shareTd, shareTd.dataset.editShare); return; }
+
+    const fieldTd = e.target.closest('[data-edit-fdeck]');
+    if (fieldTd) { openFieldPopover(fieldTd, fieldTd.dataset.editFdeck, fieldTd.dataset.editFid); return; }
+
+    const deckTh = e.target.closest('[data-edit-deck]');
+    if (deckTh && !e.target.closest('.drag-handle')) { openDeckPopover(deckTh, deckTh.dataset.editDeck); return; }
+
     const td = e.target.closest('td.mu-cell'); if (!td) return;
     if (td.dataset.varId) openLabPopover(td, td.dataset.varParent, td.dataset.varId, td.dataset.varOpp, true);
     else if (td.dataset.row) openMatrixPopover(td, td.dataset.row, td.dataset.col || null, td.dataset.misc === '1');
@@ -2932,6 +3153,73 @@
   document.getElementById('labPopAbsApply').addEventListener('click', () => { const v = document.getElementById('labPopAbsInput').value.trim(); if (v !== '') applyLabOverride('abs', v); });
   document.getElementById('labPopInheritBtn').addEventListener('click', () => applyLabOverride('clear', null));
 
+  // シェア編集ポップオーバー（リアルタイム反映）
+  document.getElementById('sharePopCloseBtn').addEventListener('click', closeAllPopovers);
+  sharePopInput.addEventListener('input', () => {
+    if (sharePopInput.value === '') return;
+    applyShareRealtime(sharePopInput.value);
+  });
+  sharePopInput.addEventListener('keydown', e => { if (e.key === 'Enter') closeAllPopovers(); });
+  document.getElementById('sharePopZeroBtn').addEventListener('click', () => applyShareRealtime(0));
+  sharePopover.querySelectorAll('[data-share-delta]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const cur = Number(sharePopInput.value) || 0;
+      applyShareRealtime(cur + Number(btn.dataset.shareDelta));
+    });
+  });
+
+  // カスタム項目セルポップオーバー
+  document.getElementById('fieldPopCloseBtn').addEventListener('click', closeAllPopovers);
+  document.getElementById('fieldPopApplyBtn').addEventListener('click', () => commitFieldPopover(fieldPopInput.value));
+  fieldPopInput.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); commitFieldPopover(fieldPopInput.value); } });
+  document.getElementById('fieldPopClearBtn').addEventListener('click', () => commitFieldPopover(''));
+  fieldPopover.querySelectorAll('[data-field-delta]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const cur = Number(fieldPopInput.value) || 0;
+      fieldPopInput.value = round1(cur + Number(btn.dataset.fieldDelta));
+      commitFieldPopover(fieldPopInput.value);
+    });
+  });
+  document.getElementById('fieldPopSuggests').addEventListener('click', e => {
+    const btn = e.target.closest('[data-field-suggest]');
+    if (btn) commitFieldPopover(btn.dataset.fieldSuggest);
+  });
+
+  // デッキ名ポップオーバー
+  document.getElementById('deckPopCloseBtn').addEventListener('click', closeAllPopovers);
+  document.getElementById('deckPopRenameBtn').addEventListener('click', () => {
+    if (!editingDeckId) return;
+    const env = getActiveEnv(), d = env.decks.find(x => x.id === editingDeckId), v = deckPopNameInput.value.trim();
+    if (d && v) { commitChange(() => { d.name = v; }, 'デッキ名を変更しました'); closeAllPopovers(); renderAll(); }
+  });
+  deckPopNameInput.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); document.getElementById('deckPopRenameBtn').click(); } });
+  document.getElementById('deckPopGoDetailBtn').addEventListener('click', () => {
+    if (!editingDeckId) return;
+    appState.detailTarget = editingDeckId; closeAllPopovers(); switchTab('detail');
+  });
+  document.getElementById('deckPopGoLabBtn').addEventListener('click', () => {
+    if (!editingDeckId) return;
+    appState.labParentId = editingDeckId; closeAllPopovers(); switchTab('lab');
+  });
+  document.getElementById('deckPopDeleteBtn').addEventListener('click', () => {
+    if (!editingDeckId) return;
+    const env = getActiveEnv(), targetId = editingDeckId, d = env.decks.find(x => x.id === targetId);
+    if (!d) return;
+    closeAllPopovers();
+    showModal({
+      title: 'デッキ削除', bodyHtml: `「<strong>${escapeHtml(d.name)}</strong>」を削除しますか？（相性データ・派生データも削除されます）`,
+      buttons: [{ label: 'キャンセル' }, { label: '削除', cls: 'btn-danger', onClick: () => {
+        commitChange(() => {
+          env.decks = env.decks.filter(x => x.id !== targetId); delete env.variantsByDeck[targetId];
+          env.pivot.rowOrder = env.pivot.rowOrder.filter(id => id !== targetId);
+          env.pivot.colOrder = env.pivot.colOrder.filter(id => id !== targetId);
+          ['rank', 'tourney'].forEach(m => { delete env[m].matchups[targetId]; delete env[m].miscWR[targetId]; Object.keys(env[m].matchups).forEach(k => delete env[m].matchups[k][targetId]); });
+        }, `「${d.name}」を削除しました`);
+        renderAll();
+      } }]
+    });
+  });
+
   // PNG保存
   document.getElementById('btnMatrixPng').addEventListener('click', exportMatrixPng);
   document.getElementById('btnAnalysisPng').addEventListener('click', exportAnalysisPng);
@@ -3013,7 +3301,7 @@
   document.getElementById('addVariantForm').addEventListener('submit', e => {
     e.preventDefault();
     const env = getActiveEnv();
-    if (env.decks.length === 0) { showToast('先に「設定」タブでデッキを追加してください', true); return; }
+    if (env.decks.length === 0) { showToast('先に「相性表」タブでデッキを追加してください', true); return; }
     const inp = document.getElementById('newVariantName'), name = inp.value.trim(); if (!name) return;
     commitChange(() => {
       if (!env.variantsByDeck[appState.labParentId]) env.variantsByDeck[appState.labParentId] = [];
@@ -3134,16 +3422,16 @@
     else if (deckDown) { const i = env.decks.findIndex(d => d.id === deckDown); if (i >= 0 && i < env.decks.length - 1) { commitChange(() => { [env.decks[i], env.decks[i + 1]] = [env.decks[i + 1], env.decks[i]]; }); renderSettingsView(); } }
     else if (deckDel) {
       const d = env.decks.find(x => x.id === deckDel); if (!d) return;
-      showModal({
-        title: 'デッキ削除', bodyHtml: `「<strong>${escapeHtml(d.name)}</strong>」を削除しますか？`,
-        buttons: [{ label: 'キャンセル' }, { label: '削除', cls: 'btn-danger', onClick: () => {
-          commitChange(() => {
-            env.decks = env.decks.filter(x => x.id !== deckDel); delete env.variantsByDeck[deckDel];
-            ['rank', 'tourney'].forEach(m => { delete env[m].matchups[deckDel]; delete env[m].miscWR[deckDel]; Object.keys(env[m].matchups).forEach(k => delete env[m].matchups[k][deckDel]); });
-          }); renderAll();
-        } }]
-      });
-    }
+  // カスタム項目追加（ピボット設定内）
+  document.getElementById('addFieldForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const env = getActiveEnv(), nEl = document.getElementById('newFieldName'), uEl = document.getElementById('newFieldUnit'), name = nEl.value.trim(); if (!name) return;
+    commitChange(() => {
+      const id = uid('col');
+      env.fields.push({ id, name, type: document.getElementById('newFieldType').value, unit: uEl.value.trim() });
+      env.pivot.summaryCols.push({ key: id, visible: true });
+    }, `項目「${name}」を追加しました`);
+    nEl.value = ''; uEl.value = ''; renderMatrixView();
   });
 
   // JSON / CSV / ヘルプ
@@ -3176,10 +3464,10 @@
       title: '使い方ガイド',
       bodyHtml: `<ul style="padding-left:18px; line-height:1.7; margin:0;">
         <li><strong>ランクマ / 大会</strong>：左「ランクマ」（非対称・デフォルト）と右「大会」（対称 100-x 自動反転）で独立保存されます。</li>
-        <li><strong>相性表</strong>：期待勝率・シェア・カスタム項目は左固定、雑多列は相手デッキ列の末尾（通常スクロール列）に配置されます。勝率入力は相性表のセルクリックで行います。</li>
+        <li><strong>相性表</strong>：デッキ名・シェア・カスタム項目・勝率セルはすべてタップで直接編集できます。シェア変更時は裏の期待勝率がリアルタイムに再計算されます。</li>
+        <li><strong>ピボット設定</strong>：グループ化・並び替え・サマリー列の表示＆順序・カスタム項目の追加/編集/削除をまとめて管理できます。</li>
         <li><strong>単体デッキ分析</strong>：閲覧専用の階段状面積チャートで、長方形に対する色付き面積＝期待総合勝率を確認できます。</li>
         <li><strong>派生比較</strong>：親デッキを継承し、変わる対面だけΔ差分で比較・比率ミックス計算ができます。</li>
-        <li><strong>設定</strong>：上段でカスタム項目、下段でデッキ一覧・環境シェア・各項目値を管理します。</li>
       </ul>`,
       buttons: [{ label: '閉じる', cls: 'btn-primary' }]
     });
@@ -3188,6 +3476,9 @@
   document.addEventListener('click', e => {
     if (popover.classList.contains('open') && !popover.contains(e.target) && !e.target.closest('.mu-cell')) closeAllPopovers();
     if (labPopover.classList.contains('open') && !labPopover.contains(e.target) && !e.target.closest('.mu-cell')) closeAllPopovers();
+    if (sharePopover.classList.contains('open') && !sharePopover.contains(e.target) && !e.target.closest('[data-edit-share]')) closeAllPopovers();
+    if (fieldPopover.classList.contains('open') && !fieldPopover.contains(e.target) && !e.target.closest('[data-edit-fdeck]')) closeAllPopovers();
+    if (deckPopover.classList.contains('open') && !deckPopover.contains(e.target) && !e.target.closest('[data-edit-deck]')) closeAllPopovers();
     const csvMenu = document.getElementById('csvDropdown');
     if (csvMenu.classList.contains('open') && !e.target.closest('.dropdown')) csvMenu.classList.remove('open');
   });
