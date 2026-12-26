@@ -302,7 +302,7 @@
     /* High-Contrast Warm/Cool Heatmap */
     .hm-win-strong { background: #fca5a5 !important; color: #7f1d1d !important; }
     .hm-win-slight { background: #fed7aa !important; color: #7c2d12 !important; }
-    .hm-even       { background: #f8fafc !important; color: #334155 !important; }
+    .hm-even       { background: #cbd5e1 !important; color: #0f172a !important; }
     .hm-lose-slight{ background: #bae6fd !important; color: #0c4a6e !important; }
     .hm-lose-strong{ background: #93c5fd !important; color: #1e3a8a !important; }
     .hm-mirror     { background: #e2e8f0 !important; color: #475569 !important; }
@@ -399,6 +399,7 @@
       background: #fff; border: 1px solid var(--border-strong);
       border-radius: var(--radius); box-shadow: var(--shadow-lg);
       padding: 10px 12px; width: 256px;
+      overflow-y: auto; -webkit-overflow-scrolling: touch;
     }
     .popover.open { display: block; }
     .pop-head {
@@ -425,8 +426,10 @@
     .modal-backdrop {
       position: fixed; inset: 0; z-index: 100; display: none;
       background: rgba(15, 23, 42, 0.45); align-items: center; justify-content: center; padding: 14px;
+      overflow-y: auto; -webkit-overflow-scrolling: touch;
     }
     .modal-backdrop.open { display: flex; }
+    .modal-backdrop.kb-open { align-items: flex-start; padding-top: 12px; }
     .modal-box {
       background: #fff; border-radius: var(--radius); box-shadow: var(--shadow-lg);
       width: 100%; max-width: 440px; padding: 16px; max-height: 85vh; overflow-y: auto;
@@ -838,7 +841,7 @@
   function createInitialAppState() {
     const env = createEmptyEnvironment('新規環境');
     return {
-      version: 6.2,
+      version: 6.3,
       activeEnvId: env.id,
       mode: 'rank',
       displayMode: 'both',
@@ -960,7 +963,7 @@
     if (mode !== 'rank' && mode !== 'tourney') mode = 'rank';
 
     return {
-      version: 6.2,
+      version: 6.3,
       activeEnvId,
       mode,
       displayMode: ['both', 'percent', 'label'].includes(parsed.displayMode) ? parsed.displayMode : 'both',
@@ -998,11 +1001,11 @@
   let editingShareDeckId = null;
   let editingFieldCell = null;
   let editingDeckId = null;
+  let activePopoverState = null;
   let undoStack = [];
   let redoStack = [];
   let simDeltas = {};
-
-  function getActiveEnv() {
+  const isTouchDevice = () => window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
     let env = appState.environments.find(e => e.id === appState.activeEnvId);
     if (!env) {
       if (appState.environments.length === 0) appState.environments.push(createEmptyEnvironment());
@@ -1242,7 +1245,7 @@
     if (val === null) return { bg: '#ffffff', fg: '#94a3b8' };
     if (val >= 65) return { bg: '#fca5a5', fg: '#7f1d1d' };
     if (val >= 55) return { bg: '#fed7aa', fg: '#7c2d12' };
-    if (val >= 46) return { bg: '#f8fafc', fg: '#334155' };
+    if (val >= 46) return { bg: '#cbd5e1', fg: '#0f172a', border: '#94a3b8' };
     if (val >= 36) return { bg: '#bae6fd', fg: '#0c4a6e' };
     return { bg: '#93c5fd', fg: '#1e3a8a' };
   }
@@ -1883,7 +1886,7 @@
     if (isOver) {
       chartHtml = `<div style="padding:36px 16px; text-align:center; color:var(--danger); font-weight:700;">環境シェア合計が100%を超過しているため描画できません。「相性表」タブでシェアを調整してください。</div>`;
     } else {
-      const svgW = 620, padL = 36, padR = 16, padT = 30, padB = 26, plotW = svgW - padL - padR, plotH = 360, svgH = padT + plotH + padB;
+      const svgW = 620, padL = 36, padR = 16, padT = 56, padB = 26, plotW = svgW - padL - padR, plotH = 360, svgH = padT + plotH + padB;
       const bands = [...activeEntered, ...activeMissing];
       const totalBandShare = bands.reduce((s, b) => s + b.share, 0) || 100;
       const cov = expInfo.coverage || 100;
@@ -1915,12 +1918,12 @@
 
         svg += `<g class="area-band" data-tip-name="${escapeHtml(b.name)}" data-tip-share="${b.share}" data-tip-wr="${isMissing ? '' : b.wr}" data-tip-contrib="${contrib ?? ''}" data-tip-vs50="${vs50 ?? ''}">`;
         svg += `<rect x="${padL}" y="${curY}" width="${plotW}" height="${bh}" fill="${isMissing ? 'url(#diagHatch)' : 'transparent'}" stroke="#e2e8f0" stroke-width="0.8"/>`;
-        if (!isMissing) svg += `<rect x="${padL}" y="${curY}" width="${barW}" height="${bh}" fill="${col.bg}" stroke="#ffffff" stroke-width="0.8"/>`;
+        if (!isMissing) svg += `<rect x="${padL}" y="${curY}" width="${barW}" height="${bh}" fill="${col.bg}" stroke="${col.border || '#ffffff'}" stroke-width="0.9"/>`;
         if (bh >= 13) {
-          const txt = isMissing ? `${b.name} (${b.share}%) 未入力` : `${b.name}  ${b.share}% / ${b.wr}%`;
+          const txt = isMissing ? `${b.name} (${b.share}%) 未入力` : `${b.name} ${contrib !== null ? contrib.toFixed(1) + '%' : ''}`;
           const cy = curY + bh / 2 + 3.5;
           const fs = bh >= 20 ? 11 : 9.5;
-          if (!isMissing && barW >= 145) svg += `<text x="${padL + 7}" y="${cy}" font-size="${fs}" font-weight="700" fill="${col.fg}">${escapeHtml(txt)}</text>`;
+          if (!isMissing && barW >= 120) svg += `<text x="${padL + 7}" y="${cy}" font-size="${fs}" font-weight="700" fill="${col.fg}">${escapeHtml(txt)}</text>`;
           else svg += `<text x="${padL + (isMissing ? 7 : barW + 6)}" y="${cy}" font-size="${fs}" font-weight="700" fill="${isMissing ? '#64748b' : '#334155'}">${escapeHtml(txt)}</text>`;
         }
         svg += `</g>`;
@@ -1929,13 +1932,17 @@
 
       const x50 = padL + plotW * 0.5;
       svg += `<line x1="${x50}" y1="${padT}" x2="${x50}" y2="${padT + plotH}" stroke="#64748b" stroke-width="1.3" stroke-dasharray="4 3" pointer-events="none"/>
-        <text x="${x50}" y="${padT - 7}" text-anchor="middle" font-size="10" font-weight="700" fill="#64748b">50%</text>`;
+        <text x="${x50}" y="${padT - 8}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#64748b">50%</text>`;
 
       if (expInfo.expectedWR !== null) {
         const xExp = padL + (plotW * expInfo.expectedWR) / 100;
-        const anchor = expInfo.expectedWR > 82 ? 'end' : (expInfo.expectedWR < 18 ? 'start' : 'middle');
-        svg += `<line x1="${xExp}" y1="${padT - 3}" x2="${xExp}" y2="${padT + plotH}" stroke="#2563eb" stroke-width="2.2" pointer-events="none"/>
-          <text x="${xExp}" y="${padT - 10}" text-anchor="${anchor}" font-size="11.5" font-weight="800" fill="#2563eb">総合勝率 ${expInfo.expectedWR.toFixed(1)}%</text>`;
+        const badgeText = `総合勝率 ${expInfo.expectedWR.toFixed(1)}%`;
+        const badgeW = 108, badgeH = 22;
+        const badgeX = Math.max(padL, Math.min(padL + plotW - badgeW, xExp - badgeW / 2));
+        const badgeY = padT - 48;
+        svg += `<line x1="${xExp}" y1="${badgeY + badgeH}" x2="${xExp}" y2="${padT + plotH}" stroke="#2563eb" stroke-width="2.2" pointer-events="none"/>
+          <rect x="${badgeX}" y="${badgeY}" width="${badgeW}" height="${badgeH}" rx="11" fill="#eff6ff" stroke="#2563eb" stroke-width="1.4" pointer-events="none"/>
+          <text x="${badgeX + badgeW / 2}" y="${badgeY + badgeH / 2 + 4}" text-anchor="middle" font-size="11" font-weight="800" fill="#1d4ed8" pointer-events="none">${badgeText}</text>`;
       }
       svg += `</svg>`;
       chartHtml = `<div class="area-chart-wrap" id="areaChartWrap">${svg}</div>`;
@@ -2080,7 +2087,7 @@
         </th>
         ${wrCellHtml}
         <td class="sticky-left stat-col">
-          <input class="input ${ratioInfo.isOver ? 'input-error' : ''}" type="number" min="0" max="100" step="1" data-var-ratio="${escapeHtml(v.id)}" value="${v.ratio ?? 0}" style="width:48px; padding:2px 4px; font-size:11.5px; text-align:right; font-weight:700;">
+          <input class="input ${ratioInfo.isOver ? 'input-error' : ''}" type="number" min="0" max="100" step="1" data-var-ratio="${escapeHtml(v.id)}" value="${v.ratio ? v.ratio : ''}" placeholder="0" style="width:48px; padding:2px 4px; font-size:11.5px; text-align:right; font-weight:700;">
         </td>
         <td class="sticky-left sticky-left-last">
           <div style="display:flex; flex-direction:column; gap:3px;">
@@ -2350,17 +2357,17 @@
     const data = buildDetailData(env, mode, appState.detailTarget);
     if (data.isOver) { showToast('シェア超過のため出力できません', true); return; }
 
-    const W = 720, H = 480, padL = 46, padR = 24, padT = 76, padB = 34;
+    const W = 720, H = 510, padL = 46, padR = 24, padT = 102, padB = 34;
     const plotW = W - padL - padR, plotH = H - padT - padB;
     const canvas = document.createElement('canvas'); canvas.width = W * 2; canvas.height = H * 2;
     const ctx = canvas.getContext('2d'); ctx.scale(2, 2);
 
     ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
     ctx.fillStyle = '#0f172a'; ctx.font = 'bold 15px sans-serif'; ctx.textBaseline = 'middle';
-    ctx.fillText(`単体デッキ分析：${data.targetLabel}（${env.name} / ${mode === 'rank' ? 'ランクマ' : '大会'}）`, 20, 24);
+    ctx.fillText(`単体デッキ分析：${data.targetLabel}（${env.name} / ${mode === 'rank' ? 'ランクマ' : '大会'}）`, 20, 22);
     ctx.fillStyle = '#475569'; ctx.font = '11.5px sans-serif';
     const wrStr = data.expInfo.expectedWR !== null ? `${data.expInfo.expectedWR.toFixed(1)}%` : '-';
-    ctx.fillText(`期待総合勝率: ${wrStr}  /  網羅率: ${data.expInfo.coverage.toFixed(1)}%`, 20, 44);
+    ctx.fillText(`期待総合勝率: ${wrStr}  /  網羅率: ${data.expInfo.coverage.toFixed(1)}%`, 20, 42);
 
     ctx.fillStyle = '#f8fafc'; ctx.fillRect(padL, padT, plotW, plotH);
     ctx.strokeStyle = '#cbd5e1'; ctx.strokeRect(padL, padT, plotW, plotH);
@@ -2380,13 +2387,14 @@
       const isMissing = b.wr === null;
       const barW = isMissing ? plotW : (plotW * b.wr) / 100;
       const col = getHeatmapHex(b.wr, false);
+      const contrib = !isMissing ? round2((b.wr * b.share) / 100) : null;
       ctx.fillStyle = isMissing ? '#f1f5f9' : col.bg; ctx.fillRect(padL, curY, barW, bh);
-      ctx.strokeStyle = '#ffffff'; ctx.strokeRect(padL, curY, barW, bh);
+      ctx.strokeStyle = col.border || '#ffffff'; ctx.strokeRect(padL, curY, barW, bh);
       ctx.strokeStyle = '#e2e8f0'; ctx.strokeRect(padL, curY, plotW, bh);
       if (bh >= 13) {
-        const txt = isMissing ? `${b.name} (${b.share}%) 未入力` : `${b.name}  ${b.share}% / ${b.wr}%`;
+        const txt = isMissing ? `${b.name} (${b.share}%) 未入力` : `${b.name} ${contrib !== null ? contrib.toFixed(1) + '%' : ''}`;
         ctx.font = `bold ${bh >= 20 ? 11 : 9.5}px sans-serif`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-        if (!isMissing && barW >= 150) { ctx.fillStyle = col.fg; ctx.fillText(txt, padL + 8, curY + bh / 2); }
+        if (!isMissing && barW >= 120) { ctx.fillStyle = col.fg; ctx.fillText(txt, padL + 8, curY + bh / 2); }
         else { ctx.fillStyle = '#334155'; ctx.fillText(txt, padL + (isMissing ? 8 : barW + 7), curY + bh / 2); }
       }
       curY += bh;
@@ -2395,77 +2403,93 @@
     const x50 = padL + plotW * 0.5;
     ctx.save(); ctx.setLineDash([5, 4]); ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.moveTo(x50, padT); ctx.lineTo(x50, padT + plotH); ctx.stroke(); ctx.restore();
+    ctx.fillStyle = '#64748b'; ctx.font = 'bold 10.5px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('50%', x50, padT - 10);
 
     if (data.expInfo.expectedWR !== null) {
       const xExp = padL + (plotW * data.expInfo.expectedWR) / 100;
-      ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 2.5;
-      ctx.beginPath(); ctx.moveTo(xExp, padT - 4); ctx.lineTo(xExp, padT + plotH); ctx.stroke();
-      ctx.fillStyle = '#2563eb'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText(`総合勝率 ${data.expInfo.expectedWR.toFixed(1)}%`, xExp, padT - 12);
+      const badgeW = 114, badgeH = 22;
+      const badgeX = Math.max(padL, Math.min(padL + plotW - badgeW, xExp - badgeW / 2));
+      const badgeY = padT - 48;
+      ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.moveTo(xExp, badgeY + badgeH); ctx.lineTo(xExp, padT + plotH); ctx.stroke();
+      ctx.fillStyle = '#eff6ff';
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(badgeX, badgeY, badgeW, badgeH, 11);
+      else ctx.rect(badgeX, badgeY, badgeW, badgeH);
+      ctx.fill();
+      ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 1.4; ctx.stroke();
+      ctx.fillStyle = '#1d4ed8'; ctx.font = 'bold 11.5px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(`総合勝率 ${data.expInfo.expectedWR.toFixed(1)}%`, badgeX + badgeW / 2, badgeY + badgeH / 2);
     }
 
     const a = document.createElement('a'); a.download = `dmps_area_${data.targetLabel}_${dateStamp()}.png`; a.href = canvas.toDataURL('image/png'); a.click();
     showToast('面積チャートをPNG保存しました');
   }
+  function getVisualViewportMetrics() {
+    const vv = window.visualViewport;
+    const width = vv ? vv.width : window.innerWidth;
+    const height = vv ? vv.height : window.innerHeight;
+    const offsetTop = vv ? vv.offsetTop : 0;
+    const offsetLeft = vv ? vv.offsetLeft : 0;
+    const kbOpen = vv ? (vv.height < window.innerHeight * 0.85) : false;
+    return { width, height, offsetTop, offsetLeft, kbOpen };
+  }
 
-  function exportLabPng() {
-    const env = getActiveEnv(), mode = appState.mode;
-    const parent = env.decks.find(d => d.id === appState.labParentId);
-    if (!parent) { showToast('親デッキがありません', true); return; }
-    const variants = env.variantsByDeck?.[parent.id] || [];
-    const cols = [...env.decks].sort((a, b) => (Number(b.share) || 0) - (Number(a.share) || 0));
-    const nameW = 165, wrW = 78, colW = 66, rowH = 35, headerH = 44, titleH = 42, pad = 14;
-    const totalW = pad * 2 + nameW + wrW + (cols.length + 1) * colW;
-    const totalH = pad * 2 + titleH + headerH + (variants.length + 2) * rowH;
+  function positionPopover(popEl, tdEl) {
+    activePopoverState = { popEl, anchorEl: tdEl };
+    popEl.classList.add('open');
+    const { width: vvW, height: vvH, offsetTop: vvTop, offsetLeft: vvLeft, kbOpen } = getVisualViewportMetrics();
+    popEl.style.maxHeight = `${Math.max(180, Math.floor(vvH - 24))}px`;
 
-    const canvas = document.createElement('canvas'); canvas.width = totalW * 2; canvas.height = totalH * 2;
-    const ctx = canvas.getContext('2d'); ctx.scale(2, 2);
-    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, totalW, totalH);
-    ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, totalW, titleH);
-    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 14px sans-serif'; ctx.textBaseline = 'middle';
-    ctx.fillText(`派生比較：${parent.name}（${env.name} / ${mode === 'rank' ? 'ランクマ' : '大会'}）`, pad, titleH / 2);
+    const pRect = popEl.getBoundingClientRect();
+    const activeInPop = document.activeElement && popEl.contains(document.activeElement) && (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA');
 
-    const drawCell = (cx, cy, w, h, bg, fg, text, align = 'center') => {
-      ctx.fillStyle = bg; ctx.fillRect(cx, cy, w, h);
-      ctx.strokeStyle = '#cbd5e1'; ctx.strokeRect(cx, cy, w, h);
-      ctx.fillStyle = fg; ctx.textAlign = align; ctx.textBaseline = 'middle'; ctx.font = 'bold 11px sans-serif';
-      ctx.fillText(truncateText(ctx, text, w - 8), align === 'left' ? cx + 7 : cx + w / 2, cy + h / 2);
-    };
+    if (kbOpen || (isTouchDevice() && activeInPop)) {
+      const left = vvLeft + Math.max(10, (vvW - pRect.width) / 2);
+      const top = vvTop + Math.max(10, Math.min(24, (vvH - pRect.height) / 2));
+      popEl.style.left = `${left}px`;
+      popEl.style.top = `${top}px`;
+      return;
+    }
 
-    let y = titleH + pad, x = pad;
-    drawCell(x, y, nameW, headerH, '#f1f5f9', '#0f172a', '派生型', 'left'); x += nameW;
-    drawCell(x, y, wrW, headerH, '#eff6ff', '#1d4ed8', '期待勝率'); x += wrW;
-    cols.forEach(c => { drawCell(x, y, colW, headerH, '#f1f5f9', '#0f172a', c.name); x += colW; });
-    drawCell(x, y, colW, headerH, '#f1f5f9', '#475569', '雑多');
+    const rect = tdEl ? tdEl.getBoundingClientRect() : { left: vvW / 2 - pRect.width / 2, bottom: vvH / 3, top: vvH / 3 };
+    let left = rect.left;
+    let top = rect.bottom + 6;
+    if (left + pRect.width > vvLeft + vvW - 10) left = vvLeft + vvW - pRect.width - 10;
+    if (top + pRect.height > vvTop + vvH - 10) top = Math.max(vvTop + 10, rect.top - pRect.height - 6);
+    popEl.style.left = `${Math.max(vvLeft + 10, left)}px`;
+    popEl.style.top = `${Math.max(vvTop + 10, top)}px`;
+  }
 
-    const baseExp = calcExpectedWR(env, mode, parent.id);
-    y += headerH; x = pad;
-    drawCell(x, y, nameW, rowH, '#ffffff', '#0f172a', `ベース(${parent.name})`, 'left'); x += nameW;
-    drawCell(x, y, wrW, rowH, '#eff6ff', '#1d4ed8', baseExp.expectedWR !== null ? `${baseExp.expectedWR.toFixed(1)}%` : '-'); x += wrW;
-    cols.forEach(c => { const v = getMatchupVal(env, mode, parent.id, c.id); const col = getHeatmapHex(v, c.id === parent.id && mode === 'tourney'); drawCell(x, y, colW, rowH, col.bg, col.fg, v !== null ? `${v}%` : '?'); x += colW; });
-    const bm = getMiscWR(env, mode, parent.id), bmc = getHeatmapHex(bm, false);
-    drawCell(x, y, colW, rowH, bmc.bg, bmc.fg, bm !== null ? `${bm}%` : '?');
+  function syncModalViewport() {
+    const backdrop = document.getElementById('modalBackdrop');
+    if (!backdrop || !backdrop.classList.contains('open')) return;
+    const { height: vvH, offsetTop: vvTop, kbOpen } = getVisualViewportMetrics();
+    backdrop.style.top = `${vvTop}px`;
+    backdrop.style.height = `${vvH}px`;
+    backdrop.style.bottom = 'auto';
+    backdrop.classList.toggle('kb-open', kbOpen);
+    const box = backdrop.querySelector('.modal-box');
+    if (box) box.style.maxHeight = `${Math.max(180, Math.floor(vvH - 24))}px`;
+  }
 
-    variants.forEach(v => {
-      y += rowH; x = pad;
-      drawCell(x, y, nameW, rowH, '#ffffff', '#0f172a', `${v.name} (${v.ratio ?? 0}%)`, 'left'); x += nameW;
-      const ve = calcVariantExpectedWR(env, mode, parent.id, v.id);
-      drawCell(x, y, wrW, rowH, '#eff6ff', '#1d4ed8', ve.expectedWR !== null ? `${ve.expectedWR.toFixed(1)}%` : '-'); x += wrW;
-      cols.forEach(c => { const eff = getVariantEffectiveWR(env, mode, parent.id, v.id, c.id); const col = getHeatmapHex(eff.value, false); drawCell(x, y, colW, rowH, col.bg, col.fg, eff.value !== null ? `${eff.value}%` : '?'); x += colW; });
-      const em = getVariantEffectiveWR(env, mode, parent.id, v.id, '__misc__'), emc = getHeatmapHex(em.value, false);
-      drawCell(x, y, colW, rowH, emc.bg, emc.fg, em.value !== null ? `${em.value}%` : '?');
-    });
+  function repositionFloatingUI() {
+    if (activePopoverState && activePopoverState.popEl.classList.contains('open')) {
+      positionPopover(activePopoverState.popEl, activePopoverState.anchorEl);
+    }
+    syncModalViewport();
+  }
 
-    y += rowH; x = pad;
-    drawCell(x, y, nameW, rowH, '#eff6ff', '#1d4ed8', '比率ミックス平均', 'left'); x += nameW;
-    const me = calcMixExpectedWR(env, mode, parent.id);
-    drawCell(x, y, wrW, rowH, '#eff6ff', '#1d4ed8', me.expectedWR !== null ? `${me.expectedWR.toFixed(1)}%` : '-'); x += wrW;
-    cols.forEach(c => { const mw = getMixEffectiveWR(env, mode, parent.id, c.id); drawCell(x, y, colW, rowH, '#eff6ff', '#1e293b', mw !== null ? `${mw}%` : '-'); x += colW; });
-    const mm = getMixEffectiveWR(env, mode, parent.id, '__misc__');
-    drawCell(x, y, colW, rowH, '#eff6ff', '#1e293b', mm !== null ? `${mm}%` : '-');
-
-    const a = document.createElement('a'); a.download = `dmps_lab_${parent.name}_${dateStamp()}.png`; a.href = canvas.toDataURL('image/png'); a.click();
-    showToast('派生比較表をPNG保存しました');
+  function closeAllPopovers() {
+    if (editingCell?.tdEl) editingCell.tdEl.classList.remove('active-cell');
+    editingCell = null; popover.classList.remove('open');
+    if (editingLabCell?.tdEl) editingLabCell.tdEl.classList.remove('active-cell');
+    editingLabCell = null; labPopover.classList.remove('open');
+    editingShareDeckId = null; sharePopover.classList.remove('open');
+    editingFieldCell = null; fieldPopover.classList.remove('open');
+    editingDeckId = null; deckPopover.classList.remove('open');
+    activePopoverState = null;
   }
 
   function downloadFile(content, filename, mime) {
@@ -2562,10 +2586,11 @@
     closeAllPopovers();
     editingShareDeckId = deckId;
     document.getElementById('sharePopTitle').textContent = `${d.name} のシェア(%)`;
-    sharePopInput.value = d.share ?? 0;
+    sharePopInput.value = d.share ? d.share : '';
+    sharePopInput.placeholder = '0';
     updateSharePopoverMeta();
     positionPopover(sharePopover, tdEl);
-    sharePopInput.focus(); sharePopInput.select();
+    if (!isTouchDevice()) { sharePopInput.focus(); sharePopInput.select(); }
   }
 
   function applyShareRealtime(newVal) {
@@ -2606,7 +2631,7 @@
       sugEl.innerHTML = uniq.map(v => `<button type="button" class="btn btn-xs" data-field-suggest="${escapeHtml(String(v))}">${escapeHtml(String(v))}</button>`).join('');
     }
     positionPopover(fieldPopover, tdEl);
-    fieldPopInput.focus(); fieldPopInput.select();
+    if (!isTouchDevice()) { fieldPopInput.focus(); fieldPopInput.select(); }
   }
 
   function commitFieldPopover(val) {
@@ -2633,7 +2658,7 @@
     editingDeckId = deckId;
     deckPopNameInput.value = d.name;
     positionPopover(deckPopover, thEl);
-    deckPopNameInput.focus(); deckPopNameInput.select();
+    if (!isTouchDevice()) { deckPopNameInput.focus(); deckPopNameInput.select(); }
   }
 
   function addDeckToEnv(name, shareVal) {
@@ -2665,7 +2690,7 @@
           </div>
           <div class="modal-field">
             <label for="modalAddDeckShare">初期シェア %（現在残り ${isOver ? '0' : miscShare}% / 合計 ${totalShare}%）</label>
-            <input id="modalAddDeckShare" class="input" type="number" min="0" max="100" step="0.5" style="width:100%;" value="0">
+            <input id="modalAddDeckShare" class="input" type="number" min="0" max="100" step="0.5" style="width:100%;" value="" placeholder="0">
           </div>
         </form>`,
       buttons: [
@@ -2677,7 +2702,7 @@
             const nEl = document.getElementById('modalAddDeckName');
             const sEl = document.getElementById('modalAddDeckShare');
             if (!addDeckToEnv(nEl.value, sEl.value)) { showToast('デッキ名を入力してください', true); nEl.focus(); return; }
-            nEl.value = ''; sEl.value = '0'; nEl.focus();
+            nEl.value = ''; sEl.value = ''; nEl.focus();
           }
         },
         {
@@ -2771,7 +2796,7 @@
     const cur = isMisc ? getMiscWR(env, appState.mode, rowId) : getMatchupVal(env, appState.mode, rowId, colId);
     popInput.value = cur !== null ? cur : '';
     positionPopover(popover, tdEl);
-    popInput.focus(); popInput.select();
+    if (!isTouchDevice()) { popInput.focus(); popInput.select(); }
   }
 
   function commitMatrixPopover(moveDir) {
@@ -2840,6 +2865,14 @@
       act.appendChild(btn);
     }
     document.getElementById('modalBackdrop').classList.add('open');
+    syncModalViewport();
+  }
+  function closeModal() {
+    const backdrop = document.getElementById('modalBackdrop');
+    backdrop.classList.remove('open', 'kb-open');
+    backdrop.style.top = '';
+    backdrop.style.height = '';
+    backdrop.style.bottom = '';
   }
   function closeModal() { document.getElementById('modalBackdrop').classList.remove('open'); }
   function showToast(msg, isError = false) {
@@ -3466,7 +3499,27 @@
     if (csvMenu.classList.contains('open') && !e.target.closest('.dropdown')) csvMenu.classList.remove('open');
   });
   document.getElementById('modalBackdrop').addEventListener('click', e => { if (e.target.id === 'modalBackdrop') closeModal(); });
+
+  // iOS/iPadOS ソフトウェアキーボード展開時のポップアップ・モーダル位置追従
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', repositionFloatingUI);
+    window.visualViewport.addEventListener('scroll', repositionFloatingUI);
+  }
+  document.addEventListener('focusin', e => {
+    const t = e.target;
+    if (t && t.tagName === 'INPUT' && t.type === 'number') {
+      if (t.value === '0') t.value = '';
+      else setTimeout(() => { try { t.select(); } catch (_) {} }, 10);
+    }
+    if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT')) {
+      setTimeout(repositionFloatingUI, 50);
+      setTimeout(repositionFloatingUI, 180);
+      setTimeout(repositionFloatingUI, 350);
+    }
+  });
+
   window.addEventListener('resize', () => {
+    repositionFloatingUI();
     const t = document.getElementById('matrixTable');
     if (activeView === 'matrix' && t) updateStickyLeftOffsets(t);
     const lt = document.getElementById('labMatrixTable');
