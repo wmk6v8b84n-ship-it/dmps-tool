@@ -9,7 +9,7 @@
   <meta name="theme-color" content="#ffffff">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ffffff' stroke='%23e2e8f0' stroke-width='2'/%3E%3Crect x='8' y='8' width='21' height='21' rx='5' fill='%23fca5a5'/%3E%3Crect x='35' y='8' width='21' height='21' rx='5' fill='%23fed7aa'/%3E%3Crect x='8' y='35' width='21' height='21' rx='5' fill='%23bae6fd'/%3E%3Crect x='35' y='35' width='21' height='21' rx='5' fill='%2393c5fd'/%3E%3C/svg%3E">
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='36' fill='%23ffffff'/%3E%3Crect x='24' y='24' width='60' height='60' rx='14' fill='%23fca5a5'/%3E%3Crect x='96' y='24' width='60' height='60' rx='14' fill='%23fed7aa'/%3E%3Crect x='24' y='96' width='60' height='60' rx='14' fill='%23bae6fd'/%3E%3Crect x='96' y='96' width='60' height='60' rx='14' fill='%2393c5fd'/%3E%3C/svg%3E">
-  <title>デュエプレ 環境相性表＆メタ分析ツール v9.1</title>
+  <title>デュエプレ 環境相性表＆メタ分析ツール v9.2</title>
   <style>
     :root {
       --bg-page: #f8fafc;
@@ -520,6 +520,28 @@
     }
     .ref-details summary::-webkit-scrollbar, .ref-details summary::-webkit-details-marker { display: none; }
     .ref-details-body { padding: 10px 14px 14px; border-top: 1px solid var(--border); }
+    .wave-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+      gap: 8px;
+    }
+    .wave-col {
+      background: var(--bg-page); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 9px 10px;
+    }
+    .wave-col.wave-1 { background: #eff6ff; border-color: #bfdbfe; }
+    .wave-col.wave-2 { background: #ecfdf5; border-color: #a7f3d0; }
+    .wave-col.wave-3 { background: #fffbeb; border-color: #fde68a; }
+    .wave-head { font-size: 11.5px; font-weight: 800; color: var(--text-main); margin-bottom: 6px; display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+    .wave-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      padding: 4px 0; border-top: 1px dashed rgba(148,163,184,0.35); font-size: 11.5px;
+    }
+    .wave-item:first-of-type { border-top: none; }
+    .wave-deck { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .gem-tag {
+      display: inline-block; padding: 0 5px; border-radius: 4px; font-size: 9.5px; font-weight: 800;
+      background: #fef3c7; color: #b45309; border: 1px solid #fcd34d; margin-left: 4px; vertical-align: middle;
+    }
   </style>
 </head>
 <body>
@@ -527,7 +549,7 @@
   <!-- Header -->
   <header class="app-header">
     <div class="header-left">
-      <div class="app-title">デュエプレ 環境相性表＆メタ分析ツール <span class="pill-ver">v9.1</span></div>
+      <div class="app-title">デュエプレ 環境相性表＆メタ分析ツール <span class="pill-ver">v9.2</span></div>
       <div class="mode-toggle" role="group" aria-label="モード切替">
         <button type="button" id="btnModeRank" class="active-rank">ランクマ</button>
         <button type="button" id="btnModeTourney">大会</button>
@@ -945,7 +967,7 @@
   function createInitialAppState() {
     const env = createEmptyEnvironment('新規環境');
     return {
-      version: 9.1,
+      version: 9.2,
       activeEnvId: env.id,
       mode: 'rank', // 左=ランクマ（デフォルト）, 右=大会
       displayMode: 'both',
@@ -975,15 +997,14 @@
       },
       eqUI: {
         daysHorizon: null, // null = 次の15日まで自動計算
-        lagL: 2.0,
-        eta: 3.0,
-        gamma: 0.12,
+        lagL: 2.5,
+        kappa: 0.22,
+        flowBeta: 45,
         shareSigma: 4.0,
-        tableSort: 'robust20', // 'robust20' | 'curWR' | 'predWR' | 'counterWR' | 'predShare' | 'speedEff'
+        tableSort: 'robust20', // 'robust20' | 'curWR' | 'vsAWR' | 'predWR' | 'wave2WR' | 'peakShare' | 'predShare' | 'speedEff'
         beta: 25,
         speedOn: false,
         miscBg: true,
-        mcSigma: 3.5,
         highlightIdx: null
       }
     };
@@ -1143,8 +1164,18 @@
     if (mode === 'symmetric') mode = 'tourney';
     if (mode !== 'rank' && mode !== 'tourney') mode = 'rank';
 
+    const isOldVer = (Number(parsed.version) || 0) < 9.2;
+    const rawEq = (parsed.eqUI && typeof parsed.eqUI === 'object') ? parsed.eqUI : {};
+    const mergedEq = { ...def.eqUI, ...rawEq };
+    if (isOldVer) {
+      // v9.1以前からの移行時は新しい遅延ロジット流入の標準パラメータで初期化
+      mergedEq.lagL = def.eqUI.lagL;
+      mergedEq.kappa = def.eqUI.kappa;
+      mergedEq.flowBeta = def.eqUI.flowBeta;
+      if (mergedEq.tableSort === 'counterWR') mergedEq.tableSort = 'wave2WR';
+    }
     return {
-      version: 9.1,
+      version: 9.2,
       activeEnvId,
       mode,
       displayMode: ['both', 'percent', 'label'].includes(parsed.displayMode) ? parsed.displayMode : 'both',
@@ -1156,7 +1187,7 @@
       syncCfg: { ...def.syncCfg, ...(parsed.syncCfg && typeof parsed.syncCfg === 'object' ? parsed.syncCfg : {}) },
       lastSyncMeta: parsed.lastSyncMeta && typeof parsed.lastSyncMeta === 'object' ? parsed.lastSyncMeta : null,
       trendUI: { ...def.trendUI, ...(parsed.trendUI && typeof parsed.trendUI === 'object' ? parsed.trendUI : {}) },
-      eqUI: { ...def.eqUI, ...(parsed.eqUI && typeof parsed.eqUI === 'object' ? parsed.eqUI : {}) }
+      eqUI: mergedEq
     };
   }
 
@@ -2838,7 +2869,7 @@
         <li><strong>ランクマ / 大会</strong>：左「ランクマ」（非対称・デフォルト）と右「大会」（対称 100-x 自動反転）で独立保存されます。</li>
         <li><strong>相性表</strong>：期待勝率・シェア・カスタム項目は左固定、対雑多は右端配置（固定なし）。未入力マスは表示上「未入力」のまま内部50.0%で計算します。</li>
         <li><strong>単体デッキ分析</strong>：閲覧専用の階段状面積チャート。雑多対面は入力済・未入力それぞれの最下部に固定され、未入力は内部50.0%で計算されます。</li>
-        <li><strong>シェア推移 / 15日予測・選定</strong>：毎月15日24:00に向けた遅延＋人気アンカー動態予測、3日先バックテスト診断、サンプル数連動の20%点下振れ耐性、1手先メタ（上位集中時）勝率を搭載（定常QRE・ナッシュ均衡は参考折りたたみ枠）。</li>
+        <li><strong>シェア推移 / 15日予測・選定</strong>：毎月15日24:00に向けた遅延付きロジット流入モデル（アンカー非依存・A→B→C世代交代波）、第1波〜第3波マップ、対主流A勝率＆未注目ブレイク判定、サンプル数連動の20%点下振れ耐性、3日先バックテスト診断を搭載（定常QRE・ナッシュ均衡は参考折りたたみ枠）。</li>
         <li><strong>Tierlog取込</strong>：<code>./tierlog_latest.json</code>（<code>tierlog_bundle_v1</code>）を1タップ同期し、仮想試合数 m によるベイズ縮小＋バイアス補正＋先後50/50均等化を全対面・対雑多に統一適用します。</li>
         <li><strong>設定</strong>：上段でカスタム項目、下段でデッキ一覧・環境シェア・対雑多勝率・試合速度Tiを管理します。</li>
       </ul>`,
@@ -3352,25 +3383,10 @@
     if (sys.speedOn) for (let i = 0; i < sys.n; i++) out[i] /= sys.Ti[i];
   }
 
-  function buildAnchorAndHistory(sys) {
+  function buildTrendHistoryForSys(sys) {
     const n = sys.n;
     const td = analyzeTrendData();
-    const anchor = new Float64Array(n);
-    if (!td || td.dates.length < 2) {
-      for (let i = 0; i < n; i++) anchor[i] = Math.max(1e-4, sys.curP[i]);
-      const s = anchor.reduce((a, b) => a + b, 0) || 1;
-      for (let i = 0; i < n; i++) anchor[i] /= s;
-      return { anchor, hist: null, dates: [] };
-    }
-    // 累計シェアを人気アンカー p0 とする
-    let aSum = 0;
-    for (let i = 0; i < n; i++) {
-      const v = Math.max(0.05, td.calcShareForDeck(sys.entries[i].name, 'cum', 3));
-      anchor[i] = v; aSum += v;
-    }
-    for (let i = 0; i < n; i++) anchor[i] /= (aSum || 1);
-
-    // 各日のアクティブデッキ相対シェア履歴を構築
+    if (!td || td.dates.length < 2) return { hist: null, dates: [] };
     const hist = td.dates.map((_, di) => {
       const arr = new Float64Array(n);
       let sum = 0;
@@ -3381,27 +3397,34 @@
       for (let i = 0; i < n; i++) arr[i] /= (sum || 1);
       return arr;
     });
-    return { anchor, hist, dates: td.dates };
+    return { hist, dates: td.dates };
   }
 
-  function stepDailyLagAnchor(sys, pCur, pPerc, pAnchor, eta, gamma, lagL) {
+  function softmaxBR(u, beta) {
+    const n = u.length;
+    const out = new Float64Array(n);
+    let mx = -Infinity;
+    for (let i = 0; i < n; i++) { const v = beta * u[i]; if (v > mx) mx = v; }
+    let z = 0;
+    for (let i = 0; i < n; i++) { out[i] = Math.exp(beta * u[i] - mx); z += out[i]; }
+    for (let i = 0; i < n; i++) out[i] /= (z || 1);
+    return out;
+  }
+
+  function stepDelayedLogitInflow(sys, pCur, pPerc, kappa, flowBeta, lagL) {
     const n = sys.n;
     const alpha = 1 / (1 + Math.max(0, lagL));
     const pPercNew = new Float64Array(n);
     for (let i = 0; i < n; i++) pPercNew[i] = (1 - alpha) * pPerc[i] + alpha * pCur[i];
     const u = new Float64Array(n);
     calcEqUtil(sys, pPercNew, u);
-    const nl = new Float64Array(n);
-    let mx = -Infinity;
-    for (let i = 0; i < n; i++) {
-      const lp = Math.log(Math.max(1e-9, pCur[i]));
-      const la = Math.log(Math.max(1e-9, pAnchor[i]));
-      nl[i] = (1 - gamma) * lp + gamma * la + eta * u[i];
-      if (nl[i] > mx) mx = nl[i];
-    }
+    const br = softmaxBR(u, flowBeta);
     const next = new Float64Array(n);
     let sum = 0;
-    for (let i = 0; i < n; i++) { next[i] = Math.exp(nl[i] - mx); sum += next[i]; }
+    for (let i = 0; i < n; i++) {
+      next[i] = Math.max(1e-9, (1 - kappa) * pCur[i] + kappa * br[i]);
+      sum += next[i];
+    }
     for (let i = 0; i < n; i++) next[i] /= (sum || 1);
     return { next, perc: pPercNew };
   }
@@ -3419,26 +3442,88 @@
     return perc;
   }
 
-  function runDailyForecast(sys, anchor, hist, days, eta, gamma, lagL) {
+  function runDailyInflowForecast(sys, hist, days, kappa, flowBeta, lagL) {
     const traj = new Array(days + 1);
     let p = Float64Array.from(sys.curP);
     let perc = buildInitialPerception(hist, p, lagL);
     traj[0] = Float64Array.from(p);
     for (let d = 1; d <= days; d++) {
-      const res = stepDailyLagAnchor(sys, p, perc, anchor, eta, gamma, lagL);
+      const res = stepDelayedLogitInflow(sys, p, perc, kappa, flowBeta, lagL);
       p = res.next; perc = res.perc;
       traj[d] = Float64Array.from(p);
     }
     return traj;
   }
 
-  function evaluateBacktest3Day(sys, anchor, hist, eta, gamma, lagL, horizon = 3) {
+  function computeGenerationalWaves(sys, flowBeta) {
+    const n = sys.n;
+    const activeScale = 1 - sys.miscWeight;
+    const betaW = Math.max(35, flowBeta);
+    const stepW = 0.55;
+
+    // 現行主流 A（シェア上位3デッキ）
+    const topAIdx = Array.from({ length: n }, (_, i) => i)
+      .sort((a, b) => sys.curP[b] - sys.curP[a])
+      .slice(0, Math.min(3, n));
+    const sumAShare = topAIdx.reduce((s, j) => s + sys.curP[j], 0) || 1;
+    const vsAWR = new Float64Array(n);
+    for (let i = 0; i < n; i++) {
+      let wDiff = 0;
+      for (const j of topAIdx) wDiff += (sys.curP[j] / sumAShare) * sys.Wdiff[i][j];
+      vsAWR[i] = (0.5 + wDiff) * 100;
+    }
+
+    // p0 (現行) -> p1 (第1波Bが流行) -> p2 (第2波Cが流行)
+    const p0 = Float64Array.from(sys.curP);
+    const u0 = new Float64Array(n);
+    calcEqUtil(sys, p0, u0);
+    const br0 = softmaxBR(u0, betaW);
+    const p1 = new Float64Array(n);
+    for (let i = 0; i < n; i++) p1[i] = (1 - stepW) * p0[i] + stepW * br0[i];
+
+    const u1 = new Float64Array(n);
+    calcEqUtil(sys, p1, u1);
+    const br1 = softmaxBR(u1, betaW);
+    const p2 = new Float64Array(n);
+    for (let i = 0; i < n; i++) p2[i] = (1 - stepW) * p1[i] + stepW * br1[i];
+
+    const u2 = new Float64Array(n);
+    calcEqUtil(sys, p2, u2);
+
+    // 勝率（速度補正なしの実勝率%）も別途算出して表示に使う
+    const w0 = new Float64Array(n), w1 = new Float64Array(n), w2 = new Float64Array(n);
+    calcEqWinDiff(sys, p0, w0);
+    calcEqWinDiff(sys, p1, w1);
+    calcEqWinDiff(sys, p2, w2);
+
+    const waveA = topAIdx.map(i => ({ idx: i, name: sys.entries[i].name, color: PALETTE[i % PALETTE.length], shareAbs: p0[i] * activeScale * 100, wr: (0.5 + w0[i]) * 100 }));
+    const waveB = Array.from({ length: n }, (_, i) => i)
+      .sort((a, b) => u0[b] - u0[a])
+      .slice(0, Math.min(3, n))
+      .map(i => ({ idx: i, name: sys.entries[i].name, color: PALETTE[i % PALETTE.length], wr: (0.5 + w0[i]) * 100, vsA: vsAWR[i], shareAbs: p0[i] * activeScale * 100 }));
+    const waveC = Array.from({ length: n }, (_, i) => i)
+      .sort((a, b) => u1[b] - u1[a])
+      .slice(0, Math.min(3, n))
+      .map(i => ({ idx: i, name: sys.entries[i].name, color: PALETTE[i % PALETTE.length], wr: (0.5 + w1[i]) * 100, delta: (w1[i] - w0[i]) * 100, shareAbs: p1[i] * activeScale * 100 }));
+    const waveD = Array.from({ length: n }, (_, i) => i)
+      .sort((a, b) => u2[b] - u2[a])
+      .slice(0, Math.min(3, n))
+      .map(i => ({ idx: i, name: sys.entries[i].name, color: PALETTE[i % PALETTE.length], wr: (0.5 + w2[i]) * 100, delta: (w2[i] - w1[i]) * 100, shareAbs: p2[i] * activeScale * 100 }));
+
+    // 現行比で第2波に最も勝率が跳ねたカウンター（C最有力上昇枠）
+    const bestWave2RiseIdx = Array.from({ length: n }, (_, i) => i).sort((a, b) => (w1[b] - w0[b]) - (w1[a] - w0[a]))[0];
+
+    return { p0, p1, p2, w0, w1, w2, vsAWR, topAIdx, waveA, waveB, waveC, waveD, bestWave2RiseIdx };
+  }
+
+  function evaluateBacktest3Day(sys, hist, kappa, flowBeta, lagL, horizon = 3) {
     if (!hist || hist.length < 6) return null;
     const T = hist.length, n = sys.n;
     const h = Math.min(horizon, Math.max(1, T - 3));
     const alpha = 1 / (1 + Math.max(0, lagL));
     const activeScale = 1 - sys.miscWeight;
 
+    // 過去データのみから認識環境 percs[t] を逐次構築（未来情報のリークなし）
     const percs = new Array(T);
     percs[0] = Float64Array.from(hist[0]);
     for (let t = 1; t < T; t++) {
@@ -3454,7 +3539,7 @@
       let pSim = Float64Array.from(hist[t]);
       let pPc = Float64Array.from(percs[t]);
       for (let k = 0; k < h; k++) {
-        const res = stepDailyLagAnchor(sys, pSim, pPc, anchor, eta, gamma, lagL);
+        const res = stepDelayedLogitInflow(sys, pSim, pPc, kappa, flowBeta, lagL);
         pSim = res.next; pPc = res.perc;
       }
       let nErr = 0, mErr = 0;
@@ -3475,18 +3560,18 @@
     return { horizon: h, sampleDays: cnt, naiveMae, modelMae, improvePct, deckSd3 };
   }
 
-  function autoFitLagAnchor(sys, anchor, hist) {
+  function autoFitDelayedInflow(sys, hist) {
     if (!hist || hist.length < 6) return null;
-    let best = { eta: 3.0, gamma: 0.12, lagL: 2.0, mae: Infinity, improvePct: 0 };
-    const etas = [0.5, 1.5, 3.0, 5.0, 7.5];
-    const gammas = [0.04, 0.10, 0.18, 0.28, 0.38];
+    let best = { kappa: 0.22, flowBeta: 45, lagL: 2.5, mae: Infinity, improvePct: 0 };
+    const kappas = [0.06, 0.12, 0.18, 0.25, 0.35];
+    const betas = [15, 25, 35, 50, 65];
     const lags = [0, 1, 2, 3, 5];
     for (const lagL of lags) {
-      for (const eta of etas) {
-        for (const gamma of gammas) {
-          const ev = evaluateBacktest3Day(sys, anchor, hist, eta, gamma, lagL, 3);
+      for (const kappa of kappas) {
+        for (const flowBeta of betas) {
+          const ev = evaluateBacktest3Day(sys, hist, kappa, flowBeta, lagL, 3);
           if (ev && ev.modelMae < best.mae) {
-            best = { eta, gamma, lagL, mae: ev.modelMae, improvePct: ev.improvePct };
+            best = { kappa, flowBeta, lagL, mae: ev.modelMae, improvePct: ev.improvePct };
           }
         }
       }
@@ -3494,11 +3579,11 @@
     return best;
   }
 
-  function computeRobustSelection(env, mode, sys, predP, shareSigmaPct, priorM) {
+  function computeRobustSelection(env, mode, sys, wave1P, predP, shareSigmaPct, priorM) {
     const n = sys.n;
     const activeScale = 1 - sys.miscWeight;
     const runs = 300;
-    // 決定論的PRNG（スライダーを動かすたびに結果がランダムに揺れないように固定シード）
+    // 決定論的PRNG（スライダー操作時にランダム揺れしない固定シード）
     let seed = 1337 + n * 97 + Math.round(shareSigmaPct * 100);
     for (let i = 0; i < n; i++) seed = (seed * 31 + Math.round(sys.curP[i] * 10000)) | 0;
     const rand = () => {
@@ -3519,7 +3604,6 @@
     const defaultEnteredSE = 0.04;
     const defaultUnkSE = 0.09;
 
-    // 各対面の標準誤差行列（サンプル数が多い対面ほど小さく、少ない／未入力ほど大きい）
     const seMat = Array.from({ length: n }, () => new Float64Array(n));
     const seMisc = new Float64Array(n);
     for (let i = 0; i < n; i++) {
@@ -3542,18 +3626,16 @@
       }
     }
 
-    // 現行と15日予測の中間あたりを中心にシェア変動シナリオを生成
+    // 現行・第1波・15日予測の中間分布を中心にメタ変動シナリオを300回生成
     const centerP = new Float64Array(n);
-    for (let i = 0; i < n; i++) centerP[i] = 0.5 * sys.curP[i] + 0.5 * predP[i];
+    for (let i = 0; i < n; i++) centerP[i] = 0.4 * sys.curP[i] + 0.3 * wave1P[i] + 0.3 * predP[i];
     const shSig = (shareSigmaPct / 100) / Math.max(0.2, activeScale);
 
     const wrSamples = Array.from({ length: n }, () => new Float64Array(runs));
     for (let r = 0; r < runs; r++) {
-      // シェア変動
       const pScen = new Float64Array(n);
       let pSum = 0;
       for (let i = 0; i < n; i++) {
-        // 大きいデッキほど絶対揺れ幅もやや大きく、下位デッキにも最低揺れ幅を付与
         const localSig = shSig * (0.45 + 0.55 * Math.sqrt(Math.max(0.02, centerP[i]) * n));
         pScen[i] = Math.max(0.002, centerP[i] + randn() * localSig * 0.5);
         pSum += pScen[i];
@@ -3562,7 +3644,6 @@
       const mwScen = sys.miscWeight > 0 ? clamp(sys.miscWeight + randn() * (shareSigmaPct / 100) * 0.6, 0.02, 0.70) : 0;
       const awScen = 1 - mwScen;
 
-      // 対称ノイズ付き勝率行列
       const Wscen = Array.from({ length: n }, () => new Float64Array(n));
       for (let i = 0; i < n; i++) {
         for (let j = i + 1; j < n; j++) {
@@ -3587,35 +3668,7 @@
       const mean = sorted.reduce((a, b) => a + b, 0) / runs;
       robust.push({ p20, mean });
     }
-
-    // 1手先メタ（上位集中ストレステスト）：直近期待勝率トップ3のシェアを合計 +10% 増やした仮想環境
-    const curU = new Float64Array(n);
-    calcEqWinDiff(sys, sys.curP, curU);
-    const rankedIdx = Array.from({ length: n }, (_, i) => i).sort((a, b) => curU[b] - curU[a]);
-    const topK = rankedIdx.slice(0, Math.min(3, n));
-    const topSet = new Set(topK);
-    const boostTotal = 10.0; // +10%全体シェア
-    const boostEach = boostTotal / topK.length;
-    const otherTotalAbs = sys.entries.reduce((s, d, i) => s + (topSet.has(i) ? 0 : (Number(d.share) || 0)), 0) + sys.miscWeight * 100;
-    const shrinkFactor = otherTotalAbs > boostTotal ? (otherTotalAbs - boostTotal) / otherTotalAbs : 0.1;
-
-    const stressAbs = new Float64Array(n);
-    for (let i = 0; i < n; i++) {
-      const baseAbs = Number(sys.entries[i].share) || 0;
-      stressAbs[i] = topSet.has(i) ? (baseAbs + boostEach) : (baseAbs * shrinkFactor);
-    }
-    const stressMiscAbs = (sys.miscWeight * 100) * shrinkFactor;
-    const stressTot = stressAbs.reduce((a, b) => a + b, 0) + stressMiscAbs || 100;
-
-    const counterWR = new Float64Array(n);
-    for (let i = 0; i < n; i++) {
-      let s = 0;
-      for (let j = 0; j < n; j++) s += (stressAbs[j] / stressTot) * sys.Wdiff[i][j];
-      s += (stressMiscAbs / stressTot) * sys.bDiff[i];
-      counterWR[i] = (0.5 + s) * 100;
-    }
-
-    return { robust, counterWR, topNames: topK.map(i => sys.entries[i].name), hasAnyGames };
+    return { robust, hasAnyGames };
   }
 
   function solveNash(sys, iters = 5000) {
@@ -3717,68 +3770,80 @@
     const next15 = calcNext15thInfo();
     const daysD = clamp(Number(ui.daysHorizon) || next15.days, 1, 20);
     const isAuto15 = !ui.daysHorizon || Number(ui.daysHorizon) === next15.days;
-    const lagL = clamp(Number(ui.lagL ?? 2.0), 0, 5);
-    const eta = clamp(Number(ui.eta ?? 3.0), 0.5, 10);
-    const gamma = clamp(Number(ui.gamma ?? 0.12), 0.02, 0.40);
+    const lagL = clamp(Number(ui.lagL ?? 2.5), 0, 6);
+    const kappa = clamp(Number(ui.kappa ?? 0.22), 0.05, 0.50);
+    const flowBeta = clamp(Number(ui.flowBeta ?? 45), 10, 80);
     const shareSig = clamp(Number(ui.shareSigma ?? 4.0), 1, 10);
     const priorM = Number(appState.syncCfg?.priorM ?? 6);
     const activeScale = 1 - sys.miscWeight;
 
-    // 1. アンカー & 日次予測（今日 → +D日）
-    const { anchor, hist } = buildAnchorAndHistory(sys);
-    const traj = runDailyForecast(sys, anchor, hist, daysD, eta, gamma, lagL);
+    // 1. 遅延付きロジット流入モデル（アンカー非依存・A→B→C世代交代波）
+    const { hist } = buildTrendHistoryForSys(sys);
+    const traj = runDailyInflowForecast(sys, hist, daysD, kappa, flowBeta, lagL);
     const predP = traj[daysD];
 
-    // 2. 直近期待勝率 & D日後予測勝率
-    const curU = new Float64Array(sys.n);
+    // 2. 世代交代マップ（現行A → 第1波B → 第2波C → 第3波D）
+    const waves = computeGenerationalWaves(sys, flowBeta);
+
+    // 3. 15日時点の期待勝率
     const predU = new Float64Array(sys.n);
-    calcEqWinDiff(sys, sys.curP, curU);
     calcEqWinDiff(sys, predP, predU);
 
-    // 3. ロバスト下振れ耐性(20%点) & 1手先メタ(上位3デッキ+10%)
-    const selData = computeRobustSelection(env, mode, sys, predP, shareSig, priorM);
+    // 4. ロバスト下振れ耐性(20%点)：現行・第1波・15日予測の中間分布＋試合数連動SE
+    const selData = computeRobustSelection(env, mode, sys, waves.p1, predP, shareSig, priorM);
 
-    // 4. モデル診断（3日先バックテスト）
-    const diag = evaluateBacktest3Day(sys, anchor, hist, eta, gamma, lagL, 3);
+    // 5. モデル診断（3日先バックテスト：未来リークなし）
+    const diag = evaluateBacktest3Day(sys, hist, kappa, flowBeta, lagL, 3);
     const lagSweep = hist && hist.length >= 6 ? [0, 1, 2, 3, 5].map(L => ({
-      L, ev: evaluateBacktest3Day(sys, anchor, hist, eta, gamma, L, 3)
+      L, ev: evaluateBacktest3Day(sys, hist, kappa, flowBeta, L, 3)
     })) : null;
 
-    // 5. 行データ生成
+    // 6. 各デッキの行データ＋期間内ピーク計算
     const rows = sys.entries.map((d, i) => {
-      const curWR = (0.5 + curU[i]) * 100;
+      const curWR = (0.5 + waves.w0[i]) * 100;
       const predWR = (0.5 + predU[i]) * 100;
+      const wave2WR = (0.5 + waves.w1[i]) * 100;
+      const vsAWR = waves.vsAWR[i];
       const p20 = selData.robust[i].p20;
       const mcMean = selData.robust[i].mean;
-      const counterWR = selData.counterWR[i];
       const curAbs = sys.curP[i] * activeScale * 100;
       const predAbs = predP[i] * activeScale * 100;
+      let peakAbs = curAbs, peakDay = 0;
+      for (let day = 1; day <= daysD; day++) {
+        const v = traj[day][i] * activeScale * 100;
+        if (v > peakAbs) { peakAbs = v; peakDay = day; }
+      }
+      const hasMidPeak = peakDay > 0 && peakDay < daysD && (peakAbs - predAbs) >= 0.4;
+      const isHiddenGem = curAbs < 5.0 && curWR >= 51.5 && p20 >= 49.0;
       const speedEff = (curWR - 50) / sys.Ti[i];
       const cov = calcExpectedWR(env, mode, d.id).coverage;
       return {
         idx: i, name: d.name, color: PALETTE[i % PALETTE.length],
-        curWR, predWR, wrDelta: predWR - curWR,
-        p20, mcMean, counterWR, counterDelta: counterWR - curWR,
-        curAbs, predAbs, shareDelta: predAbs - curAbs,
+        curWR, vsAWR, predWR, wrDelta: predWR - curWR,
+        wave2WR, wave2Delta: wave2WR - curWR,
+        p20, mcMean, curAbs, predAbs, shareDelta: predAbs - curAbs,
+        peakAbs, peakDay, hasMidPeak, isHiddenGem,
         Ti: sys.Ti[i], speedEff, cov
       };
     });
 
     const bestNow = [...rows].sort((a, b) => (ui.speedOn ? b.speedEff - a.speedEff : b.curWR - a.curWR))[0];
     const bestRobust = [...rows].sort((a, b) => b.p20 - a.p20)[0];
-    const bestCounter = [...rows].sort((a, b) => b.counterWR - a.counterWR)[0];
+    const bestWave2 = [...rows].sort((a, b) => b.wave2WR - a.wave2WR)[0];
 
     const sortKey = ui.tableSort || 'robust20';
     const sortedRows = [...rows].sort((a, b) => {
       if (sortKey === 'curWR') return b.curWR - a.curWR;
+      if (sortKey === 'vsAWR') return b.vsAWR - a.vsAWR;
       if (sortKey === 'predWR') return b.predWR - a.predWR;
-      if (sortKey === 'counterWR') return b.counterWR - a.counterWR;
+      if (sortKey === 'wave2WR') return b.wave2WR - a.wave2WR;
+      if (sortKey === 'peakShare') return b.peakAbs - a.peakAbs;
       if (sortKey === 'predShare') return b.predAbs - a.predAbs;
       if (sortKey === 'speedEff') return b.speedEff - a.speedEff;
       return b.p20 - a.p20;
     });
 
-    // 6. 参考：定常QRE・ナッシュ均衡・要検証トップ3
+    // 7. 参考：定常QRE・ナッシュ均衡・要検証トップ3
     const qre = solveQRE(sys, ui.beta, 600);
     const nash = solveNash(sys, 3000);
     const sensTop3 = computeSensitivityTop3(env, mode, sys, ui.beta);
@@ -3796,23 +3861,23 @@
     let diagHtml = '';
     if (diag) {
       let badgeCls = 'badge-amber', msg = '';
-      if (diag.improvePct >= 10) {
+      if (diag.improvePct >= 5) {
         badgeCls = 'badge-green';
-        msg = `相性表ベースのメタ回転が効いています（横ばい比 -${diag.improvePct.toFixed(1)}% 改善）。15日予測シェアを参考にしてOKです。`;
+        msg = `相性表ベースの波が過去推移をよく説明しています（横ばい比 -${diag.improvePct.toFixed(1)}% 改善）。`;
       } else if (diag.improvePct > 0) {
         badgeCls = 'badge-blue';
-        msg = `弱い予測効果あり（横ばい比 -${diag.improvePct.toFixed(1)}%）。予測シェアは方向感の参考にとどめ、下振れ耐性も併用してください。`;
+        msg = `弱い予測効果あり（横ばい比 -${diag.improvePct.toFixed(1)}%）。波の方向感＋下振れ耐性を併用してください。`;
       } else {
         badgeCls = 'badge-amber';
-        msg = `現在は外部トレンドや日次ノイズが支配的（横ばい比 +${Math.abs(diag.improvePct).toFixed(1)}%）。シェア1点予想より「下振れ耐性」「1手先メタ」重視を推奨します。`;
+        msg = `強い波（高β/高κ）は日次ノイズとズレやすいため過去MAEは大きめに出ます（横ばい比 +${Math.abs(diag.improvePct).toFixed(1)}%）。グラフは「A→B→Cの構造シミュレーション」として読み、最終判断は下振れ耐性・対A勝率を併用してください。`;
       }
       diagHtml = `
         <div class="ctrl-box" style="margin-top:10px; flex-direction:column; align-items:stretch; gap:8px;">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
-            <strong style="font-size:12.5px;">🔬 モデル効き目検査器（過去 ${diag.sampleDays}日分の ${diag.horizon}日先バックテスト）</strong>
+            <strong style="font-size:12.5px;">🔬 モデル効き目検査器（過去 ${diag.sampleDays}日分の ${diag.horizon}日先バックテスト・未来リークなし）</strong>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
               <span class="badge">横ばいMAE: ${diag.naiveMae.toFixed(2)}%</span>
-              <span class="badge ${badgeCls}">モデルMAE: ${diag.modelMae.toFixed(2)}% (${diag.improvePct >= 0 ? '-' : '+'}${Math.abs(diag.improvePct).toFixed(1)}%)</span>
+              <span class="badge ${badgeCls}">現在設定MAE: ${diag.modelMae.toFixed(2)}% (${diag.improvePct >= 0 ? '-' : '+'}${Math.abs(diag.improvePct).toFixed(1)}%)</span>
             </div>
           </div>
           <div style="font-size:11.5px; color:var(--text-sub);">${msg}</div>
@@ -3825,35 +3890,108 @@
           </div>
         </div>`;
     } else {
-      diagHtml = `<div class="ctrl-box" style="margin-top:10px;"><span class="muted">🔬 モデル診断：日次推移データ（6日分以上）を取り込むと、横ばい予測との3日先バックテスト比較と最適校正が有効になります。</span></div>`;
+      diagHtml = `<div class="ctrl-box" style="margin-top:10px;"><span class="muted">🔬 モデル診断：日次推移データ（6日分以上）を取り込むと、横ばい予測との3日先バックテスト比較が有効になります。</span></div>`;
     }
 
     const targetTitle = isAuto15 ? `次の15日 (${next15.label} 24:00 / 残${daysD}日)` : `${daysD}日後予測`;
+    const isPresetStd = Math.abs(lagL - 2.5) < 0.1 && Math.abs(kappa - 0.22) < 0.01 && flowBeta === 45;
+    const isPresetFast = Math.abs(lagL - 3.0) < 0.1 && Math.abs(kappa - 0.30) < 0.01 && flowBeta === 60;
+    const isPresetCalm = Math.abs(lagL - 1.5) < 0.1 && Math.abs(kappa - 0.12) < 0.01 && flowBeta === 25;
 
     $('eqContent').innerHTML = `
       <div class="pick-grid">
         <div class="pick-card pick-primary">
           <div class="pick-label">⚡ 今すぐ握る候補（${ui.speedOn ? '時速効率1位' : '直近期待勝率1位'}）</div>
           <div class="pick-name">${escapeHtml(bestNow.name)}</div>
-          <div class="pick-sub">直近 <strong>${bestNow.curWR.toFixed(1)}%</strong>${ui.speedOn ? ` / Ti=${bestNow.Ti.toFixed(1)} (効率 ${bestNow.speedEff >= 0 ? '+' : ''}${bestNow.speedEff.toFixed(2)})` : ` / 網羅 ${bestNow.cov.toFixed(0)}%`}</div>
+          <div class="pick-sub">直近 <strong>${bestNow.curWR.toFixed(1)}%</strong> / 対主流A ${bestNow.vsAWR.toFixed(1)}%${ui.speedOn ? ` (効率 ${bestNow.speedEff >= 0 ? '+' : ''}${bestNow.speedEff.toFixed(2)})` : ''}</div>
         </div>
         <div class="pick-card pick-green">
           <div class="pick-label">🛡️ 15日へ練度を上げる本命（下振れ耐性1位）</div>
           <div class="pick-name">${escapeHtml(bestRobust.name)}</div>
-          <div class="pick-sub">下位20%点 <strong>${bestRobust.p20.toFixed(1)}%</strong> / 予測時 ${bestRobust.predWR.toFixed(1)}%</div>
+          <div class="pick-sub">下位20%点 <strong>${bestRobust.p20.toFixed(1)}%</strong> / 15日予測時 ${bestRobust.predWR.toFixed(1)}%</div>
         </div>
         <div class="pick-card pick-amber">
-          <div class="pick-label">🎯 1手先カウンター候補（上位3デッキ+10%時1位）</div>
-          <div class="pick-name">${escapeHtml(bestCounter.name)}</div>
-          <div class="pick-sub">集中時 <strong>${bestCounter.counterWR.toFixed(1)}%</strong> (${bestCounter.counterDelta >= 0 ? '+' : ''}${bestCounter.counterDelta.toFixed(1)}%)</div>
+          <div class="pick-label">🌊 第2波カウンター候補 C（B流行後1位）</div>
+          <div class="pick-name">${escapeHtml(bestWave2.name)}</div>
+          <div class="pick-sub">第2波時 <strong>${bestWave2.wave2WR.toFixed(1)}%</strong> (${bestWave2.wave2Delta >= 0 ? '+' : ''}${bestWave2.wave2Delta.toFixed(1)}%) / 現${bestWave2.curAbs.toFixed(1)}%</div>
         </div>
       </div>
 
       <div class="card">
         <div class="card-header">
           <div>
+            <h2 class="card-title">🌊 メタの世代交代マップ（現行主流 A → 第1波 B → 第2波 C → 第3波 D）</h2>
+            <div class="card-sub">アンカーに縛られず「今強いBが伸びる → Bが流行った後にCが刺さる → さらにDが浮上する」連鎖を抽出します。</div>
+          </div>
+        </div>
+        <div class="wave-grid">
+          <div class="wave-col">
+            <div class="wave-head"><span>① 現行主流 (A)</span><span class="muted">シェア上位3</span></div>
+            ${waves.waveA.map(x => `<div class="wave-item">
+              <span class="wave-deck"><span class="dot" style="background:${x.color};"></span>${escapeHtml(x.name)}</span>
+              <span style="white-space:nowrap;"><strong>${x.shareAbs.toFixed(1)}%</strong> <small class="muted">(${x.wr.toFixed(1)}%)</small></span>
+            </div>`).join('')}
+          </div>
+          <div class="wave-col wave-1">
+            <div class="wave-head"><span>② 第1波 (B：今伸びる)</span><span class="muted">現行最強</span></div>
+            ${waves.waveB.map(x => `<div class="wave-item">
+              <span class="wave-deck"><span class="dot" style="background:${x.color};"></span>${escapeHtml(x.name)}${x.shareAbs < 5.0 ? '<span class="gem-tag">未注目</span>' : ''}</span>
+              <span style="white-space:nowrap;"><strong>${x.wr.toFixed(1)}%</strong> <small class="muted">対A ${x.vsA.toFixed(0)}%</small></span>
+            </div>`).join('')}
+          </div>
+          <div class="wave-col wave-2">
+            <div class="wave-head"><span>③ 第2波 (C：B流行後)</span><span class="muted">B増後の最強</span></div>
+            ${waves.waveC.map(x => `<div class="wave-item">
+              <span class="wave-deck"><span class="dot" style="background:${x.color};"></span>${escapeHtml(x.name)}</span>
+              <span style="white-space:nowrap;"><strong>${x.wr.toFixed(1)}%</strong> <small class="${x.delta > 0.3 ? 'pos-g' : (x.delta < -0.3 ? 'neg' : 'muted')}">(${x.delta >= 0 ? '+' : ''}${x.delta.toFixed(1)}%)</small></span>
+            </div>`).join('')}
+          </div>
+          <div class="wave-col wave-3">
+            <div class="wave-head"><span>④ 第3波 (D：さらに先)</span><span class="muted">C増後の最強</span></div>
+            ${waves.waveD.map(x => `<div class="wave-item">
+              <span class="wave-deck"><span class="dot" style="background:${x.color};"></span>${escapeHtml(x.name)}</span>
+              <span style="white-space:nowrap;"><strong>${x.wr.toFixed(1)}%</strong> <small class="${x.delta > 0.3 ? 'pos-g' : (x.delta < -0.3 ? 'neg' : 'muted')}">(${x.delta >= 0 ? '+' : ''}${x.delta.toFixed(1)}%)</small></span>
+            </div>`).join('')}
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">📅 ${escapeHtml(targetTitle)} メタ交代グラフ（遅延付きロジット流入）</h3>
+            <div class="card-sub">元シェアに縛られず勝ち組へ直接流入（乗換率 κ）するため、未注目デッキのブレイクと認識ラグ L による <strong>A→B→C のオーバーシュート波</strong> を再現します。凡例タップで ±1σ バンド＆ピーク日を表示。</div>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+            <div class="seg" id="segWavePreset">
+              <button type="button" data-pre="std" class="${isPresetStd ? 'active' : ''}">標準波</button>
+              <button type="button" data-pre="fast" class="${isPresetFast ? 'active' : ''}">急変A→B→C</button>
+              <button type="button" data-pre="calm" class="${isPresetCalm ? 'active' : ''}">緩やか</button>
+            </div>
+            ${!isAuto15 ? `<button type="button" class="btn btn-xs" id="btnReset15th">次の15日(${next15.label})</button>` : ''}
+            ${hist && hist.length >= 6 ? `<button type="button" class="btn btn-sm" id="btnAutoFitDyn" title="過去3日先MAE最小の(L,κ,β)を探索">✨ 過去MAE校正</button>` : ''}
+          </div>
+        </div>
+        <div class="ctrl-box">
+          <label class="ctrl-item">予測日数 D=<strong>${daysD}日</strong> <input type="range" id="rngDaysD" min="1" max="20" step="1" value="${daysD}" style="width:72px;"></label>
+          <label class="ctrl-item" title="環境変化に気づいて乗り換えるまでの平均遅れ（大きいほどオーバーシュート波が出る）">認識ラグ L=<strong>${lagL.toFixed(1)}日</strong> <input type="range" id="rngLagL" min="0" max="6" step="0.5" value="${lagL}" style="width:72px;"></label>
+          <label class="ctrl-item" title="1日に勝率上位デッキへ乗り換わるプレイヤー比率">日次乗換 κ=<strong>${Math.round(kappa * 100)}%</strong> <input type="range" id="rngKappa" min="5" max="50" step="1" value="${Math.round(kappa * 100)}" style="width:72px;"></label>
+          <label class="ctrl-item" title="勝率差に対してどれだけ勝ち組へ人気が集中するか">勝率感度 β=<strong>${flowBeta}</strong> <input type="range" id="rngFlowBeta" min="10" max="80" step="5" value="${flowBeta}" style="width:72px;"></label>
+        </div>
+        <div class="canvas-box" id="eqSimWrap" style="height:285px;"><canvas id="eqSimCanvas"></canvas></div>
+        <div class="legend-wrap">${sys.entries.map((d, i) => {
+          const r = rows[i];
+          const peakTxt = r.hasMidPeak ? ` / 峰${r.peakAbs.toFixed(1)}%` : '';
+          return `<button type="button" class="legend-chip ${ui.highlightIdx === i ? 'active' : ''}" data-eq-hi="${i}"><span class="dot" style="background:${PALETTE[i % PALETTE.length]};"></span>${escapeHtml(d.name)} (${r.curAbs.toFixed(1)}%→${r.predAbs.toFixed(1)}%${peakTxt})</button>`;
+        }).join('')}</div>
+        ${diagHtml}
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
             <h2 class="card-title">🎯 15日予測＆デッキ選定テーブル（${escapeHtml(targetTitle)} / ${mode === 'rank' ? 'ランクマ' : '大会'}）</h2>
-            <div class="card-sub">未入力は内部50.0%計算。下振れ耐性は「メタ±${shareSig.toFixed(1)}%変動＋${selData.hasAnyGames ? '各対面の試合数に応じた標準誤差' : '勝率誤差'}」300通りの下位20%点。上位集中＝<strong>${escapeHtml(selData.topNames.join('・'))}</strong>が合計+10%増えた仮想環境。</div>
+            <div class="card-sub">未入力は内部50.0%計算。<strong>✨未注目</strong>＝現行シェア5%未満かつ期待勝率51.5%以上・下位20%点49%以上。下振れ耐性は「現行・第1波・15日予測の中間分布±${shareSig.toFixed(1)}%＋${selData.hasAnyGames ? '各対面の試合数連動SE' : '勝率誤差'}」300通りの下位20%点。</div>
           </div>
         </div>
         <div class="ctrl-box">
@@ -3862,8 +4000,10 @@
             <select id="selEqSort" class="select">
               <option value="robust20" ${sortKey === 'robust20' ? 'selected' : ''}>下振れ耐性 (20%点)</option>
               <option value="curWR" ${sortKey === 'curWR' ? 'selected' : ''}>直近期待勝率</option>
+              <option value="vsAWR" ${sortKey === 'vsAWR' ? 'selected' : ''}>対主流A勝率</option>
               <option value="predWR" ${sortKey === 'predWR' ? 'selected' : ''}>15日予測勝率</option>
-              <option value="counterWR" ${sortKey === 'counterWR' ? 'selected' : ''}>上位集中時 (1手先)</option>
+              <option value="wave2WR" ${sortKey === 'wave2WR' ? 'selected' : ''}>第2波時 (C適性)</option>
+              <option value="peakShare" ${sortKey === 'peakShare' ? 'selected' : ''}>期間ピーク予測シェア</option>
               <option value="predShare" ${sortKey === 'predShare' ? 'selected' : ''}>15日予測シェア</option>
               <option value="speedEff" ${sortKey === 'speedEff' ? 'selected' : ''}>時速効率 (Ti補正)</option>
             </select>
@@ -3872,55 +4012,30 @@
           <label class="ctrl-item" style="cursor:pointer;"><input type="checkbox" id="chkEqMiscBg" ${ui.miscBg ? 'checked' : ''}> 雑多(${(sys.miscWeight * 100).toFixed(1)}%)を背景固定</label>
           <label class="ctrl-item" title="下振れ耐性シナリオでのシェア揺れ幅">メタ変動 σ=±<strong>${shareSig.toFixed(1)}%</strong> <input type="range" id="rngShareSig" min="1" max="10" step="0.5" value="${shareSig}" style="width:76px;"></label>
         </div>
-        <div class="table-wrap"><table class="data-table" style="min-width:740px;">
+        <div class="table-wrap"><table class="data-table" style="min-width:780px;">
           <thead><tr>
-            <th class="sticky-col">デッキ</th>
-            <th class="num">直近期待勝率${ui.speedOn ? '<br><small class="muted">(時速効率)</small>' : ''}</th>
+            <th class="sticky-col">デッキ <small class="muted">(現%)</small></th>
+            <th class="num">直近期待勝率<br><small class="muted">${ui.speedOn ? '(時速 / 対A)' : '(対主流A勝率)'}</small></th>
             <th class="num">${isAuto15 ? '15日予測勝率' : `${daysD}日後勝率`}</th>
             <th class="num">下振れ耐性<br><small class="muted">(下位20%点)</small></th>
-            <th class="num">上位集中時<br><small class="muted">(1手先メタ)</small></th>
-            <th class="num">${isAuto15 ? '15日予測シェア' : `${daysD}日後シェア`}<br><small class="muted">(全体% / 現行比)</small></th>
+            <th class="num">第2波時 (C適性)<br><small class="muted">(B流行後)</small></th>
+            <th class="num">${isAuto15 ? '15日予測シェア' : `${daysD}日後シェア`}<br><small class="muted">(全体% / ピーク)</small></th>
           </tr></thead>
           <tbody>${sortedRows.map(r => {
             const p20Cls = r.p20 >= 50 ? 'pos-g' : (r.p20 < 47 ? 'neg' : '');
-            const cCls = r.counterWR >= 52 ? 'pos' : (r.counterWR < 48 ? 'neg' : '');
+            const cCls = r.wave2WR >= 52 ? 'pos' : (r.wave2WR < 48 ? 'neg' : '');
             const shCls = r.shareDelta > 0.8 ? 'pos-g' : (r.shareDelta < -0.8 ? 'neg' : 'muted');
+            const peakNote = r.hasMidPeak ? `<br><small class="muted">ピーク ${r.peakAbs.toFixed(1)}% (${r.peakDay}日後)</small>` : '';
             return `<tr>
-              <td class="sticky-col"><span class="dot" style="background:${r.color}; margin-right:5px;"></span>${escapeHtml(r.name)}</td>
-              <td class="num"><strong>${r.curWR.toFixed(1)}%</strong>${ui.speedOn ? `<br><small class="muted">${r.speedEff >= 0 ? '+' : ''}${r.speedEff.toFixed(2)} (Ti ${r.Ti.toFixed(1)})</small>` : ''}</td>
+              <td class="sticky-col"><span class="dot" style="background:${r.color}; margin-right:5px;"></span>${escapeHtml(r.name)} <small class="muted">${r.curAbs.toFixed(1)}%</small>${r.isHiddenGem ? '<span class="gem-tag">未注目</span>' : ''}</td>
+              <td class="num"><strong>${r.curWR.toFixed(1)}%</strong><br><small class="${r.vsAWR >= 53 ? 'pos-g' : (r.vsAWR <= 47 ? 'neg' : 'muted')}">対A ${r.vsAWR.toFixed(1)}%${ui.speedOn ? ` / 効率${r.speedEff >= 0 ? '+' : ''}${r.speedEff.toFixed(2)}` : ''}</small></td>
               <td class="num"><strong>${r.predWR.toFixed(1)}%</strong> <small class="${r.wrDelta > 0.3 ? 'pos-g' : (r.wrDelta < -0.3 ? 'neg' : 'muted')}">(${r.wrDelta >= 0 ? '+' : ''}${r.wrDelta.toFixed(1)}%)</small></td>
               <td class="num ${p20Cls}"><strong>${r.p20.toFixed(1)}%</strong> <small class="muted">(平均${r.mcMean.toFixed(1)}%)</small></td>
-              <td class="num ${cCls}"><strong>${r.counterWR.toFixed(1)}%</strong> <small class="muted">(${r.counterDelta >= 0 ? '+' : ''}${r.counterDelta.toFixed(1)}%)</small></td>
-              <td class="num"><strong>${r.predAbs.toFixed(1)}%</strong> <small class="${shCls}">(${r.shareDelta >= 0 ? '+' : ''}${r.shareDelta.toFixed(1)}%)</small></td>
+              <td class="num ${cCls}"><strong>${r.wave2WR.toFixed(1)}%</strong> <small class="muted">(${r.wave2Delta >= 0 ? '+' : ''}${r.wave2Delta.toFixed(1)}%)</small></td>
+              <td class="num"><strong>${r.predAbs.toFixed(1)}%</strong> <small class="${shCls}">(${r.shareDelta >= 0 ? '+' : ''}${r.shareDelta.toFixed(1)}%)</small>${peakNote}</td>
             </tr>`;
           }).join('')}</tbody>
         </table></div>
-      </div>
-
-      <div class="card">
-        <div class="card-header">
-          <div>
-            <h3 class="card-title">📅 ${escapeHtml(targetTitle)} カウントダウン動態（認識ラグ＋人気アンカー）</h3>
-            <div class="card-sub">累計人気をアンカー p₀ にしつつ、平均ラグ L 日遅れの環境認識で日次更新します。凡例をタップするとそのデッキの <strong>±1σ ブレ幅バンド</strong> と人気アンカーを表示します。</div>
-          </div>
-          <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            ${!isAuto15 ? `<button type="button" class="btn btn-xs" id="btnReset15th">次の15日(${next15.label})に戻す</button>` : ''}
-            ${hist && hist.length >= 6 ? `<button type="button" class="btn btn-primary btn-sm" id="btnAutoFitDyn">✨ 過去データから(η,γ,L)を最適校正</button>` : ''}
-          </div>
-        </div>
-        <div class="ctrl-box">
-          <label class="ctrl-item">予測日数 D=<strong>${daysD}日</strong> <input type="range" id="rngDaysD" min="1" max="20" step="1" value="${daysD}" style="width:74px;"></label>
-          <label class="ctrl-item" title="環境変化にプレイヤーが気づいて乗り換えるまでの平均遅れ日数">認識ラグ L=<strong>${lagL.toFixed(1)}日</strong> <input type="range" id="rngLagL" min="0" max="5" step="0.5" value="${lagL}" style="width:74px;"></label>
-          <label class="ctrl-item" title="勝率差1%あたりの日次移動速度">反応速度 η=<strong>${eta.toFixed(1)}</strong> <input type="range" id="rngEta" min="0.5" max="10" step="0.5" value="${eta}" style="width:74px;"></label>
-          <label class="ctrl-item" title="資産・人気の壁による累計比率への引き戻し強さ">アンカー γ=<strong>${gamma.toFixed(2)}</strong> <small class="muted">(実質β≈${Math.round(eta / gamma)})</small> <input type="range" id="rngGamma" min="0.02" max="0.40" step="0.02" value="${gamma}" style="width:74px;"></label>
-        </div>
-        <div class="canvas-box" id="eqSimWrap" style="height:275px;"><canvas id="eqSimCanvas"></canvas></div>
-        <div class="legend-wrap">${sys.entries.map((d, i) => {
-          const curA = sys.curP[i] * activeScale * 100;
-          const endA = predP[i] * activeScale * 100;
-          return `<button type="button" class="legend-chip ${ui.highlightIdx === i ? 'active' : ''}" data-eq-hi="${i}"><span class="dot" style="background:${PALETTE[i % PALETTE.length]};"></span>${escapeHtml(d.name)} (${curA.toFixed(1)}%→${endA.toFixed(1)}%)</button>`;
-        }).join('')}</div>
-        ${diagHtml}
       </div>
 
       <details class="ref-details">
@@ -3965,15 +4080,23 @@
     $('rngShareSig').addEventListener('input', e => { ui.shareSigma = Number(e.target.value); persistOnly(); renderEqView(); });
     $('rngDaysD').addEventListener('input', e => { ui.daysHorizon = Number(e.target.value); persistOnly(); renderEqView(); });
     $('rngLagL').addEventListener('input', e => { ui.lagL = Number(e.target.value); persistOnly(); renderEqView(); });
-    $('rngEta').addEventListener('input', e => { ui.eta = Number(e.target.value); persistOnly(); renderEqView(); });
-    $('rngGamma').addEventListener('input', e => { ui.gamma = Number(e.target.value); persistOnly(); renderEqView(); });
+    $('rngKappa').addEventListener('input', e => { ui.kappa = Number(e.target.value) / 100; persistOnly(); renderEqView(); });
+    $('rngFlowBeta').addEventListener('input', e => { ui.flowBeta = Number(e.target.value); persistOnly(); renderEqView(); });
+    $('segWavePreset').addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      const p = b.dataset.pre;
+      if (p === 'std') { ui.lagL = 2.5; ui.kappa = 0.22; ui.flowBeta = 45; }
+      else if (p === 'fast') { ui.lagL = 3.0; ui.kappa = 0.30; ui.flowBeta = 60; }
+      else if (p === 'calm') { ui.lagL = 1.5; ui.kappa = 0.12; ui.flowBeta = 25; }
+      persistOnly(); renderEqView();
+    });
     if ($('btnReset15th')) $('btnReset15th').addEventListener('click', () => { ui.daysHorizon = null; persistOnly(); renderEqView(); });
     if ($('btnAutoFitDyn')) $('btnAutoFitDyn').addEventListener('click', () => {
-      const best = autoFitLagAnchor(sys, anchor, hist);
+      const best = autoFitDelayedInflow(sys, hist);
       if (best) {
-        ui.eta = best.eta; ui.gamma = best.gamma; ui.lagL = best.lagL;
+        ui.kappa = best.kappa; ui.flowBeta = best.flowBeta; ui.lagL = best.lagL;
         persistOnly(); renderEqView();
-        showToast(`最適校正: η=${best.eta}, γ=${best.gamma}, L=${best.lagL}日（3日先MAE ${best.mae.toFixed(2)}%）`);
+        showToast(`過去MAE最小: L=${best.lagL}日, κ=${Math.round(best.kappa * 100)}%, β=${best.flowBeta}（3日先MAE ${best.mae.toFixed(2)}%）`);
       }
     });
     $('rngEqBeta').addEventListener('input', e => { ui.beta = Number(e.target.value); persistOnly(); renderEqView(); });
@@ -3988,10 +4111,10 @@
       renderEqView();
     }));
 
-    // Draw 15-day Countdown Chart (Overall share % + optional ±1σ band & anchor for highlighted deck)
-    const cRes = setupCanvas('eqSimWrap', 'eqSimCanvas', 275);
+    // Draw Delayed Logit Inflow Chart
+    const cRes = setupCanvas('eqSimWrap', 'eqSimCanvas', 285);
     if (cRes) {
-      const { ctx, W, H } = cRes, padL = 38, padR = 16, padT = 16, padB = 26, pW = W - padL - padR, pH = H - padT - padB;
+      const { ctx, W, H } = cRes, padL = 38, padR = 16, padT = 18, padB = 26, pW = W - padL - padR, pH = H - padT - padB;
       ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
 
       const hiIdx = (ui.highlightIdx !== null && ui.highlightIdx < sys.n) ? ui.highlightIdx : null;
@@ -4006,7 +4129,7 @@
       }
       if (hiIdx !== null) {
         const sdHi = sd3Arr[hiIdx] * Math.sqrt(Math.min(daysD, 9) / 3);
-        const hiPeak = Math.max(...traj.map(t => t[hiIdx] * activeScale * 100)) + sdHi;
+        const hiPeak = rows[hiIdx].peakAbs + sdHi;
         if (hiPeak > maxY) maxY = hiPeak;
       }
       maxY = Math.ceil(maxY / 5) * 5;
@@ -4026,7 +4149,7 @@
       // X calendar date labels
       const baseDate = new Date();
       ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-      const xTicks = Math.min(4, daysD);
+      const xTicks = Math.min(5, daysD);
       for (let g = 0; g <= xTicks; g++) {
         const dIdx = Math.round((daysD / xTicks) * g);
         const dt = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate() + dIdx);
@@ -4035,7 +4158,7 @@
         ctx.fillText(lbl, xOf(dIdx), padT + pH + 7);
       }
 
-      // If a deck is highlighted, draw ±1σ band and anchor p0 first
+      // Highlighted deck ±1σ band
       if (hiIdx !== null) {
         const col = PALETTE[hiIdx % PALETTE.length];
         const baseSd = sd3Arr[hiIdx];
@@ -4056,14 +4179,6 @@
         }
         ctx.closePath();
         ctx.fill();
-
-        // Anchor p0 dotted line
-        const yAnc = yOf(anchor[hiIdx] * activeScale * 100);
-        ctx.globalAlpha = 0.65; ctx.strokeStyle = col; ctx.lineWidth = 1.3; ctx.setLineDash([4, 3]);
-        ctx.beginPath(); ctx.moveTo(padL, yAnc); ctx.lineTo(padL + pW, yAnc); ctx.stroke();
-        ctx.setLineDash([]);
-        ctx.fillStyle = col; ctx.font = '700 10px sans-serif'; ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
-        ctx.fillText(`人気アンカー ${(anchor[hiIdx] * activeScale * 100).toFixed(1)}% (±1σバンド表示中)`, padL + pW - 4, Math.max(padT + 12, yAnc - 3));
         ctx.restore();
       }
 
@@ -4080,6 +4195,24 @@
         ctx.stroke();
         const yEnd = yOf(traj[daysD][i] * activeScale * 100);
         ctx.fillStyle = col; ctx.beginPath(); ctx.arc(xOf(daysD), yEnd, hi ? 4.2 : 2.8, 0, Math.PI * 2); ctx.fill();
+
+        // Highlight peak marker
+        if (hi) {
+          const pkD = rows[i].peakDay, pkV = rows[i].peakAbs;
+          const xPk = xOf(pkD), yPk = yOf(pkV);
+          ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(xPk, yPk, 5.2, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = col; ctx.lineWidth = 2.2; ctx.stroke();
+          const dtPk = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate() + pkD);
+          const pkLbl = pkD === 0 ? `現在が最大 (${pkV.toFixed(1)}%)` : `ピーク ${dtPk.getMonth() + 1}/${dtPk.getDate()}: ${pkV.toFixed(1)}%`;
+          ctx.font = '700 10.5px sans-serif';
+          const tw = ctx.measureText(pkLbl).width + 12;
+          const bx = clamp(xPk - tw / 2, padL + 2, padL + pW - tw - 2);
+          const by = Math.max(padT + 2, yPk - 24);
+          ctx.fillStyle = 'rgba(255,255,255,0.95)'; ctx.strokeStyle = col; ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.roundRect(bx, by, tw, 18, 9); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = col; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(pkLbl, bx + tw / 2, by + 9);
+        }
         ctx.restore();
       }
     }
