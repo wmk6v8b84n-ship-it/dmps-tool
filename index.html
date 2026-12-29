@@ -9,7 +9,7 @@
   <meta name="theme-color" content="#ffffff">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ffffff' stroke='%23e2e8f0' stroke-width='2'/%3E%3Crect x='8' y='8' width='21' height='21' rx='5' fill='%23fca5a5'/%3E%3Crect x='35' y='8' width='21' height='21' rx='5' fill='%23fed7aa'/%3E%3Crect x='8' y='35' width='21' height='21' rx='5' fill='%23bae6fd'/%3E%3Crect x='35' y='35' width='21' height='21' rx='5' fill='%2393c5fd'/%3E%3C/svg%3E">
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='36' fill='%23ffffff'/%3E%3Crect x='24' y='24' width='60' height='60' rx='14' fill='%23fca5a5'/%3E%3Crect x='96' y='24' width='60' height='60' rx='14' fill='%23fed7aa'/%3E%3Crect x='24' y='96' width='60' height='60' rx='14' fill='%23bae6fd'/%3E%3Crect x='96' y='96' width='60' height='60' rx='14' fill='%2393c5fd'/%3E%3C/svg%3E">
-  <title>デュエプレ 環境相性表＆メタ分析ツール v9.0</title>
+  <title>デュエプレ 環境相性表＆メタ分析ツール v9.1</title>
   <style>
     :root {
       --bg-page: #f8fafc;
@@ -260,11 +260,8 @@
     }
     .matrix-table thead th.sticky-left { z-index: 15; background: var(--bg-sub); }
     .matrix-table .sticky-left-last { box-shadow: 2px 0 4px rgba(15, 23, 42, 0.06); }
-    .matrix-table th.sticky-right, .matrix-table td.sticky-right {
-      position: sticky; right: 0; z-index: 8;
-      box-shadow: -2px 0 4px rgba(15, 23, 42, 0.06);
-    }
-    .matrix-table thead th.sticky-right { z-index: 15; background: #f1f5f9; }
+    .col-header-misc { border-left: 2px solid var(--border-strong) !important; background: #f1f5f9 !important; }
+    .misc-cell-sep { border-left: 2px solid var(--border-strong) !important; }
 
     .deck-col-cell { min-width: 145px; max-width: 190px; text-align: left !important; }
     .deck-name-wrap { display: flex; align-items: center; gap: 5px; }
@@ -291,11 +288,6 @@
     .mu-sub { display: block; font-size: 10px; font-weight: 600; opacity: 0.85; }
 
     .row-group-header th, .row-group-header td { background: #f1f5f9 !important; font-weight: 800; }
-    .row-variant-child th.deck-col-cell { padding-left: 16px; background: #fafcff; }
-    .variant-badge {
-      font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 4px;
-      background: var(--primary-soft); color: var(--primary);
-    }
     .toggle-btn {
       border: 1px solid var(--border-strong); background: #fff; border-radius: 4px;
       width: 18px; height: 18px; font-size: 9px; line-height: 1; padding: 0;
@@ -359,44 +351,6 @@
       display: inline-block; padding: 1px 6px; border-radius: 4px; font-weight: 800; min-width: 40px; text-align: center;
     }
     .zero-share-row { opacity: 0.55; }
-
-    /* ===== Tab 3: Variant Lab ===== */
-    .ratio-pill {
-      font-size: 11.5px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
-      background: var(--bg-sub); border: 1px solid var(--border-strong); color: var(--text-sub);
-    }
-    .ratio-pill.error { background: var(--danger-soft); border-color: #fca5a5; color: var(--danger); }
-    .rank1-badge {
-      display: inline-block; font-size: 10px; font-weight: 800;
-      padding: 1px 5px; border-radius: 4px; background: #fef08a; color: #854d0e; margin-left: 4px;
-    }
-    .lab-row-mix td, .lab-row-mix th { background: #eff6ff !important; font-weight: 700; }
-
-    .lab-sub-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px;
-      margin-top: 12px;
-    }
-    .wf-row {
-      display: grid; grid-template-columns: 145px 1fr 62px; align-items: center; gap: 8px;
-      margin-bottom: 6px; font-size: 11.5px;
-    }
-    .wf-track {
-      position: relative; height: 14px; background: var(--bg-sub); border-radius: 3px; overflow: hidden;
-    }
-    .wf-zero { position: absolute; left: 50%; top: 0; bottom: 0; width: 1.5px; background: #94a3b8; }
-    .wf-bar-pos { position: absolute; left: 50%; top: 2px; bottom: 2px; background: #f87171; border-radius: 0 2px 2px 0; }
-    .wf-bar-neg { position: absolute; right: 50%; top: 2px; bottom: 2px; background: #60a5fa; border-radius: 2px 0 0 2px; }
-
-    .sim-slider-row {
-      display: grid; grid-template-columns: 115px 1fr 86px; align-items: center; gap: 8px;
-      margin-bottom: 6px; font-size: 11.5px;
-    }
-    .sim-result-row {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 6px 9px; border: 1px solid var(--border); border-radius: var(--radius-sm);
-      margin-bottom: 5px; background: #fff; font-size: 12px;
-    }
-    .sim-result-row.is-top { background: #fefce8; border-color: #fde047; }
 
     /* ===== Tab 4: Settings ===== */
     .manage-table { width: 100%; border-collapse: collapse; font-size: 12px; }
@@ -544,6 +498,28 @@
       border-radius: var(--radius-sm); font-size: 12.5px; background: #ffffff;
     }
     .form-control:focus { outline: 2px solid #bfdbfe; border-color: var(--primary); }
+    .pick-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px; margin-bottom: 12px; }
+    .pick-card {
+      background: #ffffff; border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 10px 12px; box-shadow: var(--shadow-sm);
+    }
+    .pick-card.pick-primary { background: var(--primary-soft); border-color: #93c5fd; }
+    .pick-card.pick-green { background: var(--success-soft); border-color: #a7f3d0; }
+    .pick-card.pick-amber { background: #fffbeb; border-color: #fde68a; }
+    .pick-label { font-size: 10.5px; font-weight: 800; color: var(--text-muted); }
+    .pick-name { font-size: 15px; font-weight: 800; color: var(--text-main); margin-top: 2px; }
+    .pick-sub { font-size: 11px; color: var(--text-sub); margin-top: 2px; }
+    .ref-details {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius); box-shadow: var(--shadow-sm); margin-bottom: 12px;
+    }
+    .ref-details summary {
+      padding: 10px 14px; font-weight: 800; font-size: 13px; color: var(--text-sub);
+      cursor: pointer; user-select: none; list-style: none;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .ref-details summary::-webkit-scrollbar, .ref-details summary::-webkit-details-marker { display: none; }
+    .ref-details-body { padding: 10px 14px 14px; border-top: 1px solid var(--border); }
   </style>
 </head>
 <body>
@@ -551,7 +527,7 @@
   <!-- Header -->
   <header class="app-header">
     <div class="header-left">
-      <div class="app-title">デュエプレ 環境相性表＆メタ分析ツール <span class="pill-ver">v9.0</span></div>
+      <div class="app-title">デュエプレ 環境相性表＆メタ分析ツール <span class="pill-ver">v9.1</span></div>
       <div class="mode-toggle" role="group" aria-label="モード切替">
         <button type="button" id="btnModeRank" class="active-rank">ランクマ</button>
         <button type="button" id="btnModeTourney">大会</button>
@@ -589,13 +565,12 @@
     </div>
   </div>
 
-  <!-- Main Navigation Tabs (Exact Order: 相性表 → 単体デッキ分析 → 派生比較 → 設定) -->
+  <!-- Main Navigation Tabs -->
   <nav class="nav-bar" role="tablist">
     <button type="button" class="nav-tab active" data-view="matrix">相性表</button>
     <button type="button" class="nav-tab" data-view="detail">単体デッキ分析</button>
-    <button type="button" class="nav-tab" data-view="lab">派生比較</button>
     <button type="button" class="nav-tab" data-view="trend">📈 シェア推移</button>
-    <button type="button" class="nav-tab" data-view="eq">⚖️ メタ均衡</button>
+    <button type="button" class="nav-tab" data-view="eq">🎯 15日予測・選定</button>
     <button type="button" class="nav-tab" data-view="tierlog">📥 Tierlog取込</button>
     <button type="button" class="nav-tab" data-view="settings">設定</button>
   </nav>
@@ -666,7 +641,7 @@
             </div>
           </div>
           <div class="pivot-box">
-            <div class="pivot-box-title">サマリー列の表示＆順序（左固定：期待勝率・シェア・カスタム項目 ／ 右固定：対雑多）</div>
+            <div class="pivot-box-title">サマリー列の表示＆順序（左固定：期待勝率・シェア・カスタム項目 ／ 右端：対雑多・固定なし）</div>
             <div class="summary-chips" id="summaryConfigChips"></div>
             <div style="margin-top:8px; padding-top:6px; border-top:1px dashed var(--border);">
               <label style="display:inline-flex; align-items:center; gap:5px; font-size:11.5px; font-weight:700; cursor:pointer;">
@@ -695,25 +670,6 @@
       <div id="detailContentArea"></div>
     </section>
 
-    <!-- VIEW 3: 派生比較 -->
-    <section id="view-lab" class="view-panel">
-      <div class="toolbar-row">
-        <div class="toolbar-group">
-          <label for="labParentSelect" style="font-weight:700; font-size:12px;">親デッキ:</label>
-          <select id="labParentSelect" class="select" style="min-width:180px;"></select>
-          <span id="labRatioStatus" class="ratio-pill">比率合計: 0%</span>
-        </div>
-        <div class="toolbar-group">
-          <form id="addVariantForm" style="display:flex; gap:5px; align-items:center;">
-            <input type="text" id="newVariantName" class="input" placeholder="新しい派生名（例: 設計図型）" style="width:170px;">
-            <button type="submit" class="btn btn-sm btn-primary">＋ 派生を追加</button>
-          </form>
-          <button type="button" id="btnLabPng" class="btn btn-sm">PNG保存</button>
-        </div>
-      </div>
-      <div id="labContentArea"></div>
-    </section>
-
     <!-- VIEW 4: シェア推移・トレンド -->
     <section id="view-trend" class="view-panel">
       <div id="trendContent"></div>
@@ -730,7 +686,7 @@
         <div class="card-header">
           <div>
             <h2 class="card-title">🔄 GitHub Actions連携（<code>./tierlog_latest.json</code> 自動同期）</h2>
-            <div class="card-sub">定時バッチで保存された <code>tierlog_bundle_v1</code> JSONを1タップで展開します（既存のカスタム項目値・Ti・派生・ピボット設定は同名デッキで維持）。</div>
+            <div class="card-sub">定時バッチで保存された <code>tierlog_bundle_v1</code> JSONを1タップで展開します（既存のカスタム項目値・Ti・ピボット設定は同名デッキで維持）。</div>
           </div>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
             <button type="button" class="btn btn-primary btn-sm" id="btnSyncTab">🔄 最新Tierlog読込</button>
@@ -746,9 +702,13 @@
             上位反映数: <strong id="lblSyncTopN" style="color:var(--primary);">15</strong>
             <input type="range" id="rngSyncTopN" min="4" max="15" step="1" value="15" style="width:76px;">
           </label>
-          <label class="ctrl-item">
-            最低試合数: <strong id="lblSyncMinGames" style="color:var(--primary);">3</strong>戦
-            <input type="range" id="rngSyncMinGames" min="1" max="20" step="1" value="3" style="width:70px;">
+          <label class="ctrl-item" title="五分(50%)を仮想的に何戦ぶん混ぜて極端な勝率を抑えるか（0=縮小なし、6=3勝3敗相当）">
+            ベイズ縮小: 仮想<strong id="lblSyncPriorM" style="color:var(--primary);">6</strong>戦
+            <input type="range" id="rngSyncPriorM" min="0" max="16" step="1" value="6" style="width:70px;">
+          </label>
+          <label class="ctrl-item" title="両視点の合計試合数がこの値以上の対面を反映">
+            最低試合数: <strong id="lblSyncMinGames" style="color:var(--primary);">1</strong>戦
+            <input type="range" id="rngSyncMinGames" min="1" max="20" step="1" value="1" style="width:66px;">
           </label>
           <div class="ctrl-item">
             <span>シェア方式:</span>
@@ -788,8 +748,8 @@
       <div class="card">
         <div class="card-header">
           <div>
-            <h3 class="card-title">🧮 ロジット最尤推定（MLE）バイアス自動補正＆相性表反映</h3>
-            <div class="card-sub">減衰ニュートン法で安定収束させ、先攻・後攻50/50均等化＋共通記録者バイアス δ を推定して反映します。</div>
+            <h3 class="card-title">🧮 ベイズ縮小ロジットMAP推定（バイアス補正＆相性表反映）</h3>
+            <div class="card-sub">減衰ニュートン法で安定収束させ、先後50/50均等化＋共通記録者バイアス δ ＋仮想試合数 m によるベイズ縮小を全対面・対雑多に統一適用します。</div>
           </div>
           <span class="badge badge-blue" id="tlBiasBadge">推定バイアス: -</span>
         </div>
@@ -798,7 +758,8 @@
           <label class="ctrl-item" style="cursor:pointer;"><input type="checkbox" id="chkTlBias" checked> 記録者バイアス自動補正(MLE)</label>
           <label class="ctrl-item" style="cursor:pointer;"><input type="checkbox" id="chkTlFS" checked> 先後50/50均等化</label>
           <label class="ctrl-item" style="cursor:pointer;"><input type="checkbox" id="chkTlMiscWR" checked> 表外対面から「対雑多」勝率を自動算出</label>
-          <label class="ctrl-item">最低試合数: <strong id="lblMinGames" style="color:var(--primary);">3</strong>戦 <input type="range" id="rngMinGames" min="1" max="20" step="1" value="3" style="width:76px;"></label>
+          <label class="ctrl-item">ベイズ縮小: 仮想<strong id="lblPoolPriorM" style="color:var(--primary);">6</strong>戦 <input type="range" id="rngPoolPriorM" min="0" max="16" step="1" value="6" style="width:72px;"></label>
+          <label class="ctrl-item">最低試合数: <strong id="lblMinGames" style="color:var(--primary);">1</strong>戦 <input type="range" id="rngMinGames" min="1" max="20" step="1" value="1" style="width:70px;"></label>
         </div>
         <div id="tlPreviewWrap" style="margin-bottom:10px;"></div>
         <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
@@ -891,34 +852,6 @@
     <div style="font-size:10.5px; color:var(--text-muted); margin-top:7px;">Enter/矢印キーで連続移動できます</div>
   </div>
 
-  <!-- Variant Lab Popover -->
-  <div id="labPopover" class="popover" role="dialog" aria-label="派生勝率編集">
-    <div class="pop-head">
-      <span id="labPopTitle">派生勝率</span>
-      <button type="button" id="labPopCloseBtn" class="btn btn-xs">✕</button>
-    </div>
-    <div id="labPopBaseInfo" style="font-size:11px; color:var(--text-muted); margin-bottom:7px;"></div>
-    <div style="font-size:11px; font-weight:700; margin-bottom:4px;">ベースからの差分（Δ）</div>
-    <div class="quick-grid" style="margin-top:0; margin-bottom:7px;">
-      <button type="button" class="btn btn-xs" data-lab-delta="-15">-15</button>
-      <button type="button" class="btn btn-xs" data-lab-delta="-10">-10</button>
-      <button type="button" class="btn btn-xs" data-lab-delta="-5">-5</button>
-      <button type="button" class="btn btn-xs" data-lab-delta="5">+5</button>
-      <button type="button" class="btn btn-xs" data-lab-delta="10">+10</button>
-      <button type="button" class="btn btn-xs" data-lab-delta="15">+15</button>
-    </div>
-    <div style="display:flex; gap:4px; margin-bottom:7px;">
-      <input type="number" id="labPopDeltaInput" class="input" step="0.5" placeholder="Δ差分 (例: +5)" style="width:100%;">
-      <button type="button" id="labPopDeltaApply" class="btn btn-sm">Δ適用</button>
-    </div>
-    <div style="font-size:11px; font-weight:700; margin-bottom:4px;">または直接勝率で上書き（%）</div>
-    <div style="display:flex; gap:4px; margin-bottom:8px;">
-      <input type="number" id="labPopAbsInput" class="input" min="0" max="100" step="0.5" placeholder="0〜100" style="width:100%;">
-      <button type="button" id="labPopAbsApply" class="btn btn-primary btn-sm">上書き</button>
-    </div>
-    <button type="button" id="labPopInheritBtn" class="btn btn-xs btn-danger" style="width:100%;">親（ベース）を継承に戻す</button>
-  </div>
-
   <!-- Generic Modal -->
   <div id="modalBackdrop" class="modal-backdrop">
     <div class="modal-box" role="dialog" aria-modal="true">
@@ -966,6 +899,17 @@
     return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
   }
 
+  function calcNext15thInfo() {
+    const now = new Date();
+    const y = now.getFullYear(), m = now.getMonth(), d = now.getDate();
+    const today = new Date(y, m, d);
+    const target = d <= 15 ? new Date(y, m, 15) : new Date(y, m + 1, 15);
+    const rawDiff = Math.round((target - today) / 86400000);
+    const days = clamp(rawDiff === 0 ? 1 : rawDiff, 1, 20);
+    const label = `${target.getMonth() + 1}/${target.getDate()}`;
+    return { days, rawDiff, label, targetDate: target };
+  }
+
   function createEmptyEnvironment(name = '新規環境') {
     return {
       id: uid('env'),
@@ -974,7 +918,6 @@
       updatedAt: nowIso(),
       fields: [],
       decks: [],
-      variantsByDeck: {},
       pivot: {
         rowGroup: 'none',
         colGroup: 'none',
@@ -994,22 +937,19 @@
           { key: 'share', visible: true }
         ]
       },
-      rank: { matchups: {}, miscWR: {}, variantOverrides: {} },
-      tourney: { matchups: {}, miscWR: {}, variantOverrides: {} }
+      rank: { matchups: {}, miscWR: {}, pairGames: {}, miscGames: {} },
+      tourney: { matchups: {}, miscWR: {}, pairGames: {}, miscGames: {} }
     };
   }
 
   function createInitialAppState() {
     const env = createEmptyEnvironment('新規環境');
     return {
-      version: 9.0,
+      version: 9.1,
       activeEnvId: env.id,
       mode: 'rank', // 左=ランクマ（デフォルト）, 右=大会
       displayMode: 'both',
       detailTarget: '',
-      labParentId: '',
-      wfBaseId: '__base__',
-      wfTargetId: '__base__',
       environments: [env],
       trendRows: [],
       tlPool: [],
@@ -1019,7 +959,8 @@
         topN: 15,
         shareMode: 'ema',
         biasOn: true,
-        minGames: 3,
+        priorM: 6,
+        minGames: 1,
         target: 'overwrite'
       },
       lastSyncMeta: null,
@@ -1033,28 +974,29 @@
         calibBeta: 25
       },
       eqUI: {
+        daysHorizon: null, // null = 次の15日まで自動計算
+        lagL: 2.0,
+        eta: 3.0,
+        gamma: 0.12,
+        shareSigma: 4.0,
+        tableSort: 'robust20', // 'robust20' | 'curWR' | 'predWR' | 'counterWR' | 'predShare' | 'speedEff'
         beta: 25,
-        dynMode: 'qre',
-        qreT: 6,
         speedOn: false,
         miscBg: true,
-        initMode: 'current',
-        stepsT: 25,
-        lr: 0.25,
         mcSigma: 3.5,
-        mcResult: null,
         highlightIdx: null
       }
     };
   }
 
-  // v5.2 / v5.3 / 旧フォーマットからの安全なマイグレーション
+  // v5.2 / v5.3 / v8 / v9.0 からの安全なマイグレーション
   function normalizeStore(raw) {
     const src = (raw && typeof raw === 'object') ? raw : {};
     return {
       matchups: (src.matchups && typeof src.matchups === 'object') ? src.matchups : {},
       miscWR: (src.miscWR && typeof src.miscWR === 'object') ? src.miscWR : ((src.misc && typeof src.misc === 'object') ? src.misc : {}),
-      variantOverrides: (src.variantOverrides && typeof src.variantOverrides === 'object') ? src.variantOverrides : {}
+      pairGames: (src.pairGames && typeof src.pairGames === 'object') ? src.pairGames : {},
+      miscGames: (src.miscGames && typeof src.miscGames === 'object') ? src.miscGames : {}
     };
   }
 
@@ -1089,9 +1031,7 @@
     env.rank = normalizeStore(env.rank || env.asymmetric);
     env.tourney = normalizeStore(env.tourney || env.symmetric);
 
-    if (!env.variantsByDeck || typeof env.variantsByDeck !== 'object') {
-      env.variantsByDeck = (env.variants && typeof env.variants === 'object') ? env.variants : {};
-    }
+
 
     const p = (env.pivot && typeof env.pivot === 'object') ? env.pivot : {};
     const deckIds = new Set(env.decks.map(d => d.id));
@@ -1129,8 +1069,8 @@
     }
 
     env.pivot = {
-      rowGroup: p.rowGroup || 'none',
-      colGroup: p.colGroup || 'none',
+      rowGroup: (p.rowGroup && p.rowGroup !== 'variants') ? p.rowGroup : 'none',
+      colGroup: (p.colGroup && p.colGroup !== 'variants') ? p.colGroup : 'none',
       rowSort,
       rowSortDir: p.rowSortDir === 'asc' ? 'asc' : 'desc',
       rowSortVsId,
@@ -1179,7 +1119,7 @@
       speed: Number.isFinite(Number(d.speed)) ? clamp(round1(Number(d.speed)), 0.2, 5.0) : 1.0,
       values: {}
     }));
-    env[modeKey] = { matchups, miscWR, variantOverrides: {} };
+    env[modeKey] = { matchups, miscWR, pairGames: {}, miscGames: {} };
     return normalizeEnv(env);
   }
 
@@ -1204,14 +1144,11 @@
     if (mode !== 'rank' && mode !== 'tourney') mode = 'rank';
 
     return {
-      version: 9.0,
+      version: 9.1,
       activeEnvId,
       mode,
       displayMode: ['both', 'percent', 'label'].includes(parsed.displayMode) ? parsed.displayMode : 'both',
       detailTarget: typeof parsed.detailTarget === 'string' ? parsed.detailTarget : '',
-      labParentId: typeof parsed.labParentId === 'string' ? parsed.labParentId : '',
-      wfBaseId: typeof parsed.wfBaseId === 'string' ? parsed.wfBaseId : '__base__',
-      wfTargetId: typeof parsed.wfTargetId === 'string' ? parsed.wfTargetId : '__base__',
       environments,
       trendRows: Array.isArray(parsed.trendRows) ? parsed.trendRows : [],
       tlPool: Array.isArray(parsed.tlPool) ? parsed.tlPool : [],
@@ -1219,7 +1156,7 @@
       syncCfg: { ...def.syncCfg, ...(parsed.syncCfg && typeof parsed.syncCfg === 'object' ? parsed.syncCfg : {}) },
       lastSyncMeta: parsed.lastSyncMeta && typeof parsed.lastSyncMeta === 'object' ? parsed.lastSyncMeta : null,
       trendUI: { ...def.trendUI, ...(parsed.trendUI && typeof parsed.trendUI === 'object' ? parsed.trendUI : {}) },
-      eqUI: { ...def.eqUI, ...(parsed.eqUI && typeof parsed.eqUI === 'object' ? parsed.eqUI : {}), mcResult: null }
+      eqUI: { ...def.eqUI, ...(parsed.eqUI && typeof parsed.eqUI === 'object' ? parsed.eqUI : {}) }
     };
   }
 
@@ -1245,10 +1182,8 @@
   let appState = loadAppState();
   let activeView = 'matrix';
   let editingCell = null;
-  let editingLabCell = null;
   let undoStack = [];
   let redoStack = [];
-  let simDeltas = {};
 
   function getActiveEnv() {
     let env = appState.environments.find(e => e.id === appState.activeEnvId);
@@ -1271,9 +1206,6 @@
       mode: appState.mode,
       displayMode: appState.displayMode,
       detailTarget: appState.detailTarget,
-      labParentId: appState.labParentId,
-      wfBaseId: appState.wfBaseId,
-      wfTargetId: appState.wfTargetId,
       environments: appState.environments
     });
   }
@@ -1286,7 +1218,7 @@
       syncCfg: appState.syncCfg,
       lastSyncMeta: appState.lastSyncMeta,
       trendUI: appState.trendUI,
-      eqUI: { ...appState.eqUI, mcResult: null }
+      eqUI: { ...appState.eqUI }
     };
     const merged = normalizeAppState(core);
     appState = { ...merged, ...keep };
@@ -1399,98 +1331,24 @@
   }
 
   function calcExpectedWR(env, mode, deckId, customShares = null) {
-    const s = customShares ? { miscShare: customShares.__misc__, isOver: false } : getShareSummary(env);
+    const s = customShares ? { miscShare: customShares.__misc__ || 0, isOver: false } : getShareSummary(env);
     if (s.isOver) return { error: true, expectedWR: null, coverage: 0 };
-    let num = 0, den = 0;
+    let num = 0, totalSh = 0, covered = 0;
     for (const opp of env.decks) {
       const sh = customShares ? (customShares[opp.id] || 0) : (Number(opp.share) || 0);
       if (sh <= 0) continue;
       const w = getMatchupVal(env, mode, deckId, opp.id);
-      if (w !== null) { num += sh * w; den += sh; }
+      totalSh += sh;
+      if (w !== null) { num += sh * w; covered += sh; }
+      else { num += sh * 50; }
     }
     if (s.miscShare > 0) {
       const wMisc = getMiscWR(env, mode, deckId);
-      if (wMisc !== null) { num += s.miscShare * wMisc; den += s.miscShare; }
+      totalSh += s.miscShare;
+      if (wMisc !== null) { num += s.miscShare * wMisc; covered += s.miscShare; }
+      else { num += s.miscShare * 50; }
     }
-    return { error: false, expectedWR: den > 0 ? round2(num / den) : null, coverage: round1(den) };
-  }
-
-  function getVariantEffectiveWR(env, mode, parentId, variantId, oppKey) {
-    const store = getStore(env, mode);
-    const isMisc = oppKey === '__misc__';
-    const baseWR = isMisc ? getMiscWR(env, mode, parentId) : getMatchupVal(env, mode, parentId, oppKey);
-    const ov = store.variantOverrides?.[variantId]?.[oppKey];
-    if (!ov) return { value: baseWR, isOverride: false, delta: 0, baseWR };
-    if (ov.type === 'abs') {
-      const val = round1(Math.max(0, Math.min(100, Number(ov.value))));
-      return { value: val, isOverride: true, delta: baseWR !== null ? round1(val - baseWR) : null, baseWR };
-    }
-    const d = round1(Number(ov.value));
-    const val = baseWR !== null ? round1(Math.max(0, Math.min(100, baseWR + d))) : null;
-    return { value: val, isOverride: true, delta: d, baseWR };
-  }
-
-  function calcVariantExpectedWR(env, mode, parentId, variantId, customShares = null) {
-    const s = customShares ? { miscShare: customShares.__misc__, isOver: false } : getShareSummary(env);
-    if (s.isOver) return { error: true, expectedWR: null, coverage: 0 };
-    let num = 0, den = 0;
-    for (const opp of env.decks) {
-      const sh = customShares ? (customShares[opp.id] || 0) : (Number(opp.share) || 0);
-      if (sh <= 0) continue;
-      const eff = getVariantEffectiveWR(env, mode, parentId, variantId, opp.id);
-      if (eff.value !== null) { num += sh * eff.value; den += sh; }
-    }
-    if (s.miscShare > 0) {
-      const effM = getVariantEffectiveWR(env, mode, parentId, variantId, '__misc__');
-      if (effM.value !== null) { num += s.miscShare * effM.value; den += s.miscShare; }
-    }
-    return { error: false, expectedWR: den > 0 ? round2(num / den) : null, coverage: round1(den) };
-  }
-
-  function getVariantRatioSummary(env, parentId) {
-    const list = env.variantsByDeck?.[parentId] || [];
-    let sum = 0;
-    for (const v of list) { const r = Number(v.ratio); if (Number.isFinite(r) && r > 0) sum += r; }
-    const totalRatio = round1(sum);
-    const isOver = totalRatio > 100;
-    return { totalRatio, baseRatio: isOver ? 0 : round1(Math.max(0, 100 - totalRatio)), isOver, overBy: isOver ? round1(totalRatio - 100) : 0 };
-  }
-
-  function getMixEffectiveWR(env, mode, parentId, oppKey) {
-    const { baseRatio, isOver } = getVariantRatioSummary(env, parentId);
-    if (isOver) return null;
-    const list = env.variantsByDeck?.[parentId] || [];
-    let num = 0, den = 0;
-    for (const v of list) {
-      const r = Number(v.ratio) || 0;
-      if (r <= 0) continue;
-      const eff = getVariantEffectiveWR(env, mode, parentId, v.id, oppKey);
-      if (eff.value !== null) { num += r * eff.value; den += r; }
-    }
-    if (baseRatio > 0) {
-      const baseWR = oppKey === '__misc__' ? getMiscWR(env, mode, parentId) : getMatchupVal(env, mode, parentId, oppKey);
-      if (baseWR !== null) { num += baseRatio * baseWR; den += baseRatio; }
-    }
-    return den > 0 ? round1(num / den) : null;
-  }
-
-  function calcMixExpectedWR(env, mode, parentId, customShares = null) {
-    const rInfo = getVariantRatioSummary(env, parentId);
-    if (rInfo.isOver) return { error: true, reason: 'ratio', expectedWR: null, coverage: 0 };
-    const s = customShares ? { miscShare: customShares.__misc__, isOver: false } : getShareSummary(env);
-    if (s.isOver) return { error: true, reason: 'share', expectedWR: null, coverage: 0 };
-    let num = 0, den = 0;
-    for (const opp of env.decks) {
-      const sh = customShares ? (customShares[opp.id] || 0) : (Number(opp.share) || 0);
-      if (sh <= 0) continue;
-      const w = getMixEffectiveWR(env, mode, parentId, opp.id);
-      if (w !== null) { num += sh * w; den += sh; }
-    }
-    if (s.miscShare > 0) {
-      const wm = getMixEffectiveWR(env, mode, parentId, '__misc__');
-      if (wm !== null) { num += s.miscShare * wm; den += s.miscShare; }
-    }
-    return { error: false, expectedWR: den > 0 ? round2(num / den) : null, coverage: round1(den) };
+    return { error: false, expectedWR: totalSh > 0 ? round2(num / totalSh) : 50, coverage: round1(covered) };
   }
 
   function getLabel(val) {
@@ -1591,17 +1449,7 @@
     const p = env.pivot;
     const sorted = sortDecksBy(env, p.rowSort, p.rowSortDir, p.rowOrder, p.rowSortVsId);
     const rows = [];
-    if (p.rowGroup === 'none') {
-      sorted.forEach(d => rows.push({ type: 'deck', deck: d }));
-    } else if (p.rowGroup === 'variants') {
-      sorted.forEach(d => {
-        const vars = env.variantsByDeck?.[d.id] || [];
-        const hasVars = vars.length > 0;
-        const collapsed = !!p.collapsedRowGroups[`var_${d.id}`];
-        rows.push({ type: 'deck', deck: d, hasVars, collapsed });
-        if (hasVars && !collapsed) vars.forEach(v => rows.push({ type: 'variant', parent: d, variant: v }));
-      });
-    } else if (p.rowGroup.startsWith('field:')) {
+    if (p.rowGroup.startsWith('field:')) {
       const fid = p.rowGroup.slice(6);
       const field = env.fields.find(f => f.id === fid);
       const groupsMap = new Map();
@@ -1617,6 +1465,8 @@
         rows.push({ type: 'group', groupKey: gKey, groupName: gName, decks: gDecks, collapsed });
         if (!collapsed) gDecks.forEach(d => rows.push({ type: 'deck', deck: d, inGroup: gKey }));
       }
+    } else {
+      sorted.forEach(d => rows.push({ type: 'deck', deck: d }));
     }
     return rows;
   }
@@ -1627,31 +1477,11 @@
       ? sortDecksBy(env, p.rowSort, p.rowSortDir, p.rowOrder, p.rowSortVsId)
       : sortDecksBy(env, p.colSort, p.colSortDir, p.colOrder, p.colSortVsId);
 
-    const hasGroupHeader = p.colGroup !== 'none';
+    const hasGroupHeader = p.colGroup.startsWith('field:');
     const topGroups = [];
     const leafCols = [];
 
-    if (p.colGroup === 'none') {
-      sorted.forEach(d => leafCols.push({ type: 'deck', deck: d }));
-    } else if (p.colGroup === 'variants') {
-      sorted.forEach(d => {
-        const vars = env.variantsByDeck?.[d.id] || [];
-        const hasVars = vars.length > 0;
-        const gKey = `cvar_${d.id}`;
-        const collapsed = !!p.collapsedColGroups[gKey];
-        if (!hasVars || collapsed) {
-          topGroups.push({ groupKey: gKey, label: d.name, sub: `${d.share ?? 0}%`, colspan: 1, collapsible: hasVars, collapsed });
-          leafCols.push({ type: 'deck', deck: d });
-        } else {
-          const rInfo = getVariantRatioSummary(env, d.id);
-          const children = [];
-          if (rInfo.baseRatio > 0) children.push({ type: 'colBase', parent: d, ratio: rInfo.baseRatio });
-          vars.forEach(v => children.push({ type: 'colVariant', parent: d, variant: v }));
-          topGroups.push({ groupKey: gKey, label: d.name, sub: `${d.share ?? 0}%`, colspan: children.length, collapsible: true, collapsed: false });
-          children.forEach(ch => leafCols.push(ch));
-        }
-      });
-    } else if (p.colGroup.startsWith('field:')) {
+    if (hasGroupHeader) {
       const fid = p.colGroup.slice(6);
       const field = env.fields.find(f => f.id === fid);
       const groupsMap = new Map();
@@ -1673,6 +1503,8 @@
           gDecks.forEach(d => leafCols.push({ type: 'deck', deck: d }));
         }
       }
+    } else {
+      sorted.forEach(d => leafCols.push({ type: 'deck', deck: d }));
     }
     return { hasGroupHeader, topGroups, leafCols };
   }
@@ -1683,8 +1515,10 @@
       const rs = Number(r.share) > 0 ? Number(r.share) : 1;
       for (const c of colDecks) {
         const cs = Number(c.share) > 0 ? Number(c.share) : 1;
-        const w = getMatchupVal(env, mode, r.id, c.id);
-        if (w !== null) { const weight = rs * cs; num += w * weight; den += weight; }
+        const raw = getMatchupVal(env, mode, r.id, c.id);
+        const w = raw !== null ? raw : 50;
+        const weight = rs * cs;
+        num += w * weight; den += weight;
       }
     }
     return den > 0 ? round1(num / den) : null;
@@ -1702,40 +1536,12 @@
           rowId: rId, colId: colItem.deck.id
         };
       }
-      if (colItem.type === 'colBase') {
-        const isLockedMirror = rId === colItem.parent.id && mode === 'tourney';
-        return { val: getMatchupVal(env, mode, rId, colItem.parent.id), isLockedMirror, editable: false, agg: true };
-      }
-      if (colItem.type === 'colVariant') {
-        const oppEff = getVariantEffectiveWR(env, mode, colItem.parent.id, colItem.variant.id, rId);
-        return { val: oppEff.value !== null ? round1(100 - oppEff.value) : null, isLockedMirror: false, editable: false, agg: true };
-      }
       if (colItem.type === 'colGroupAgg') {
         return { val: weightedAvgMatchup(env, mode, [rowItem.deck], colItem.decks), isLockedMirror: false, editable: false, agg: true };
       }
     }
-    if (rowItem.type === 'variant') {
-      const pId = rowItem.parent.id, vId = rowItem.variant.id;
-      if (colItem.type === 'deck') {
-        const eff = getVariantEffectiveWR(env, mode, pId, vId, colItem.deck.id);
-        return { val: eff.value, isOverride: eff.isOverride, delta: eff.delta, isLockedMirror: false, editable: true, editKind: 'variant', parentId: pId, variantId: vId, oppKey: colItem.deck.id };
-      }
-      if (colItem.type === 'colBase' || colItem.type === 'colVariant') {
-        const eff = getVariantEffectiveWR(env, mode, pId, vId, colItem.parent.id);
-        return { val: eff.value, isLockedMirror: false, editable: false, agg: true };
-      }
-      if (colItem.type === 'colGroupAgg') {
-        let num = 0, den = 0;
-        for (const opp of colItem.decks) {
-          const w = getVariantEffectiveWR(env, mode, pId, vId, opp.id).value;
-          const sh = Number(opp.share) || 0.001;
-          if (w !== null) { num += w * sh; den += sh; }
-        }
-        return { val: den > 0 ? round1(num / den) : null, isLockedMirror: false, editable: false, agg: true };
-      }
-    }
     if (rowItem.type === 'group') {
-      const targetDecks = colItem.type === 'deck' ? [colItem.deck] : (colItem.type === 'colGroupAgg' ? colItem.decks : [colItem.parent]);
+      const targetDecks = colItem.type === 'deck' ? [colItem.deck] : colItem.decks;
       return { val: weightedAvgMatchup(env, mode, rowItem.decks, targetDecks), isLockedMirror: false, editable: false, agg: true };
     }
     return { val: null, isLockedMirror: false, editable: false };
@@ -1778,7 +1584,7 @@
      ===================================================================== */
   function formatCellInner(val, isLockedMirror, delta = null) {
     if (isLockedMirror) return `<span class="mu-main">M</span><span class="mu-sub">50%</span>`;
-    if (val === null) return `<span class="mu-main">?</span>`;
+    if (val === null) return `<span class="mu-main" style="font-size:10.5px; font-weight:600;">未入力</span>`;
     const lbl = getLabel(val);
     const dStr = (delta !== null && delta !== 0) ? ` (${delta > 0 ? '+' : ''}${delta})` : '';
     if (appState.displayMode === 'percent') return `<span class="mu-main">${val}%</span>${dStr ? `<span class="mu-sub">${dStr}</span>` : ''}`;
@@ -1790,7 +1596,6 @@
     const p = env.pivot;
     const groupOpts = [
       { v: 'none', t: 'なし' },
-      { v: 'variants', t: '派生を展開（親子グループ）' },
       ...env.fields.map(f => ({ v: `field:${f.id}`, t: `項目: ${f.name}` }))
     ];
     const gHtml = groupOpts.map(o => `<option value="${escapeHtml(o.v)}">${escapeHtml(o.t)}</option>`).join('');
@@ -1875,8 +1680,8 @@
     const { miscShare, isOver } = getShareSummary(env);
 
     document.getElementById('modeHintText').textContent = isRank
-      ? '【ランクマ】行＝自分・列＝相手で独立入力（ミラーも編集可）'
-      : '【大会】対称モード：(A, B)=x% 入力で (B, A)=(100-x)% 自動反転';
+      ? '【ランクマ】行＝自分・列＝相手で独立入力（未入力は内部50.0%計算）'
+      : '【大会】対称モード：(A, B)=x% 入力で (B, A)=(100-x)% 自動反転（未入力は内部50.0%計算）';
     document.getElementById('btnCopyTourneyToRank').style.display = isRank ? 'inline-flex' : 'none';
     document.getElementById('displayModeSelect').value = appState.displayMode;
     renderPivotControls(env);
@@ -1907,12 +1712,10 @@
         const btn = g.collapsible ? `<button type="button" class="toggle-btn" data-toggle-col="${escapeHtml(g.groupKey)}" style="margin-right:4px;">${g.collapsed ? '▶' : '▼'}</button>` : '';
         thead += `<th colspan="${g.colspan}">${btn}${escapeHtml(g.label)} <span style="font-weight:500;">(${escapeHtml(g.sub)})</span></th>`;
       });
-      if (showMisc) thead += `<th class="sticky-right col-header-misc"${rowSpanAttr}>対雑多<br><span style="font-weight:500;">(残${isOver ? '超過' : miscShare + '%'})</span></th>`;
+      if (showMisc) thead += `<th class="col-header-misc"${rowSpanAttr}>対雑多<br><span style="font-weight:500;">(残${isOver ? '超過' : miscShare + '%'})</span></th>`;
       thead += '</tr><tr class="col-sub-row">';
       leafCols.forEach(c => {
         if (c.type === 'deck') thead += `<th class="col-header-deck" draggable="true" data-dnd-col="${escapeHtml(c.deck.id)}"><span class="drag-handle">⠿</span> ${escapeHtml(c.deck.name)}</th>`;
-        else if (c.type === 'colBase') thead += `<th class="col-header-deck">ベース<br><span style="font-weight:500;">(${c.ratio}%)</span></th>`;
-        else if (c.type === 'colVariant') thead += `<th class="col-header-deck">${escapeHtml(c.variant.name)}<br><span style="font-weight:500;">(${c.variant.ratio ?? 0}%)</span></th>`;
         else thead += `<th class="col-header-deck">グループ計</th>`;
       });
       thead += '</tr>';
@@ -1928,7 +1731,7 @@
       leafCols.forEach(c => {
         thead += `<th class="col-header-deck" draggable="true" data-dnd-col="${escapeHtml(c.deck.id)}"><span class="drag-handle">⠿</span> ${escapeHtml(c.deck.name)}</th>`;
       });
-      if (showMisc) thead += `<th class="sticky-right col-header-misc">対雑多<br><span style="font-weight:500;">(残${isOver ? '超過' : miscShare + '%'})</span></th>`;
+      if (showMisc) thead += `<th class="col-header-misc">対雑多<br><span style="font-weight:500;">(残${isOver ? '超過' : miscShare + '%'})</span></th>`;
       thead += '</tr>';
     }
     thead += '</thead>';
@@ -1938,7 +1741,6 @@
       if (sc.key === 'expectedWR') {
         let info;
         if (rowItem.type === 'deck') info = calcExpectedWR(env, mode, rowItem.deck.id);
-        else if (rowItem.type === 'variant') info = calcVariantExpectedWR(env, mode, rowItem.parent.id, rowItem.variant.id);
         else {
           if (isOver) info = { error: true };
           else {
@@ -1953,22 +1755,11 @@
         }
         if (info.error) return `<td class="stat-col wr-col wr-err ${stickyCls}">ERR</td>`;
         if (info.expectedWR === null) return `<td class="stat-col wr-col ${stickyCls}">-</td>`;
-        let sub = info.coverage !== null ? `<span class="wr-sub">網羅${info.coverage}%</span>` : `<span class="wr-sub">平均</span>`;
-        if (rowItem.type === 'variant') {
-          const pInfo = calcExpectedWR(env, mode, rowItem.parent.id);
-          if (!pInfo.error && pInfo.expectedWR !== null) {
-            const diff = round2(info.expectedWR - pInfo.expectedWR);
-            sub = `<span class="wr-sub ${diff >= 0 ? 'delta-pos' : 'delta-neg'}">(${diff >= 0 ? '+' : ''}${diff.toFixed(1)}%)</span>`;
-          }
-        }
+        const sub = info.coverage !== null ? `<span class="wr-sub">網羅${info.coverage}%</span>` : `<span class="wr-sub">平均</span>`;
         return `<td class="stat-col wr-col ${stickyCls}">${info.expectedWR.toFixed(1)}%${sub}</td>`;
       }
       if (sc.key === 'share') {
         if (rowItem.type === 'deck') return `<td class="stat-col ${stickyCls}">${Number(rowItem.deck.share || 0)}%</td>`;
-        if (rowItem.type === 'variant') {
-          const effS = round1((Number(rowItem.parent.share || 0) * Number(rowItem.variant.ratio || 0)) / 100);
-          return `<td class="stat-col ${stickyCls}">${effS}%<span class="wr-sub">(${rowItem.variant.ratio ?? 0}%)</span></td>`;
-        }
         const sumS = round1(rowItem.decks.reduce((s, x) => s + (Number(x.share) || 0), 0));
         return `<td class="stat-col ${stickyCls}">${sumS}%</td>`;
       }
@@ -1984,36 +1775,29 @@
     const renderMiscCell = (rowItem) => {
       if (rowItem.type === 'deck') {
         const v = getMiscWR(env, mode, rowItem.deck.id);
-        return `<td class="mu-cell sticky-right ${getHeatmapClass(v, false)}" data-row="${escapeHtml(rowItem.deck.id)}" data-misc="1">${formatCellInner(v, false)}</td>`;
-      }
-      if (rowItem.type === 'variant') {
-        const eff = getVariantEffectiveWR(env, mode, rowItem.parent.id, rowItem.variant.id, '__misc__');
-        return `<td class="mu-cell sticky-right ${getHeatmapClass(eff.value, false)} ${eff.isOverride ? '' : 'inherited-cell'}" data-var-parent="${escapeHtml(rowItem.parent.id)}" data-var-id="${escapeHtml(rowItem.variant.id)}" data-var-opp="__misc__">${formatCellInner(eff.value, false, eff.isOverride ? eff.delta : null)}</td>`;
+        return `<td class="mu-cell misc-cell-sep ${getHeatmapClass(v, false)}" data-row="${escapeHtml(rowItem.deck.id)}" data-misc="1">${formatCellInner(v, false)}</td>`;
       }
       let num = 0, den = 0;
       for (const d of rowItem.decks) {
-        const v = getMiscWR(env, mode, d.id);
+        const raw = getMiscWR(env, mode, d.id);
+        const v = raw !== null ? raw : 50;
         const sh = Number(d.share) > 0 ? Number(d.share) : 1;
-        if (v !== null) { num += v * sh; den += sh; }
+        num += v * sh; den += sh;
       }
       const avg = den > 0 ? round1(num / den) : null;
-      return `<td class="mu-cell sticky-right agg-cell ${getHeatmapClass(avg, false)}">${formatCellInner(avg, false)}</td>`;
+      return `<td class="mu-cell misc-cell-sep agg-cell ${getHeatmapClass(avg, false)}">${formatCellInner(avg, false)}</td>`;
     };
 
     let tbody = '<tbody>';
     for (const rItem of pivotRows) {
       let trCls = '', trAttr = '';
       if (rItem.type === 'group') trCls = 'row-group-header';
-      else if (rItem.type === 'variant') trCls = 'row-variant-child';
       else if (rItem.type === 'deck') trAttr = ` draggable="true" data-dnd-row="${escapeHtml(rItem.deck.id)}"`;
 
       tbody += `<tr class="${trCls}"${trAttr}>`;
       const lastDeckSticky = leftSumCols.length === 0 ? 'sticky-left-last' : '';
       if (rItem.type === 'deck') {
-        const tBtn = rItem.hasVars ? `<button type="button" class="toggle-btn" data-toggle-row="var_${escapeHtml(rItem.deck.id)}">${rItem.collapsed ? '▶' : '▼'}</button>` : '';
-        tbody += `<th class="sticky-left deck-col-cell ${lastDeckSticky}"><div class="deck-name-wrap"><span class="drag-handle">⠿</span>${tBtn}<span class="deck-name-text" title="${escapeHtml(rItem.deck.name)}">${escapeHtml(rItem.deck.name)}</span></div></th>`;
-      } else if (rItem.type === 'variant') {
-        tbody += `<th class="sticky-left deck-col-cell ${lastDeckSticky}"><div class="deck-name-wrap"><span style="color:var(--text-muted);">└</span><span class="deck-name-text">${escapeHtml(rItem.variant.name)}</span><span class="variant-badge">${rItem.variant.ratio ?? 0}%</span></div></th>`;
+        tbody += `<th class="sticky-left deck-col-cell ${lastDeckSticky}"><div class="deck-name-wrap"><span class="drag-handle">⠿</span><span class="deck-name-text" title="${escapeHtml(rItem.deck.name)}">${escapeHtml(rItem.deck.name)}</span></div></th>`;
       } else {
         tbody += `<th class="sticky-left deck-col-cell ${lastDeckSticky}"><div class="deck-name-wrap"><button type="button" class="toggle-btn" data-toggle-row="${escapeHtml(rItem.groupKey)}">${rItem.collapsed ? '▶' : '▼'}</button><span class="deck-name-text">${escapeHtml(rItem.groupName)} (${rItem.decks.length})</span></div></th>`;
       }
@@ -2023,14 +1807,9 @@
       for (const cItem of leafCols) {
         const res = evalPivotCell(env, mode, rItem, cItem);
         const hm = getHeatmapClass(res.val, res.isLockedMirror);
-        const extraCls = [
-          !res.editable ? (res.agg ? 'agg-cell' : 'locked-cell') : '',
-          (res.editKind === 'variant' && !res.isOverride) ? 'inherited-cell' : ''
-        ].filter(Boolean).join(' ');
-        let dataAttrs = '';
-        if (res.editable && res.editKind === 'matrix') dataAttrs = ` data-row="${escapeHtml(res.rowId)}" data-col="${escapeHtml(res.colId)}"`;
-        else if (res.editable && res.editKind === 'variant') dataAttrs = ` data-var-parent="${escapeHtml(res.parentId)}" data-var-id="${escapeHtml(res.variantId)}" data-var-opp="${escapeHtml(res.oppKey)}"`;
-        tbody += `<td class="mu-cell ${hm} ${extraCls}"${dataAttrs}>${formatCellInner(res.val, res.isLockedMirror, res.isOverride ? res.delta : null)}</td>`;
+        const extraCls = !res.editable ? (res.agg ? 'agg-cell' : 'locked-cell') : '';
+        const dataAttrs = (res.editable && res.editKind === 'matrix') ? ` data-row="${escapeHtml(res.rowId)}" data-col="${escapeHtml(res.colId)}"` : '';
+        tbody += `<td class="mu-cell ${hm} ${extraCls}"${dataAttrs}>${formatCellInner(res.val, res.isLockedMirror)}</td>`;
       }
 
       if (showMisc) tbody += renderMiscCell(rItem);
@@ -2060,40 +1839,40 @@
   /* =====================================================================
      7. UI描画：VIEW 2 単体デッキ分析（閲覧専用・階段状面積チャート）
      ===================================================================== */
-  function buildDetailData(env, mode, targetKey) {
+  function buildDetailData(env, mode, targetId) {
     const { miscShare, isOver } = getShareSummary(env);
-    const isVar = targetKey.startsWith('var:');
-    let parentId, varId = null, targetLabel = '';
-    if (isVar) {
-      const parts = targetKey.split(':');
-      parentId = parts[1]; varId = parts[2];
-      const p = env.decks.find(d => d.id === parentId);
-      const v = (env.variantsByDeck?.[parentId] || []).find(x => x.id === varId);
-      targetLabel = p && v ? `${p.name}【${v.name}】` : '';
-    } else {
-      parentId = targetKey;
-      const p = env.decks.find(d => d.id === parentId);
-      targetLabel = p ? p.name : '';
-    }
-
-    const expInfo = isVar ? calcVariantExpectedWR(env, mode, parentId, varId) : calcExpectedWR(env, mode, parentId);
+    const p = env.decks.find(d => d.id === targetId);
+    const targetLabel = p ? p.name : '';
+    const expInfo = calcExpectedWR(env, mode, targetId);
     const rows = [];
     for (const opp of env.decks) {
-      const isMirror = !isVar && opp.id === parentId;
-      const wr = isVar ? getVariantEffectiveWR(env, mode, parentId, varId, opp.id).value : getMatchupVal(env, mode, parentId, opp.id);
-      rows.push({ id: opp.id, name: isMirror ? `${opp.name} (M)` : opp.name, share: Number(opp.share) || 0, wr, isMirror, isMisc: false });
+      const isMirror = opp.id === targetId;
+      const wr = getMatchupVal(env, mode, targetId, opp.id);
+      rows.push({ id: opp.id, name: isMirror ? `${opp.name} (M)` : opp.name, share: Number(opp.share) || 0, wr, effWR: wr !== null ? wr : 50, isMirror, isMisc: false });
     }
     if (!isOver && miscShare > 0) {
-      const mWR = isVar ? getVariantEffectiveWR(env, mode, parentId, varId, '__misc__').value : getMiscWR(env, mode, parentId);
-      rows.push({ id: '__misc__', name: '雑多対面', share: miscShare, wr: mWR, isMirror: false, isMisc: true });
+      const mWR = getMiscWR(env, mode, targetId);
+      rows.push({ id: '__misc__', name: '雑多対面', share: miscShare, wr: mWR, effWR: mWR !== null ? mWR : 50, isMirror: false, isMisc: true });
     }
 
-    const activeEntered = rows.filter(r => r.share > 0 && r.wr !== null).sort((a, b) => b.wr - a.wr || b.share - a.share);
-    const activeMissing = rows.filter(r => r.share > 0 && r.wr === null).sort((a, b) => b.share - a.share);
-    const zeroShare = rows.filter(r => r.share <= 0).sort((a, b) => (b.wr ?? -1) - (a.wr ?? -1));
+    // 「雑多対面」は入力済・未入力それぞれの中で常に最下部固定
+    const entNorm = rows.filter(r => r.share > 0 && r.wr !== null && !r.isMisc).sort((a, b) => b.wr - a.wr || b.share - a.share);
+    const entMisc = rows.filter(r => r.share > 0 && r.wr !== null && r.isMisc);
+    const misNorm = rows.filter(r => r.share > 0 && r.wr === null && !r.isMisc).sort((a, b) => b.share - a.share);
+    const misMisc = rows.filter(r => r.share > 0 && r.wr === null && r.isMisc);
+    const zNorm = rows.filter(r => r.share <= 0 && !r.isMisc).sort((a, b) => (b.wr ?? -1) - (a.wr ?? -1));
+    const zMisc = rows.filter(r => r.share <= 0 && r.isMisc);
 
+    const activeEntered = [...entNorm, ...entMisc];
+    const activeMissing = [...misNorm, ...misMisc];
+    const zeroShare = [...zNorm, ...zMisc];
+
+    // 未入力は内部50.0%（五分帯）として算入
     const favShare = round1(activeEntered.filter(r => r.wr >= 55).reduce((s, r) => s + r.share, 0));
-    const evenShare = round1(activeEntered.filter(r => r.wr >= 46 && r.wr < 55).reduce((s, r) => s + r.share, 0));
+    const evenShare = round1(
+      activeEntered.filter(r => r.wr >= 46 && r.wr < 55).reduce((s, r) => s + r.share, 0) +
+      activeMissing.reduce((s, r) => s + r.share, 0)
+    );
     const unfavShare = round1(activeEntered.filter(r => r.wr < 46).reduce((s, r) => s + r.share, 0));
 
     let topPos = null, topNeg = null;
@@ -2119,11 +1898,7 @@
       return;
     }
 
-    const options = [];
-    env.decks.forEach(d => {
-      options.push({ v: d.id, t: d.name });
-      (env.variantsByDeck?.[d.id] || []).forEach(v => options.push({ v: `var:${d.id}:${v.id}`, t: `　└ ${d.name}【${v.name}】` }));
-    });
+    const options = env.decks.map(d => ({ v: d.id, t: d.name }));
     sel.innerHTML = options.map(o => `<option value="${escapeHtml(o.v)}">${escapeHtml(o.t)}</option>`).join('');
     if (!options.some(o => o.v === appState.detailTarget)) appState.detailTarget = options[0].v;
     sel.value = appState.detailTarget;
@@ -2139,7 +1914,6 @@
       const bands = [...activeEntered, ...activeMissing];
       const svgW = 620, padL = 36, padR = 16, padT = 52, padB = 26, plotW = svgW - padL - padR, plotH = Math.max(360, bands.length * 25), svgH = padT + plotH + padB;
       const totalBandShare = bands.reduce((s, b) => s + b.share, 0) || 100;
-      const cov = expInfo.coverage || 100;
 
       let svg = `<svg viewBox="0 0 ${svgW} ${svgH}" xmlns="http://www.w3.org/2000/svg">
         <defs><pattern id="diagHatch" width="8" height="8" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
@@ -2161,14 +1935,18 @@
       bands.forEach(b => {
         const bh = (plotH * b.share) / totalBandShare;
         const isMissing = b.wr === null;
-        const barW = isMissing ? plotW : (plotW * b.wr) / 100;
+        const barW = (plotW * b.effWR) / 100;
         const col = getHeatmapHex(b.wr, false);
-        const contrib = !isMissing && cov > 0 ? round2((b.wr * b.share) / 100) : null;
-        const vs50 = !isMissing && cov > 0 ? round2(((b.wr - 50) * b.share) / 100) : null;
+        const contrib = round2((b.effWR * b.share) / 100);
+        const vs50 = round2(((b.effWR - 50) * b.share) / 100);
 
-        svg += `<g class="area-band" data-tip-name="${escapeHtml(b.name)}" data-tip-share="${b.share}" data-tip-wr="${isMissing ? '' : b.wr}" data-tip-contrib="${contrib ?? ''}" data-tip-vs50="${vs50 ?? ''}">`;
+        svg += `<g class="area-band" data-tip-name="${escapeHtml(b.name)}" data-tip-share="${b.share}" data-tip-wr="${isMissing ? '' : b.wr}" data-tip-contrib="${contrib}" data-tip-vs50="${vs50}">`;
         svg += `<rect x="${padL}" y="${curY}" width="${plotW}" height="${bh}" fill="${isMissing ? 'url(#diagHatch)' : 'transparent'}" stroke="#e2e8f0" stroke-width="0.8"/>`;
-        if (!isMissing) svg += `<rect x="${padL}" y="${curY}" width="${barW}" height="${bh}" fill="${col.bg}" stroke="#ffffff" stroke-width="0.8"/>`;
+        if (!isMissing) {
+          svg += `<rect x="${padL}" y="${curY}" width="${barW}" height="${bh}" fill="${col.bg}" stroke="#ffffff" stroke-width="0.8"/>`;
+        } else {
+          svg += `<rect x="${padL}" y="${curY}" width="${plotW * 0.5}" height="${bh}" fill="rgba(148,163,184,0.20)" stroke="none"/>`;
+        }
         if (bh >= 13) {
           const txt = isMissing ? `${b.name} (${b.share}%) 未入力` : `${b.name}  ${b.share}% / ${b.wr}%`;
           const cy = curY + bh / 2 + 3.5;
@@ -2189,10 +1967,8 @@
         const pillW = Math.max(106, pillText.length * 9.5 + 16);
         const pillX = clamp(xExp - pillW / 2, padL, svgW - padR - pillW);
         svg += `<line x1="${xExp}" y1="28" x2="${xExp}" y2="${padT + plotH}" stroke="#2563eb" stroke-width="2.2" pointer-events="none"/>`;
-        // 50%ラベル（下段・白背景チップで青線との重なりを回避）
         svg += `<rect x="${x50 - 16}" y="${padT - 18}" width="32" height="14" rx="4" fill="rgba(255,255,255,0.96)" pointer-events="none"/>
           <text x="${x50}" y="${padT - 7.5}" text-anchor="middle" font-size="10" font-weight="700" fill="#64748b" pointer-events="none">50%</text>`;
-        // 総合勝率バッジ（上段 y=6..28、50%チップと縦方向に6px余白）
         svg += `<rect x="${pillX}" y="6" width="${pillW}" height="22" rx="11" fill="#eff6ff" stroke="#2563eb" stroke-width="1.4" pointer-events="none"/>
           <text x="${pillX + pillW / 2}" y="21" text-anchor="middle" font-size="11" font-weight="800" fill="#1d4ed8" pointer-events="none">${pillText}</text>`;
       } else {
@@ -2207,15 +1983,16 @@
     let tRows = allRows.map(r => {
       const hm = getHeatmapClass(r.wr, false);
       const isZero = r.share <= 0;
-      const contrib = (!isOver && !isZero && r.wr !== null) ? round2((r.wr * r.share) / 100) : null;
-      const vs50 = (!isOver && !isZero && r.wr !== null) ? round2(((r.wr - 50) * r.share) / 100) : null;
-      const vsCls = vs50 === null ? '' : (vs50 > 0 ? 'delta-pos' : (vs50 < 0 ? 'delta-neg' : ''));
+      const isMissing = r.wr === null;
+      const contrib = (!isOver && !isZero) ? round2((r.effWR * r.share) / 100) : null;
+      const vs50 = (!isOver && !isZero) ? round2(((r.effWR - 50) * r.share) / 100) : null;
+      const vsCls = (vs50 === null || isMissing) ? 'muted' : (vs50 > 0 ? 'delta-pos' : (vs50 < 0 ? 'delta-neg' : ''));
       return `<tr class="${isZero ? 'zero-share-row' : ''}">
         <td style="font-weight:600; max-width:130px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(r.name)}</td>
         <td>${r.share}%</td>
-        <td><span class="wr-chip ${hm}">${r.wr !== null ? r.wr + '%' : '?'}</span></td>
-        <td>${contrib !== null ? '+' + contrib.toFixed(1) + '%' : '-'}</td>
-        <td class="${vsCls}">${vs50 !== null ? (vs50 >= 0 ? '+' : '') + vs50.toFixed(1) + '%' : '-'}</td>
+        <td><span class="wr-chip ${hm}">${isMissing ? '未入力' : r.wr + '%'}</span></td>
+        <td class="${isMissing ? 'muted' : ''}">${contrib !== null ? '+' + contrib.toFixed(1) + '%' : '-'}</td>
+        <td class="${vsCls}">${vs50 !== null ? (isMissing ? '±0.0%' : `${vs50 >= 0 ? '+' : ''}${vs50.toFixed(1)}%`) : '-'}</td>
       </tr>`;
     }).join('');
 
@@ -2232,7 +2009,7 @@
           <div class="card-header">
             <div>
               <h3 class="card-title">期待総合勝率 面積構成図（閲覧専用）</h3>
-              <div class="card-sub">高さ＝相手シェア、横幅＝勝率（降順）。長方形全体に対する色付き面積の割合＝総合勝率です。</div>
+              <div class="card-sub">高さ＝相手シェア、横幅＝勝率（降順）。「雑多対面」は入力済／未入力それぞれ最下部固定、未入力は内部50.0%計算。</div>
             </div>
           </div>
           ${chartHtml}
@@ -2240,8 +2017,8 @@
         <div class="card">
           <div class="card-header"><h3 class="card-title">構成内訳サマリー</h3></div>
           <div style="font-size:11.5px; margin-bottom:8px; display:flex; flex-direction:column; gap:3px;">
-            <div>最大プラス寄与: <strong class="delta-pos">${topPos ? `${escapeHtml(topPos.name)} (+${topPos.delta50.toFixed(2)}%)` : 'なし'}</strong></div>
-            <div>最大マイナス要因: <strong class="delta-neg">${topNeg ? `${escapeHtml(topNeg.name)} (${topNeg.delta50.toFixed(2)}%)` : 'なし'}</strong></div>
+            <div>有利対面(最大寄与): <strong class="delta-pos">${topPos ? `${escapeHtml(topPos.name)} (+${topPos.delta50.toFixed(2)}%)` : 'なし'}</strong></div>
+            <div>苦手対面(最大要因): <strong class="delta-neg">${topNeg ? `${escapeHtml(topNeg.name)} (${topNeg.delta50.toFixed(2)}%)` : 'なし'}</strong></div>
           </div>
           <div style="max-height:330px; overflow-y:auto;">
             <table class="breakdown-table">
@@ -2252,233 +2029,6 @@
         </div>
       </div>
     `;
-  }
-
-  /* =====================================================================
-     8. UI描画：VIEW 3 派生比較
-     ===================================================================== */
-  function renderLabView() {
-    const env = getActiveEnv();
-    const mode = appState.mode;
-    const { miscShare, isOver: shareOver } = getShareSummary(env);
-    const parentSel = document.getElementById('labParentSelect');
-    const area = document.getElementById('labContentArea');
-
-    if (env.decks.length === 0) {
-      parentSel.innerHTML = '<option value="">（デッキ未登録）</option>';
-      document.getElementById('labRatioStatus').className = 'ratio-pill';
-      document.getElementById('labRatioStatus').textContent = '比率合計: 0%';
-      area.innerHTML = renderEmptyStateHtml();
-      return;
-    }
-
-    parentSel.innerHTML = env.decks.map(d => {
-      const cnt = (env.variantsByDeck?.[d.id] || []).length;
-      return `<option value="${escapeHtml(d.id)}">${escapeHtml(d.name)}${cnt > 0 ? ` (${cnt}派生)` : ''}</option>`;
-    }).join('');
-    if (!env.decks.some(d => d.id === appState.labParentId)) appState.labParentId = env.decks[0].id;
-    parentSel.value = appState.labParentId;
-
-    const parent = env.decks.find(d => d.id === appState.labParentId);
-    const variants = env.variantsByDeck?.[parent.id] || [];
-    const ratioInfo = getVariantRatioSummary(env, parent.id);
-    const rPill = document.getElementById('labRatioStatus');
-    rPill.className = `ratio-pill ${ratioInfo.isOver ? 'error' : ''}`;
-    rPill.textContent = ratioInfo.isOver ? `比率超過: ${ratioInfo.totalRatio}% (+${ratioInfo.overBy}%)` : `比率合計: ${ratioInfo.totalRatio}%（ベース補完: ${ratioInfo.baseRatio}%）`;
-
-    const baseExp = calcExpectedWR(env, mode, parent.id);
-    const varExps = variants.map(v => ({ id: v.id, exp: calcVariantExpectedWR(env, mode, parent.id, v.id) }));
-    let bestWR = (!baseExp.error && baseExp.expectedWR !== null) ? baseExp.expectedWR : -1;
-    let bestId = '__base__';
-    for (const ve of varExps) {
-      if (!ve.exp.error && ve.exp.expectedWR !== null && ve.exp.expectedWR > bestWR) { bestWR = ve.exp.expectedWR; bestId = ve.id; }
-    }
-
-    const cols = [...env.decks].sort((a, b) => (Number(b.share) || 0) - (Number(a.share) || 0));
-    let thead = '<thead><tr><th class="sticky-left deck-col-cell sticky-left-last" style="min-width:205px;">派生型・使用比率・メモ</th>';
-    for (const c of cols) thead += `<th class="col-header-deck">${escapeHtml(c.name)}<br><span style="font-weight:500;">(${c.share ?? 0}%)</span></th>`;
-    thead += `<th class="col-header-misc">対雑多<br>(${shareOver ? '超過' : miscShare + '%'})</th><th class="col-header-wr">期待勝率<br>(ベース比)</th><th style="min-width:125px;">操作</th></tr></thead>`;
-
-    let tbody = '<tbody>';
-    tbody += `<tr><th class="sticky-left deck-col-cell sticky-left-last">
-      <div class="deck-name-text">📌 ベース（${escapeHtml(parent.name)}）${bestId === '__base__' && bestWR >= 0 ? '<span class="rank1-badge">★1位</span>' : ''}</div>
-      <div style="font-size:10.5px; color:var(--text-muted);">補完比率: ${ratioInfo.isOver ? '超過' : ratioInfo.baseRatio + '%'}</div>
-    </th>`;
-    for (const c of cols) {
-      const val = getMatchupVal(env, mode, parent.id, c.id);
-      tbody += `<td class="${getHeatmapClass(val, c.id === parent.id && mode === 'tourney')}" style="font-weight:700;">${val !== null ? val + '%' : '?'}</td>`;
-    }
-    const baseMisc = getMiscWR(env, mode, parent.id);
-    tbody += `<td class="${getHeatmapClass(baseMisc, false)}" style="font-weight:700;">${baseMisc !== null ? baseMisc + '%' : '?'}</td>`;
-    tbody += `<td class="stat-col wr-col ${baseExp.error ? 'wr-err' : ''}">${baseExp.error ? 'ERR' : (baseExp.expectedWR !== null ? baseExp.expectedWR.toFixed(2) + '%' : '-')}</td>`;
-    tbody += `<td style="font-size:11px; color:var(--text-muted);">メイン表の値</td></tr>`;
-
-    variants.forEach((v, idx) => {
-      const vExp = varExps[idx].exp;
-      const diff = (!vExp.error && !baseExp.error && vExp.expectedWR !== null && baseExp.expectedWR !== null) ? round2(vExp.expectedWR - baseExp.expectedWR) : null;
-      tbody += `<tr><th class="sticky-left deck-col-cell sticky-left-last" style="padding:6px 8px;">
-        <div style="display:flex; align-items:center; gap:4px; margin-bottom:4px;">
-          <input class="input" type="text" data-var-name="${escapeHtml(v.id)}" value="${escapeHtml(v.name)}" style="padding:2px 6px; font-size:12px; font-weight:700; width:115px;">
-          ${bestId === v.id && bestWR >= 0 ? '<span class="rank1-badge">★1位</span>' : ''}
-        </div>
-        <div style="display:flex; align-items:center; gap:5px; margin-bottom:4px;">
-          <span style="font-size:10.5px; color:var(--text-muted);">比率:</span>
-          <input class="input ${ratioInfo.isOver ? 'input-error' : ''}" type="number" min="0" max="100" step="1" data-var-ratio="${escapeHtml(v.id)}" value="${v.ratio ?? 0}" style="width:52px; padding:2px 4px; font-size:11.5px; text-align:right; font-weight:700;">
-          <span style="font-size:10.5px; color:var(--text-muted);">%</span>
-        </div>
-        <input class="input" type="text" data-var-memo="${escapeHtml(v.id)}" value="${escapeHtml(v.memo || '')}" placeholder="採用カード差分メモ" style="width:100%; padding:2px 5px; font-size:10.5px;">
-      </th>`;
-
-      for (const c of cols) {
-        const eff = getVariantEffectiveWR(env, mode, parent.id, v.id, c.id);
-        tbody += `<td class="mu-cell ${getHeatmapClass(eff.value, false)} ${eff.isOverride ? '' : 'inherited-cell'}" data-lab-var="${escapeHtml(v.id)}" data-lab-opp="${escapeHtml(c.id)}">${formatCellInner(eff.value, false, eff.isOverride ? eff.delta : null)}</td>`;
-      }
-      const effM = getVariantEffectiveWR(env, mode, parent.id, v.id, '__misc__');
-      tbody += `<td class="mu-cell ${getHeatmapClass(effM.value, false)} ${effM.isOverride ? '' : 'inherited-cell'}" data-lab-var="${escapeHtml(v.id)}" data-lab-opp="__misc__">${formatCellInner(effM.value, false, effM.isOverride ? effM.delta : null)}</td>`;
-
-      if (vExp.error) tbody += `<td class="stat-col wr-col wr-err">ERR</td>`;
-      else if (vExp.expectedWR === null) tbody += `<td class="stat-col wr-col">-</td>`;
-      else {
-        const dHtml = diff !== null ? `<span class="wr-sub ${diff >= 0 ? 'delta-pos' : 'delta-neg'}">(${diff >= 0 ? '+' : ''}${diff.toFixed(2)}%)</span>` : '';
-        tbody += `<td class="stat-col wr-col">${vExp.expectedWR.toFixed(2)}%${dHtml}</td>`;
-      }
-
-      tbody += `<td><div style="display:flex; flex-direction:column; gap:4px;">
-        <button class="btn btn-xs btn-primary" type="button" data-apply-var="${escapeHtml(v.id)}">👑 メイン表へ反映</button>
-        <button class="btn btn-xs btn-danger" type="button" data-del-var="${escapeHtml(v.id)}">削除</button>
-      </div></td></tr>`;
-    });
-
-    const mixExp = calcMixExpectedWR(env, mode, parent.id);
-    const mixDiff = (!mixExp.error && !baseExp.error && mixExp.expectedWR !== null && baseExp.expectedWR !== null) ? round2(mixExp.expectedWR - baseExp.expectedWR) : null;
-    tbody += `<tr class="lab-row-mix"><th class="sticky-left deck-col-cell sticky-left-last">
-      <div class="deck-name-text" style="color:var(--primary-hover);">📊 比率ミックス（環境分布平均）</div>
-      <div style="font-size:10.5px; color:var(--text-muted); font-weight:500;">${ratioInfo.isOver ? '比率超過エラー' : `派生${ratioInfo.totalRatio}% + ベース${ratioInfo.baseRatio}%`}</div>
-    </th>`;
-    for (const c of cols) { const mw = getMixEffectiveWR(env, mode, parent.id, c.id); tbody += `<td>${ratioInfo.isOver ? '-' : (mw !== null ? mw + '%' : '?')}</td>`; }
-    const mm = getMixEffectiveWR(env, mode, parent.id, '__misc__');
-    tbody += `<td>${ratioInfo.isOver ? '-' : (mm !== null ? mm + '%' : '?')}</td>`;
-    if (mixExp.error) tbody += `<td class="stat-col wr-col wr-err">ERR</td>`;
-    else tbody += `<td class="stat-col wr-col">${mixExp.expectedWR !== null ? mixExp.expectedWR.toFixed(2) + '%' : '-'}${mixDiff !== null ? `<span class="wr-sub ${mixDiff >= 0 ? 'delta-pos' : 'delta-neg'}">(${mixDiff >= 0 ? '+' : ''}${mixDiff.toFixed(2)}%)</span>` : ''}</td>`;
-    tbody += `<td><button class="btn btn-xs btn-success" type="button" id="btnApplyMixToMain" ${ratioInfo.isOver ? 'disabled' : ''}>${mode === 'rank' ? '相手列のみ比率ミックスで更新' : '📊 ミックス反映'}</button></td></tr></tbody>`;
-
-    area.innerHTML = `
-      <div class="table-scroll"><table class="matrix-table" id="labMatrixTable">${thead}${tbody}</table></div>
-      <div class="lab-sub-grid">
-        <div class="card">
-          <div class="card-header">
-            <h3 class="card-title">寄与度分解（Δw × シェア）</h3>
-            <div style="display:flex; gap:5px; align-items:center; flex-wrap:wrap;">
-              <select id="wfBaseSelect" class="select"></select>
-              <span style="font-size:11px;">→</span>
-              <select id="wfTargetSelect" class="select"></select>
-            </div>
-          </div>
-          <div id="wfSummaryText" style="font-size:12px; margin-bottom:8px;"></div>
-          <div id="wfChartContainer"></div>
-        </div>
-        <div class="card">
-          <div class="card-header">
-            <h3 class="card-title">メタシェア変動シミュレーター</h3>
-            <button type="button" id="btnSimReset" class="btn btn-xs">スライダー初期化</button>
-          </div>
-          <div id="simSlidersArea"></div>
-          <div id="simResultsArea" style="margin-top:10px;"></div>
-        </div>
-      </div>
-    `;
-
-    renderWaterfallPanel(env, mode, parent, variants, cols, miscShare, shareOver);
-    renderSimulatorPanel(env, mode, parent, variants);
-  }
-
-  function renderWaterfallPanel(env, mode, parent, variants, cols, miscShare, shareOver) {
-    const baseSel = document.getElementById('wfBaseSelect');
-    const targetSel = document.getElementById('wfTargetSelect');
-    if (!baseSel || !targetSel) return;
-    const choices = [{ id: '__base__', name: `ベース（${parent.name}）` }, ...variants.map(v => ({ id: v.id, name: v.name }))];
-    const optHtml = choices.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`).join('');
-    baseSel.innerHTML = optHtml; targetSel.innerHTML = optHtml;
-    if (!choices.some(c => c.id === appState.wfBaseId)) appState.wfBaseId = '__base__';
-    if (!choices.some(c => c.id === appState.wfTargetId)) appState.wfTargetId = variants.length > 0 ? variants[0].id : '__base__';
-    baseSel.value = appState.wfBaseId; targetSel.value = appState.wfTargetId;
-
-    const getRowWR = (cid, oppKey) => cid === '__base__'
-      ? (oppKey === '__misc__' ? getMiscWR(env, mode, parent.id) : getMatchupVal(env, mode, parent.id, oppKey))
-      : getVariantEffectiveWR(env, mode, parent.id, cid, oppKey).value;
-
-    const container = document.getElementById('wfChartContainer');
-    const summaryEl = document.getElementById('wfSummaryText');
-    if (shareOver) { summaryEl.innerHTML = `<span style="color:var(--danger);">シェア超過のため計算できません。</span>`; container.innerHTML = ''; return; }
-
-    const rows = []; let total = 0;
-    for (const c of cols) {
-      const sh = Number(c.share) || 0; if (sh <= 0) continue;
-      const wa = getRowWR(appState.wfBaseId, c.id), wb = getRowWR(appState.wfTargetId, c.id);
-      if (wa !== null && wb !== null) {
-        const dw = round1(wb - wa), contrib = round2((dw * sh) / 100);
-        total += contrib;
-        if (dw !== 0) rows.push({ name: `vs ${c.name} (${sh}%)`, contrib });
-      }
-    }
-    if (miscShare > 0) {
-      const wa = getRowWR(appState.wfBaseId, '__misc__'), wb = getRowWR(appState.wfTargetId, '__misc__');
-      if (wa !== null && wb !== null) {
-        const dw = round1(wb - wa), contrib = round2((dw * miscShare) / 100);
-        total += contrib;
-        if (dw !== 0) rows.push({ name: `vs 雑多 (${miscShare}%)`, contrib });
-      }
-    }
-    total = round2(total);
-    const nA = choices.find(c => c.id === appState.wfBaseId)?.name || '';
-    const nB = choices.find(c => c.id === appState.wfTargetId)?.name || '';
-    summaryEl.innerHTML = `<strong>${escapeHtml(nB)}</strong> は <strong>${escapeHtml(nA)}</strong> と比べて、期待勝率 <strong class="${total >= 0 ? 'delta-pos' : 'delta-neg'}">${total >= 0 ? '+' : ''}${total.toFixed(2)}%</strong>`;
-    if (rows.length === 0) { container.innerHTML = `<div style="font-size:11.5px; color:var(--text-muted);">差分がある対面はありません。</div>`; return; }
-
-    rows.sort((a, b) => Math.abs(b.contrib) - Math.abs(a.contrib));
-    const maxAbs = Math.max(0.5, ...rows.map(r => Math.abs(r.contrib)));
-    container.innerHTML = rows.map(r => {
-      const pct = Math.min(50, (Math.abs(r.contrib) / maxAbs) * 48);
-      const isPos = r.contrib >= 0;
-      return `<div class="wf-row">
-        <div style="font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(r.name)}</div>
-        <div class="wf-track"><div class="wf-zero"></div><div class="${isPos ? 'wf-bar-pos' : 'wf-bar-neg'}" style="width:${pct}%;"></div></div>
-        <div style="text-align:right;" class="${isPos ? 'delta-pos' : 'delta-neg'}">${isPos ? '+' : ''}${r.contrib.toFixed(2)}%</div>
-      </div>`;
-    }).join('');
-  }
-
-  function renderSimulatorPanel(env, mode, parent, variants) {
-    const slidersEl = document.getElementById('simSlidersArea');
-    const resultsEl = document.getElementById('simResultsArea');
-    if (!slidersEl || !resultsEl) return;
-
-    const topDecks = [...env.decks].sort((a, b) => (Number(b.share) || 0) - (Number(a.share) || 0)).slice(0, 6);
-    const customShares = {}; let sum = 0;
-    for (const d of env.decks) {
-      const val = Math.max(0, round1((Number(d.share) || 0) + (simDeltas[d.id] || 0)));
-      customShares[d.id] = val; sum += val;
-    }
-    customShares.__misc__ = round1(Math.max(0, 100 - sum));
-
-    slidersEl.innerHTML = topDecks.map(d => {
-      const delta = simDeltas[d.id] || 0;
-      return `<div class="sim-slider-row">
-        <span style="font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(d.name)}</span>
-        <input type="range" min="-15" max="15" step="1" value="${delta}" data-sim-deck="${escapeHtml(d.id)}">
-        <span style="text-align:right; font-weight:700;">${customShares[d.id].toFixed(1)}% <span style="font-size:10px; color:var(--text-muted);">(${delta >= 0 ? '+' : ''}${delta})</span></span>
-      </div>`;
-    }).join('') + `<div style="font-size:11px; color:var(--text-muted);">仮環境 雑多シェア: <strong>${customShares.__misc__.toFixed(1)}%</strong></div>`;
-
-    const candidates = [
-      { name: `ベース（${parent.name}）`, wr: calcExpectedWR(env, mode, parent.id, customShares).expectedWR },
-      ...variants.map(v => ({ name: v.name, wr: calcVariantExpectedWR(env, mode, parent.id, v.id, customShares).expectedWR }))
-    ].sort((a, b) => (b.wr ?? -1) - (a.wr ?? -1));
-
-    resultsEl.innerHTML = candidates.map((c, i) => `<div class="sim-result-row ${i === 0 ? 'is-top' : ''}">
-      <span style="font-weight:700;">${i + 1}位: ${escapeHtml(c.name)} ${i === 0 ? '<span class="rank1-badge">★1位</span>' : ''}</span>
-      <span style="font-weight:800;">${c.wr !== null ? c.wr.toFixed(2) + '%' : '-'}</span>
-    </div>`).join('');
   }
 
   /* =====================================================================
@@ -2553,7 +2103,6 @@
     renderHeaderAndSheetBar();
     if (activeView === 'matrix') renderMatrixView();
     if (activeView === 'detail') renderDetailView();
-    if (activeView === 'lab') renderLabView();
     if (activeView === 'trend') renderTrendView();
     if (activeView === 'eq') renderEqView();
     if (activeView === 'tierlog') renderTierlogView();
@@ -2617,19 +2166,19 @@
     let x = pad;
     drawCell(x, startY, nameW, headerH, '#f1f5f9', '#0f172a', '自分↓ / 相手→', '', 'left'); x += nameW;
     leftSum.forEach(sc => { const m = getSummaryColMeta(env, sc.key); drawCell(x, startY, sumW, headerH, sc.key === 'expectedWR' ? '#eff6ff' : '#f1f5f9', sc.key === 'expectedWR' ? '#1d4ed8' : '#0f172a', m.name); x += sumW; });
-    leafCols.forEach(c => { const lbl = c.type === 'deck' ? c.deck.name : (c.type === 'colVariant' ? c.variant.name : (c.type === 'colGroupAgg' ? c.groupName : 'ベース')); drawCell(x, startY, colW, headerH, '#f1f5f9', '#0f172a', lbl); x += colW; });
+    leafCols.forEach(c => { const lbl = c.type === 'deck' ? c.deck.name : c.groupName; drawCell(x, startY, colW, headerH, '#f1f5f9', '#0f172a', lbl); x += colW; });
     if (showMisc) drawCell(x, startY, sumW, headerH, '#f1f5f9', '#0f172a', '対雑多');
 
     pivotRows.forEach((rItem, ri) => {
       const y = startY + headerH + ri * rowH; let cx = pad;
-      const rName = rItem.type === 'deck' ? rItem.deck.name : (rItem.type === 'variant' ? `└ ${rItem.variant.name}` : `▼ ${rItem.groupName}`);
+      const rName = rItem.type === 'deck' ? rItem.deck.name : `▼ ${rItem.groupName}`;
       drawCell(cx, y, nameW, rowH, rItem.type === 'group' ? '#f1f5f9' : '#ffffff', '#0f172a', rName, '', 'left'); cx += nameW;
       leftSum.forEach(sc => {
         if (sc.key === 'expectedWR') {
-          const info = rItem.type === 'deck' ? calcExpectedWR(env, mode, rItem.deck.id) : (rItem.type === 'variant' ? calcVariantExpectedWR(env, mode, rItem.parent.id, rItem.variant.id) : { error: false, expectedWR: null });
+          const info = rItem.type === 'deck' ? calcExpectedWR(env, mode, rItem.deck.id) : { error: false, expectedWR: null };
           drawCell(cx, y, sumW, rowH, '#eff6ff', '#1d4ed8', info.error ? 'ERR' : (info.expectedWR !== null ? `${info.expectedWR.toFixed(1)}%` : '-'));
         } else if (sc.key === 'share') {
-          const v = rItem.type === 'deck' ? `${rItem.deck.share ?? 0}%` : (rItem.type === 'group' ? `${round1(rItem.decks.reduce((s, d) => s + (Number(d.share) || 0), 0))}%` : `${rItem.variant.ratio ?? 0}%`);
+          const v = rItem.type === 'deck' ? `${rItem.deck.share ?? 0}%` : `${round1(rItem.decks.reduce((s, d) => s + (Number(d.share) || 0), 0))}%`;
           drawCell(cx, y, sumW, rowH, '#ffffff', '#475569', v);
         } else {
           const f = env.fields.find(x => x.id === sc.key);
@@ -2641,7 +2190,7 @@
       leafCols.forEach(cItem => {
         const res = evalPivotCell(env, mode, rItem, cItem);
         const { bg, fg } = getHeatmapHex(res.val, res.isLockedMirror);
-        const main = res.isLockedMirror ? 'M' : (res.val !== null ? getLabel(res.val) : '?');
+        const main = res.isLockedMirror ? 'M' : (res.val !== null ? getLabel(res.val) : '未入力');
         const sub = res.isLockedMirror ? '50%' : (res.val !== null ? `${res.val}%` : '');
         drawCell(cx, y, colW, rowH, bg, fg, main, sub); cx += colW;
       });
@@ -2690,10 +2239,15 @@
     bands.forEach(b => {
       const bh = (plotH * b.share) / totalS;
       const isMissing = b.wr === null;
-      const barW = isMissing ? plotW : (plotW * b.wr) / 100;
+      const barW = (plotW * b.effWR) / 100;
       const col = getHeatmapHex(b.wr, false);
-      ctx.fillStyle = isMissing ? '#f1f5f9' : col.bg; ctx.fillRect(padL, curY, barW, bh);
-      ctx.strokeStyle = '#ffffff'; ctx.strokeRect(padL, curY, barW, bh);
+      if (isMissing) {
+        ctx.fillStyle = '#f8fafc'; ctx.fillRect(padL, curY, plotW, bh);
+        ctx.fillStyle = 'rgba(148,163,184,0.22)'; ctx.fillRect(padL, curY, plotW * 0.5, bh);
+      } else {
+        ctx.fillStyle = col.bg; ctx.fillRect(padL, curY, barW, bh);
+        ctx.strokeStyle = '#ffffff'; ctx.strokeRect(padL, curY, barW, bh);
+      }
       ctx.strokeStyle = '#e2e8f0'; ctx.strokeRect(padL, curY, plotW, bh);
       if (bh >= 13) {
         const txt = isMissing ? `${b.name} (${b.share}%) 未入力` : `${b.name}  ${b.share}% / ${b.wr}%`;
@@ -2730,59 +2284,6 @@
 
     const a = document.createElement('a'); a.download = `dmps_area_${data.targetLabel}_${dateStamp()}.png`; a.href = canvas.toDataURL('image/png'); a.click();
     showToast('面積チャートをPNG保存しました');
-  }
-
-  function exportLabPng() {
-    const env = getActiveEnv(), mode = appState.mode;
-    const parent = env.decks.find(d => d.id === appState.labParentId);
-    if (!parent) { showToast('親デッキがありません', true); return; }
-    const variants = env.variantsByDeck?.[parent.id] || [];
-    const cols = [...env.decks].sort((a, b) => (Number(b.share) || 0) - (Number(a.share) || 0));
-    const nameW = 165, colW = 66, wrW = 84, rowH = 35, headerH = 44, titleH = 42, pad = 14;
-    const totalW = pad * 2 + nameW + cols.length * colW + wrW;
-    const totalH = pad * 2 + titleH + headerH + (variants.length + 2) * rowH;
-
-    const canvas = document.createElement('canvas'); canvas.width = totalW * 2; canvas.height = totalH * 2;
-    const ctx = canvas.getContext('2d'); ctx.scale(2, 2);
-    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, totalW, totalH);
-    ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, totalW, titleH);
-    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 14px sans-serif'; ctx.textBaseline = 'middle';
-    ctx.fillText(`派生比較：${parent.name}（${env.name} / ${mode === 'rank' ? 'ランクマ' : '大会'}）`, pad, titleH / 2);
-
-    const drawCell = (cx, cy, w, h, bg, fg, text, align = 'center') => {
-      ctx.fillStyle = bg; ctx.fillRect(cx, cy, w, h);
-      ctx.strokeStyle = '#cbd5e1'; ctx.strokeRect(cx, cy, w, h);
-      ctx.fillStyle = fg; ctx.textAlign = align; ctx.textBaseline = 'middle'; ctx.font = 'bold 11px sans-serif';
-      ctx.fillText(truncateText(ctx, text, w - 8), align === 'left' ? cx + 7 : cx + w / 2, cy + h / 2);
-    };
-
-    let y = titleH + pad, x = pad;
-    drawCell(x, y, nameW, headerH, '#f1f5f9', '#0f172a', '派生型', 'left'); x += nameW;
-    cols.forEach(c => { drawCell(x, y, colW, headerH, '#f1f5f9', '#0f172a', c.name); x += colW; });
-    drawCell(x, y, wrW, headerH, '#eff6ff', '#1d4ed8', '期待勝率');
-
-    const baseExp = calcExpectedWR(env, mode, parent.id);
-    y += headerH; x = pad;
-    drawCell(x, y, nameW, rowH, '#ffffff', '#0f172a', `ベース(${parent.name})`, 'left'); x += nameW;
-    cols.forEach(c => { const v = getMatchupVal(env, mode, parent.id, c.id); const col = getHeatmapHex(v, c.id === parent.id && mode === 'tourney'); drawCell(x, y, colW, rowH, col.bg, col.fg, v !== null ? `${v}%` : '?'); x += colW; });
-    drawCell(x, y, wrW, rowH, '#eff6ff', '#1d4ed8', baseExp.expectedWR !== null ? `${baseExp.expectedWR.toFixed(1)}%` : '-');
-
-    variants.forEach(v => {
-      y += rowH; x = pad;
-      drawCell(x, y, nameW, rowH, '#ffffff', '#0f172a', `${v.name} (${v.ratio ?? 0}%)`, 'left'); x += nameW;
-      cols.forEach(c => { const eff = getVariantEffectiveWR(env, mode, parent.id, v.id, c.id); const col = getHeatmapHex(eff.value, false); drawCell(x, y, colW, rowH, col.bg, col.fg, eff.value !== null ? `${eff.value}%` : '?'); x += colW; });
-      const ve = calcVariantExpectedWR(env, mode, parent.id, v.id);
-      drawCell(x, y, wrW, rowH, '#eff6ff', '#1d4ed8', ve.expectedWR !== null ? `${ve.expectedWR.toFixed(1)}%` : '-');
-    });
-
-    y += rowH; x = pad;
-    drawCell(x, y, nameW, rowH, '#eff6ff', '#1d4ed8', '比率ミックス平均', 'left'); x += nameW;
-    cols.forEach(c => { const mw = getMixEffectiveWR(env, mode, parent.id, c.id); drawCell(x, y, colW, rowH, '#eff6ff', '#1e293b', mw !== null ? `${mw}%` : '-'); x += colW; });
-    const me = calcMixExpectedWR(env, mode, parent.id);
-    drawCell(x, y, wrW, rowH, '#eff6ff', '#1d4ed8', me.expectedWR !== null ? `${me.expectedWR.toFixed(1)}%` : '-');
-
-    const a = document.createElement('a'); a.download = `dmps_lab_${parent.name}_${dateStamp()}.png`; a.href = canvas.toDataURL('image/png'); a.click();
-    showToast('派生比較表をPNG保存しました');
   }
 
   function downloadFile(content, filename, mime) {
@@ -2830,7 +2331,6 @@
      ===================================================================== */
   const popover = document.getElementById('cellPopover');
   const popInput = document.getElementById('popInput');
-  const labPopover = document.getElementById('labPopover');
 
   function positionPopover(popEl, tdEl) {
     popEl.classList.add('open');
@@ -2844,8 +2344,6 @@
   function closeAllPopovers() {
     if (editingCell?.tdEl) editingCell.tdEl.classList.remove('active-cell');
     editingCell = null; popover.classList.remove('open');
-    if (editingLabCell?.tdEl) editingLabCell.tdEl.classList.remove('active-cell');
-    editingLabCell = null; labPopover.classList.remove('open');
   }
 
   function openMatrixPopover(tdEl, rowId, colId, isMisc) {
@@ -2888,35 +2386,6 @@
         if (next) openMatrixPopover(next, next.dataset.row, next.dataset.col || null, next.dataset.misc === '1');
       }
     }
-  }
-
-  function openLabPopover(tdEl, parentId, variantId, oppKey, fromMatrix = false) {
-    const env = getActiveEnv();
-    const v = (env.variantsByDeck?.[parentId] || []).find(x => x.id === variantId);
-    if (!v) return;
-    closeAllPopovers();
-    editingLabCell = { parentId, variantId, oppKey, tdEl, fromMatrix };
-    tdEl.classList.add('active-cell');
-    const oppName = oppKey === '__misc__' ? '雑多対面' : (env.decks.find(d => d.id === oppKey)?.name || '');
-    const eff = getVariantEffectiveWR(env, appState.mode, parentId, variantId, oppKey);
-    document.getElementById('labPopTitle').textContent = `${v.name} vs ${oppName}`;
-    document.getElementById('labPopBaseInfo').textContent = `ベース: ${eff.baseWR !== null ? eff.baseWR + '%' : '未入力'} / 現在: ${eff.value !== null ? eff.value + '%' : '?'}`;
-    document.getElementById('labPopDeltaInput').value = eff.isOverride && eff.delta !== null ? eff.delta : '';
-    document.getElementById('labPopAbsInput').value = eff.value !== null ? eff.value : '';
-    positionPopover(labPopover, tdEl);
-  }
-
-  function applyLabOverride(type, val) {
-    if (!editingLabCell) return;
-    const env = getActiveEnv(), store = getStore(env, appState.mode);
-    const { variantId, oppKey, fromMatrix } = editingLabCell;
-    commitChange(() => {
-      if (!store.variantOverrides[variantId]) store.variantOverrides[variantId] = {};
-      if (type === 'clear') delete store.variantOverrides[variantId][oppKey];
-      else store.variantOverrides[variantId][oppKey] = { type, value: round1(Number(val)) };
-    });
-    closeAllPopovers();
-    if (fromMatrix) renderMatrixView(); else renderLabView();
   }
 
   function showModal({ title, bodyHtml, buttons }) {
@@ -3052,8 +2521,7 @@
     const env = getActiveEnv();
     commitChange(() => {
       const p = env.pivot;
-      if (p.rowGroup === 'variants') env.decks.forEach(d => { p.collapsedRowGroups[`var_${d.id}`] = true; });
-      else if (p.rowGroup.startsWith('field:')) {
+      if (p.rowGroup.startsWith('field:')) {
         const fid = p.rowGroup.slice(6), f = env.fields.find(x => x.id === fid);
         env.decks.forEach(d => { const raw = d.values?.[fid]; const gVal = (raw === undefined || raw === null || raw === '') ? '(未設定)' : `${raw}${f?.unit || ''}`; p.collapsedRowGroups[`fld_${fid}_${gVal}`] = true; });
       }
@@ -3065,8 +2533,7 @@
     const env = getActiveEnv();
     commitChange(() => {
       const p = env.pivot;
-      if (p.colGroup === 'variants') env.decks.forEach(d => { p.collapsedColGroups[`cvar_${d.id}`] = true; });
-      else if (p.colGroup.startsWith('field:')) {
+      if (p.colGroup.startsWith('field:')) {
         const fid = p.colGroup.slice(6), f = env.fields.find(x => x.id === fid);
         env.decks.forEach(d => { const raw = d.values?.[fid]; const gVal = (raw === undefined || raw === null || raw === '') ? '(未設定)' : `${raw}${f?.unit || ''}`; p.collapsedColGroups[`cfld_${fid}_${gVal}`] = true; });
       }
@@ -3110,8 +2577,7 @@
     const colToggle = e.target.closest('[data-toggle-col]');
     if (colToggle) { env.pivot.collapsedColGroups[colToggle.dataset.toggleCol] = !env.pivot.collapsedColGroups[colToggle.dataset.toggleCol]; persistOnly(); renderMatrixView(); return; }
     const td = e.target.closest('td.mu-cell'); if (!td) return;
-    if (td.dataset.varId) openLabPopover(td, td.dataset.varParent, td.dataset.varId, td.dataset.varOpp, true);
-    else if (td.dataset.row) openMatrixPopover(td, td.dataset.row, td.dataset.col || null, td.dataset.misc === '1');
+    if (td.dataset.row) openMatrixPopover(td, td.dataset.row, td.dataset.col || null, td.dataset.misc === '1');
   });
 
   let dndType = null, dndId = null;
@@ -3164,7 +2630,7 @@
     const contrib = band.dataset.tipContrib, vs50 = band.dataset.tipVs50;
     tooltip.innerHTML = `<div style="font-weight:700; margin-bottom:3px;">${escapeHtml(name)}</div>
       <div>環境シェア: <strong>${sh}%</strong></div>
-      <div>勝率: <strong>${wr !== '' ? wr + '%' : '未入力'}</strong></div>
+      <div>勝率: <strong>${wr !== '' ? wr + '%' : '未入力（内部50.0%計算）'}</strong></div>
       ${contrib !== '' ? `<div>期待勝率への寄与: <strong>+${Number(contrib).toFixed(2)}%</strong></div>` : ''}
       ${vs50 !== '' ? `<div>50%基準からの損益: <strong>${Number(vs50) >= 0 ? '+' : ''}${Number(vs50).toFixed(2)}%</strong></div>` : ''}`;
     tooltip.classList.add('show');
@@ -3197,16 +2663,9 @@
   });
   popover.querySelectorAll('.quick-btn').forEach(btn => btn.addEventListener('click', () => { popInput.value = btn.dataset.val; commitMatrixPopover(null); }));
 
-  document.getElementById('labPopCloseBtn').addEventListener('click', closeAllPopovers);
-  labPopover.querySelectorAll('[data-lab-delta]').forEach(btn => btn.addEventListener('click', () => applyLabOverride('delta', btn.dataset.labDelta)));
-  document.getElementById('labPopDeltaApply').addEventListener('click', () => { const v = document.getElementById('labPopDeltaInput').value.trim(); if (v !== '') applyLabOverride('delta', v); });
-  document.getElementById('labPopAbsApply').addEventListener('click', () => { const v = document.getElementById('labPopAbsInput').value.trim(); if (v !== '') applyLabOverride('abs', v); });
-  document.getElementById('labPopInheritBtn').addEventListener('click', () => applyLabOverride('clear', null));
-
   // PNG保存
   document.getElementById('btnMatrixPng').addEventListener('click', exportMatrixPng);
   document.getElementById('btnAnalysisPng').addEventListener('click', exportAnalysisPng);
-  document.getElementById('btnLabPng').addEventListener('click', exportLabPng);
 
   // 環境シート操作
   document.getElementById('envTabsContainer').addEventListener('click', e => {
@@ -3231,7 +2690,7 @@
               newEnv.id = uid('env'); newEnv.name = name; newEnv.updatedAt = nowIso();
               appState.environments.push(newEnv); appState.activeEnvId = newEnv.id;
             }, `環境「${name}」を作成しました`);
-            simDeltas = {}; renderAll();
+            renderAll();
           }
         }]
       });
@@ -3239,7 +2698,7 @@
     }
     const tab = e.target.closest('.sheet-tab');
     if (tab && tab.dataset.envId !== appState.activeEnvId) {
-      closeAllPopovers(); appState.activeEnvId = tab.dataset.envId; simDeltas = {}; persistOnly(); renderAll();
+      closeAllPopovers(); appState.activeEnvId = tab.dataset.envId; persistOnly(); renderAll();
     }
   });
 
@@ -3273,84 +2732,6 @@
 
   // VIEW 2 操作
   document.getElementById('detailDeckSelect').addEventListener('change', e => { appState.detailTarget = e.target.value; persistOnly(); renderDetailView(); });
-
-  // VIEW 3 操作（派生比較）
-  document.getElementById('labParentSelect').addEventListener('change', e => {
-    appState.labParentId = e.target.value; appState.wfBaseId = '__base__';
-    const vars = getActiveEnv().variantsByDeck?.[appState.labParentId] || [];
-    appState.wfTargetId = vars.length > 0 ? vars[0].id : '__base__';
-    persistOnly(); renderLabView();
-  });
-  document.getElementById('addVariantForm').addEventListener('submit', e => {
-    e.preventDefault();
-    const env = getActiveEnv();
-    if (env.decks.length === 0) { showToast('先に「設定」タブでデッキを追加してください', true); return; }
-    const inp = document.getElementById('newVariantName'), name = inp.value.trim(); if (!name) return;
-    commitChange(() => {
-      if (!env.variantsByDeck[appState.labParentId]) env.variantsByDeck[appState.labParentId] = [];
-      const id = uid('var');
-      env.variantsByDeck[appState.labParentId].push({ id, name, ratio: 0, memo: '' });
-      appState.wfTargetId = id;
-    }, `派生「${name}」を追加しました`);
-    inp.value = ''; renderLabView();
-  });
-
-  const labArea = document.getElementById('labContentArea');
-  labArea.addEventListener('change', e => {
-    const env = getActiveEnv(), t = e.target;
-    if (t.id === 'wfBaseSelect') { appState.wfBaseId = t.value; persistOnly(); renderLabView(); return; }
-    if (t.id === 'wfTargetSelect') { appState.wfTargetId = t.value; persistOnly(); renderLabView(); return; }
-    const list = env.variantsByDeck?.[appState.labParentId] || [];
-    if (t.dataset.varName) { const v = list.find(x => x.id === t.dataset.varName); if (v && t.value.trim()) { commitChange(() => { v.name = t.value.trim(); }); renderLabView(); } }
-    else if (t.dataset.varRatio) { const v = list.find(x => x.id === t.dataset.varRatio); if (v) { commitChange(() => { v.ratio = Math.max(0, round1(Number(t.value) || 0)); }); renderLabView(); } }
-    else if (t.dataset.varMemo !== undefined) { const v = list.find(x => x.id === t.dataset.varMemo); if (v) commitChange(() => { v.memo = t.value; }); }
-  });
-  labArea.addEventListener('input', e => {
-    if (e.target.dataset.simDeck) {
-      simDeltas[e.target.dataset.simDeck] = Number(e.target.value);
-      const env = getActiveEnv(), p = env.decks.find(d => d.id === appState.labParentId);
-      if (p) renderSimulatorPanel(env, appState.mode, p, env.variantsByDeck?.[p.id] || []);
-    }
-  });
-  labArea.addEventListener('click', e => {
-    const env = getActiveEnv(), mode = appState.mode, parentId = appState.labParentId, parent = env.decks.find(d => d.id === parentId);
-    if (e.target.id === 'btnSimReset') { simDeltas = {}; if (parent) renderSimulatorPanel(env, mode, parent, env.variantsByDeck?.[parent.id] || []); return; }
-    const td = e.target.closest('td[data-lab-var]');
-    if (td) { openLabPopover(td, parentId, td.dataset.labVar, td.dataset.labOpp, false); return; }
-    if (e.target.dataset.delVar) {
-      const vid = e.target.dataset.delVar;
-      commitChange(() => {
-        env.variantsByDeck[parentId] = (env.variantsByDeck[parentId] || []).filter(x => x.id !== vid);
-        delete env.rank.variantOverrides[vid]; delete env.tourney.variantOverrides[vid];
-      }, '派生を削除しました');
-      renderLabView(); return;
-    }
-    if (e.target.dataset.applyVar) {
-      const vid = e.target.dataset.applyVar;
-      commitChange(() => {
-        for (const opp of env.decks) { const eff = getVariantEffectiveWR(env, mode, parentId, vid, opp.id); if (eff.value !== null) setMatchupVal(env, mode, parentId, opp.id, eff.value); }
-        const effM = getVariantEffectiveWR(env, mode, parentId, vid, '__misc__'); if (effM.value !== null) setMiscWR(env, mode, parentId, effM.value);
-      }, '選択した派生をメイン相性表へ反映しました');
-      renderAll(); return;
-    }
-    if (e.target.id === 'btnApplyMixToMain' && parent) {
-      if (mode === 'tourney') {
-        commitChange(() => {
-          for (const opp of env.decks) { const mw = getMixEffectiveWR(env, mode, parentId, opp.id); if (mw !== null) setMatchupVal(env, mode, parentId, opp.id, mw); }
-          const mm = getMixEffectiveWR(env, mode, parentId, '__misc__'); if (mm !== null) setMiscWR(env, mode, parentId, mm);
-        }, '比率ミックスをメイン表へ反映しました');
-        renderAll();
-      } else {
-        commitChange(() => {
-          for (const opp of env.decks) {
-            const mw = getMixEffectiveWR(env, mode, parentId, opp.id);
-            if (mw !== null && opp.id !== parentId) setMatchupVal(env, mode, opp.id, parentId, round1(100 - mw));
-          }
-        }, '相手列を比率ミックスで更新しました');
-        renderAll();
-      }
-    }
-  });
 
   // VIEW 4 操作（設定）
   document.getElementById('addFieldForm').addEventListener('submit', e => {
@@ -3395,7 +2776,7 @@
     if (t.dataset.deckName) { const d = env.decks.find(x => x.id === t.dataset.deckName); if (d && t.value.trim()) commitChange(() => { d.name = t.value.trim(); }); }
     else if (t.dataset.deckShare) { const d = env.decks.find(x => x.id === t.dataset.deckShare); if (d) { commitChange(() => { d.share = Math.max(0, round1(Number(t.value) || 0)); }); renderHeaderAndSheetBar(); renderSettingsView(); } }
     else if (t.dataset.deckMisc) { const raw = t.value.trim(); commitChange(() => setMiscWR(env, appState.mode, t.dataset.deckMisc, raw === '' ? null : Number(raw))); }
-    else if (t.dataset.deckSpeed) { const d = env.decks.find(x => x.id === t.dataset.deckSpeed); if (d) commitChange(() => { d.speed = clamp(round1(Number(t.value) || 1.0), 0.2, 5.0); if (appState.eqUI) appState.eqUI.mcResult = null; }); }
+    else if (t.dataset.deckSpeed) { const d = env.decks.find(x => x.id === t.dataset.deckSpeed); if (d) commitChange(() => { d.speed = clamp(round1(Number(t.value) || 1.0), 0.2, 5.0);  }); }
     else if (t.dataset.deckVal && t.dataset.fieldId) {
       const d = env.decks.find(x => x.id === t.dataset.deckVal), f = env.fields.find(x => x.id === t.dataset.fieldId);
       if (d && f) commitChange(() => { if (!d.values) d.values = {}; if (t.value === '') delete d.values[f.id]; else d.values[f.id] = f.type === 'number' ? Number(t.value) : t.value; });
@@ -3411,8 +2792,13 @@
         title: 'デッキ削除', bodyHtml: `「<strong>${escapeHtml(d.name)}</strong>」を削除しますか？`,
         buttons: [{ label: 'キャンセル' }, { label: '削除', cls: 'btn-danger', onClick: () => {
           commitChange(() => {
-            env.decks = env.decks.filter(x => x.id !== deckDel); delete env.variantsByDeck[deckDel];
-            ['rank', 'tourney'].forEach(m => { delete env[m].matchups[deckDel]; delete env[m].miscWR[deckDel]; Object.keys(env[m].matchups).forEach(k => delete env[m].matchups[k][deckDel]); });
+            env.decks = env.decks.filter(x => x.id !== deckDel);
+            ['rank', 'tourney'].forEach(m => {
+              delete env[m].matchups[deckDel]; delete env[m].miscWR[deckDel];
+              delete env[m].pairGames[deckDel]; delete env[m].miscGames[deckDel];
+              Object.keys(env[m].matchups).forEach(k => delete env[m].matchups[k][deckDel]);
+              Object.keys(env[m].pairGames).forEach(k => delete env[m].pairGames[k][deckDel]);
+            });
           }); renderAll();
         } }]
       });
@@ -3450,11 +2836,10 @@
       title: '使い方ガイド',
       bodyHtml: `<ul style="padding-left:18px; line-height:1.7; margin:0;">
         <li><strong>ランクマ / 大会</strong>：左「ランクマ」（非対称・デフォルト）と右「大会」（対称 100-x 自動反転）で独立保存されます。</li>
-        <li><strong>相性表</strong>：期待勝率・シェア・カスタム項目は左固定、対雑多は右端固定。ピボット設定から表示ON/OFF・並び替え・グループ化が可能です。</li>
-        <li><strong>単体デッキ分析</strong>：閲覧専用の階段状面積チャートで、長方形に対する色付き面積＝期待総合勝率を確認できます。</li>
-        <li><strong>派生比較</strong>：親デッキを継承し、変わる対面だけΔ差分で比較・比率ミックス計算ができます。</li>
-        <li><strong>シェア推移 / メタ均衡</strong>：日次推移ヒートマップ・折れ線・4象限マップ・キャリブレーション、およびLogit QRE収束ダイナミクス・β自動推定・QREベースMC300回検証・感度分析を搭載しています（均衡計算のみ未入力対面は内部50.0%扱い）。</li>
-        <li><strong>Tierlog取込</strong>：<code>./tierlog_latest.json</code>（<code>tierlog_bundle_v1</code>）を1タップ同期し、減衰ニュートン法MLEバイアス補正・先後50/50均等化を適用できます（既存カスタム項目や派生は同名デッキで維持）。</li>
+        <li><strong>相性表</strong>：期待勝率・シェア・カスタム項目は左固定、対雑多は右端配置（固定なし）。未入力マスは表示上「未入力」のまま内部50.0%で計算します。</li>
+        <li><strong>単体デッキ分析</strong>：閲覧専用の階段状面積チャート。雑多対面は入力済・未入力それぞれの最下部に固定され、未入力は内部50.0%で計算されます。</li>
+        <li><strong>シェア推移 / 15日予測・選定</strong>：毎月15日24:00に向けた遅延＋人気アンカー動態予測、3日先バックテスト診断、サンプル数連動の20%点下振れ耐性、1手先メタ（上位集中時）勝率を搭載（定常QRE・ナッシュ均衡は参考折りたたみ枠）。</li>
+        <li><strong>Tierlog取込</strong>：<code>./tierlog_latest.json</code>（<code>tierlog_bundle_v1</code>）を1タップ同期し、仮想試合数 m によるベイズ縮小＋バイアス補正＋先後50/50均等化を全対面・対雑多に統一適用します。</li>
         <li><strong>設定</strong>：上段でカスタム項目、下段でデッキ一覧・環境シェア・対雑多勝率・試合速度Tiを管理します。</li>
       </ul>`,
       buttons: [{ label: '閉じる', cls: 'btn-primary' }]
@@ -3463,7 +2848,6 @@
 
   document.addEventListener('click', e => {
     if (popover.classList.contains('open') && !popover.contains(e.target) && !e.target.closest('.mu-cell')) closeAllPopovers();
-    if (labPopover.classList.contains('open') && !labPopover.contains(e.target) && !e.target.closest('.mu-cell')) closeAllPopovers();
     const csvMenu = document.getElementById('csvDropdown');
     if (csvMenu.classList.contains('open') && !e.target.closest('.dropdown')) csvMenu.classList.remove('open');
   });
@@ -3578,8 +2962,7 @@
         const newByName = new Map(newDecks.map(d => [d.name, d.id]));
         ['rank', 'tourney'].forEach(m => {
           const oldStore = env[m];
-          const newMatchups = {};
-          const newMiscWR = {};
+          const newMatchups = {}, newMiscWR = {}, newPairGames = {}, newMiscGames = {};
           for (const [rId, rowObj] of Object.entries(oldStore.matchups || {})) {
             const rNm = oldIdToName.get(rId);
             if (!rNm || !newByName.has(rNm) || !rowObj) continue;
@@ -3591,12 +2974,29 @@
               newMatchups[nrId][newByName.get(cNm)] = val;
             }
           }
+          for (const [rId, rowObj] of Object.entries(oldStore.pairGames || {})) {
+            const rNm = oldIdToName.get(rId);
+            if (!rNm || !newByName.has(rNm) || !rowObj) continue;
+            const nrId = newByName.get(rNm);
+            for (const [cId, val] of Object.entries(rowObj)) {
+              const cNm = oldIdToName.get(cId);
+              if (!cNm || !newByName.has(cNm)) continue;
+              if (!newPairGames[nrId]) newPairGames[nrId] = {};
+              newPairGames[nrId][newByName.get(cNm)] = val;
+            }
+          }
           for (const [dId, val] of Object.entries(oldStore.miscWR || {})) {
             const dNm = oldIdToName.get(dId);
             if (dNm && newByName.has(dNm)) newMiscWR[newByName.get(dNm)] = val;
           }
+          for (const [dId, val] of Object.entries(oldStore.miscGames || {})) {
+            const dNm = oldIdToName.get(dId);
+            if (dNm && newByName.has(dNm)) newMiscGames[newByName.get(dNm)] = val;
+          }
           env[m].matchups = newMatchups;
           env[m].miscWR = newMiscWR;
+          env[m].pairGames = newPairGames;
+          env[m].miscGames = newMiscGames;
         });
         env.decks = newDecks;
         env.pivot.rowOrder = newDecks.map(d => d.id);
@@ -3606,7 +3006,7 @@
         for (const d of env.decks) if (shareMap.has(d.name)) d.share = shareMap.get(d.name);
         // 既存のみ更新時も合計100%を超えないよう調整はユーザー確認のためそのままにし、エラーバナーに任せる
       }
-      if (appState.eqUI) appState.eqUI.mcResult = null;
+      
     });
     renderAll();
   }
@@ -3904,10 +3304,11 @@
     }).join('');
   }
 
-  /* ----- TAB: メタ均衡・将来予測（Logit QRE収束） ----- */
+  /* ----- TAB: 15日予測・デッキ選定（遅延＋人気アンカー＋下振れ耐性＋モデル診断） ----- */
   function buildEqSystem(env, mode, miscBg, speedOn) {
     const entries = env.decks;
     const n = entries.length;
+    const store = getStore(env, mode);
     const { miscShare, isOver } = getShareSummary(env);
     const actSum = entries.reduce((s, d) => s + (Number(d.share) || 0), 0);
     const miscWeight = (miscBg && !isOver && miscShare > 0) ? (miscShare / 100) : 0;
@@ -3915,25 +3316,27 @@
     const curP = new Float64Array(n);
     for (let i = 0; i < n; i++) curP[i] = actSum > 0 ? (Number(entries[i].share) || 0) / actSum : 1 / Math.max(1, n);
     const Wdiff = Array.from({ length: n }, () => new Float64Array(n));
+    const pairG = Array.from({ length: n }, () => new Int32Array(n));
     for (let i = 0; i < n; i++) {
       for (let j = 0; j < n; j++) {
-        if (i === j) Wdiff[i][j] = 0;
+        if (i === j) { Wdiff[i][j] = 0; pairG[i][j] = 9999; }
         else {
           const w = getMatchupVal(env, mode, entries[i].id, entries[j].id);
           Wdiff[i][j] = ((w !== null ? w : 50) - 50) / 100;
+          pairG[i][j] = Number(store.pairGames?.[entries[i].id]?.[entries[j].id]) || 0;
         }
       }
     }
     const bDiff = new Float64Array(n);
-    if (miscWeight > 0) {
-      for (let i = 0; i < n; i++) {
-        const mw = getMiscWR(env, mode, entries[i].id);
-        bDiff[i] = ((mw !== null ? mw : 50) - 50) / 100;
-      }
+    const miscG = new Int32Array(n);
+    for (let i = 0; i < n; i++) {
+      const mw = getMiscWR(env, mode, entries[i].id);
+      bDiff[i] = ((mw !== null ? mw : 50) - 50) / 100;
+      miscG[i] = Number(store.miscGames?.[entries[i].id]) || 0;
     }
     const Ti = new Float64Array(n);
     for (let i = 0; i < n; i++) Ti[i] = Math.max(0.2, Number(entries[i].speed) || 1.0);
-    return { n, entries, curP, Wdiff, bDiff, miscWeight, Ti, speedOn };
+    return { n, entries, curP, Wdiff, bDiff, miscWeight, Ti, speedOn, pairG, miscG };
   }
 
   function calcEqWinDiff(sys, p, out) {
@@ -3947,6 +3350,272 @@
   function calcEqUtil(sys, p, out) {
     calcEqWinDiff(sys, p, out);
     if (sys.speedOn) for (let i = 0; i < sys.n; i++) out[i] /= sys.Ti[i];
+  }
+
+  function buildAnchorAndHistory(sys) {
+    const n = sys.n;
+    const td = analyzeTrendData();
+    const anchor = new Float64Array(n);
+    if (!td || td.dates.length < 2) {
+      for (let i = 0; i < n; i++) anchor[i] = Math.max(1e-4, sys.curP[i]);
+      const s = anchor.reduce((a, b) => a + b, 0) || 1;
+      for (let i = 0; i < n; i++) anchor[i] /= s;
+      return { anchor, hist: null, dates: [] };
+    }
+    // 累計シェアを人気アンカー p0 とする
+    let aSum = 0;
+    for (let i = 0; i < n; i++) {
+      const v = Math.max(0.05, td.calcShareForDeck(sys.entries[i].name, 'cum', 3));
+      anchor[i] = v; aSum += v;
+    }
+    for (let i = 0; i < n; i++) anchor[i] /= (aSum || 1);
+
+    // 各日のアクティブデッキ相対シェア履歴を構築
+    const hist = td.dates.map((_, di) => {
+      const arr = new Float64Array(n);
+      let sum = 0;
+      for (let i = 0; i < n; i++) {
+        const v = Math.max(1e-4, td.getSeries(sys.entries[i].name)[di] || 0);
+        arr[i] = v; sum += v;
+      }
+      for (let i = 0; i < n; i++) arr[i] /= (sum || 1);
+      return arr;
+    });
+    return { anchor, hist, dates: td.dates };
+  }
+
+  function stepDailyLagAnchor(sys, pCur, pPerc, pAnchor, eta, gamma, lagL) {
+    const n = sys.n;
+    const alpha = 1 / (1 + Math.max(0, lagL));
+    const pPercNew = new Float64Array(n);
+    for (let i = 0; i < n; i++) pPercNew[i] = (1 - alpha) * pPerc[i] + alpha * pCur[i];
+    const u = new Float64Array(n);
+    calcEqUtil(sys, pPercNew, u);
+    const nl = new Float64Array(n);
+    let mx = -Infinity;
+    for (let i = 0; i < n; i++) {
+      const lp = Math.log(Math.max(1e-9, pCur[i]));
+      const la = Math.log(Math.max(1e-9, pAnchor[i]));
+      nl[i] = (1 - gamma) * lp + gamma * la + eta * u[i];
+      if (nl[i] > mx) mx = nl[i];
+    }
+    const next = new Float64Array(n);
+    let sum = 0;
+    for (let i = 0; i < n; i++) { next[i] = Math.exp(nl[i] - mx); sum += next[i]; }
+    for (let i = 0; i < n; i++) next[i] /= (sum || 1);
+    return { next, perc: pPercNew };
+  }
+
+  function buildInitialPerception(hist, curP, lagL) {
+    const n = curP.length;
+    if (!hist || hist.length === 0) return Float64Array.from(curP);
+    const alpha = 1 / (1 + Math.max(0, lagL));
+    let perc = Float64Array.from(hist[0]);
+    for (let t = 1; t < hist.length; t++) {
+      const nxt = new Float64Array(n);
+      for (let i = 0; i < n; i++) nxt[i] = (1 - alpha) * perc[i] + alpha * hist[t][i];
+      perc = nxt;
+    }
+    return perc;
+  }
+
+  function runDailyForecast(sys, anchor, hist, days, eta, gamma, lagL) {
+    const traj = new Array(days + 1);
+    let p = Float64Array.from(sys.curP);
+    let perc = buildInitialPerception(hist, p, lagL);
+    traj[0] = Float64Array.from(p);
+    for (let d = 1; d <= days; d++) {
+      const res = stepDailyLagAnchor(sys, p, perc, anchor, eta, gamma, lagL);
+      p = res.next; perc = res.perc;
+      traj[d] = Float64Array.from(p);
+    }
+    return traj;
+  }
+
+  function evaluateBacktest3Day(sys, anchor, hist, eta, gamma, lagL, horizon = 3) {
+    if (!hist || hist.length < 6) return null;
+    const T = hist.length, n = sys.n;
+    const h = Math.min(horizon, Math.max(1, T - 3));
+    const alpha = 1 / (1 + Math.max(0, lagL));
+    const activeScale = 1 - sys.miscWeight;
+
+    const percs = new Array(T);
+    percs[0] = Float64Array.from(hist[0]);
+    for (let t = 1; t < T; t++) {
+      const nxt = new Float64Array(n);
+      for (let i = 0; i < n; i++) nxt[i] = (1 - alpha) * percs[t - 1][i] + alpha * hist[t][i];
+      percs[t] = nxt;
+    }
+
+    let naiveSum = 0, modelSum = 0, cnt = 0;
+    const deckSqErr = new Float64Array(n);
+    for (let t = 0; t <= T - 1 - h; t++) {
+      const actual = hist[t + h];
+      let pSim = Float64Array.from(hist[t]);
+      let pPc = Float64Array.from(percs[t]);
+      for (let k = 0; k < h; k++) {
+        const res = stepDailyLagAnchor(sys, pSim, pPc, anchor, eta, gamma, lagL);
+        pSim = res.next; pPc = res.perc;
+      }
+      let nErr = 0, mErr = 0;
+      for (let i = 0; i < n; i++) {
+        const diffN = Math.abs(actual[i] - hist[t][i]) * activeScale * 100;
+        const diffM = Math.abs(actual[i] - pSim[i]) * activeScale * 100;
+        nErr += diffN; mErr += diffM;
+        deckSqErr[i] += diffM * diffM;
+      }
+      naiveSum += nErr / n;
+      modelSum += mErr / n;
+      cnt++;
+    }
+    const naiveMae = cnt > 0 ? naiveSum / cnt : 0;
+    const modelMae = cnt > 0 ? modelSum / cnt : 0;
+    const deckSd3 = Array.from({ length: n }, (_, i) => cnt > 0 ? Math.sqrt(deckSqErr[i] / cnt) : 2.5);
+    const improvePct = naiveMae > 1e-6 ? ((naiveMae - modelMae) / naiveMae) * 100 : 0;
+    return { horizon: h, sampleDays: cnt, naiveMae, modelMae, improvePct, deckSd3 };
+  }
+
+  function autoFitLagAnchor(sys, anchor, hist) {
+    if (!hist || hist.length < 6) return null;
+    let best = { eta: 3.0, gamma: 0.12, lagL: 2.0, mae: Infinity, improvePct: 0 };
+    const etas = [0.5, 1.5, 3.0, 5.0, 7.5];
+    const gammas = [0.04, 0.10, 0.18, 0.28, 0.38];
+    const lags = [0, 1, 2, 3, 5];
+    for (const lagL of lags) {
+      for (const eta of etas) {
+        for (const gamma of gammas) {
+          const ev = evaluateBacktest3Day(sys, anchor, hist, eta, gamma, lagL, 3);
+          if (ev && ev.modelMae < best.mae) {
+            best = { eta, gamma, lagL, mae: ev.modelMae, improvePct: ev.improvePct };
+          }
+        }
+      }
+    }
+    return best;
+  }
+
+  function computeRobustSelection(env, mode, sys, predP, shareSigmaPct, priorM) {
+    const n = sys.n;
+    const activeScale = 1 - sys.miscWeight;
+    const runs = 300;
+    // 決定論的PRNG（スライダーを動かすたびに結果がランダムに揺れないように固定シード）
+    let seed = 1337 + n * 97 + Math.round(shareSigmaPct * 100);
+    for (let i = 0; i < n; i++) seed = (seed * 31 + Math.round(sys.curP[i] * 10000)) | 0;
+    const rand = () => {
+      seed = (seed + 0x6D2B79F5) | 0;
+      let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+    const randn = () => {
+      let u = 0, v = 0;
+      while (u < 1e-7) u = rand();
+      while (v < 1e-7) v = rand();
+      return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+    };
+
+    const hasAnyGames = sys.pairG.some((row, i) => row.some((g, j) => i !== j && g > 0));
+    const mEff = Math.max(1, Number(priorM) || 6);
+    const defaultEnteredSE = 0.04;
+    const defaultUnkSE = 0.09;
+
+    // 各対面の標準誤差行列（サンプル数が多い対面ほど小さく、少ない／未入力ほど大きい）
+    const seMat = Array.from({ length: n }, () => new Float64Array(n));
+    const seMisc = new Float64Array(n);
+    for (let i = 0; i < n; i++) {
+      for (let j = 0; j < n; j++) {
+        if (i === j) { seMat[i][j] = 0; continue; }
+        const raw = getMatchupVal(env, mode, sys.entries[i].id, sys.entries[j].id);
+        if (hasAnyGames) {
+          const g = sys.pairG[i][j];
+          seMat[i][j] = raw === null ? 0.11 : Math.min(0.11, 0.5 / Math.sqrt(g + mEff));
+        } else {
+          seMat[i][j] = raw === null ? defaultUnkSE : defaultEnteredSE;
+        }
+      }
+      const rawM = getMiscWR(env, mode, sys.entries[i].id);
+      if (hasAnyGames) {
+        const gm = sys.miscG[i];
+        seMisc[i] = rawM === null ? 0.10 : Math.min(0.10, 0.5 / Math.sqrt(gm + mEff));
+      } else {
+        seMisc[i] = rawM === null ? defaultUnkSE : defaultEnteredSE;
+      }
+    }
+
+    // 現行と15日予測の中間あたりを中心にシェア変動シナリオを生成
+    const centerP = new Float64Array(n);
+    for (let i = 0; i < n; i++) centerP[i] = 0.5 * sys.curP[i] + 0.5 * predP[i];
+    const shSig = (shareSigmaPct / 100) / Math.max(0.2, activeScale);
+
+    const wrSamples = Array.from({ length: n }, () => new Float64Array(runs));
+    for (let r = 0; r < runs; r++) {
+      // シェア変動
+      const pScen = new Float64Array(n);
+      let pSum = 0;
+      for (let i = 0; i < n; i++) {
+        // 大きいデッキほど絶対揺れ幅もやや大きく、下位デッキにも最低揺れ幅を付与
+        const localSig = shSig * (0.45 + 0.55 * Math.sqrt(Math.max(0.02, centerP[i]) * n));
+        pScen[i] = Math.max(0.002, centerP[i] + randn() * localSig * 0.5);
+        pSum += pScen[i];
+      }
+      for (let i = 0; i < n; i++) pScen[i] /= pSum;
+      const mwScen = sys.miscWeight > 0 ? clamp(sys.miscWeight + randn() * (shareSigmaPct / 100) * 0.6, 0.02, 0.70) : 0;
+      const awScen = 1 - mwScen;
+
+      // 対称ノイズ付き勝率行列
+      const Wscen = Array.from({ length: n }, () => new Float64Array(n));
+      for (let i = 0; i < n; i++) {
+        for (let j = i + 1; j < n; j++) {
+          const noise = randn() * seMat[i][j];
+          const vij = clamp(sys.Wdiff[i][j] + noise, -0.45, 0.45);
+          Wscen[i][j] = vij;
+          Wscen[j][i] = mode === 'tourney' ? -vij : clamp(sys.Wdiff[j][i] - noise, -0.45, 0.45);
+        }
+      }
+      for (let i = 0; i < n; i++) {
+        let s = 0;
+        for (let j = 0; j < n; j++) s += Wscen[i][j] * pScen[j];
+        const bm = clamp(sys.bDiff[i] + randn() * seMisc[i], -0.45, 0.45);
+        wrSamples[i][r] = (0.5 + awScen * s + mwScen * bm) * 100;
+      }
+    }
+
+    const robust = [];
+    for (let i = 0; i < n; i++) {
+      const sorted = Array.from(wrSamples[i]).sort((a, b) => a - b);
+      const p20 = sorted[Math.floor(runs * 0.20)];
+      const mean = sorted.reduce((a, b) => a + b, 0) / runs;
+      robust.push({ p20, mean });
+    }
+
+    // 1手先メタ（上位集中ストレステスト）：直近期待勝率トップ3のシェアを合計 +10% 増やした仮想環境
+    const curU = new Float64Array(n);
+    calcEqWinDiff(sys, sys.curP, curU);
+    const rankedIdx = Array.from({ length: n }, (_, i) => i).sort((a, b) => curU[b] - curU[a]);
+    const topK = rankedIdx.slice(0, Math.min(3, n));
+    const topSet = new Set(topK);
+    const boostTotal = 10.0; // +10%全体シェア
+    const boostEach = boostTotal / topK.length;
+    const otherTotalAbs = sys.entries.reduce((s, d, i) => s + (topSet.has(i) ? 0 : (Number(d.share) || 0)), 0) + sys.miscWeight * 100;
+    const shrinkFactor = otherTotalAbs > boostTotal ? (otherTotalAbs - boostTotal) / otherTotalAbs : 0.1;
+
+    const stressAbs = new Float64Array(n);
+    for (let i = 0; i < n; i++) {
+      const baseAbs = Number(sys.entries[i].share) || 0;
+      stressAbs[i] = topSet.has(i) ? (baseAbs + boostEach) : (baseAbs * shrinkFactor);
+    }
+    const stressMiscAbs = (sys.miscWeight * 100) * shrinkFactor;
+    const stressTot = stressAbs.reduce((a, b) => a + b, 0) + stressMiscAbs || 100;
+
+    const counterWR = new Float64Array(n);
+    for (let i = 0; i < n; i++) {
+      let s = 0;
+      for (let j = 0; j < n; j++) s += (stressAbs[j] / stressTot) * sys.Wdiff[i][j];
+      s += (stressMiscAbs / stressTot) * sys.bDiff[i];
+      counterWR[i] = (0.5 + s) * 100;
+    }
+
+    return { robust, counterWR, topNames: topK.map(i => sys.entries[i].name), hasAnyGames };
   }
 
   function solveNash(sys, iters = 5000) {
@@ -3997,41 +3666,16 @@
       const q = solveQRE(sys, beta, 240);
       let kl = 0, mae = 0;
       for (let i = 0; i < n; i++) {
-        const p = Math.max(0, sys.curP[i]);
-        const qi = Math.max(1e-12, q[i]);
+        const p = Math.max(0, sys.curP[i]), qi = Math.max(1e-12, q[i]);
         if (p > 0) kl += p * Math.log(p / qi);
         mae += Math.abs(p - qi);
       }
       return { kl, mae: mae / Math.max(1, n) };
     };
     let bestB = 25, best = evalBeta(25);
-    for (let b = 1; b <= 100; b += 2) {
-      const res = evalBeta(b);
-      if (res.kl < best.kl) { best = res; bestB = b; }
-    }
-    for (let b = Math.max(1, bestB - 2); b <= Math.min(100, bestB + 2); b++) {
-      const res = evalBeta(b);
-      if (res.kl < best.kl) { best = res; bestB = b; }
-    }
+    for (let b = 1; b <= 100; b += 2) { const res = evalBeta(b); if (res.kl < best.kl) { best = res; bestB = b; } }
+    for (let b = Math.max(1, bestB - 2); b <= Math.min(100, bestB + 2); b++) { const res = evalBeta(b); if (res.kl < best.kl) { best = res; bestB = b; } }
     return { beta: Math.round(clamp(bestB, 1, 100)), kl: best.kl, mae: best.mae };
-  }
-
-  function runMonteCarlo300(sys, sigmaPct, beta) {
-    const runs = 300, n = sys.n, sigma = sigmaPct / 100;
-    const sumP = new Float64Array(n), sumP2 = new Float64Array(n);
-    const randn = () => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
-    for (let r = 0; r < runs; r++) {
-      const Wn = Array.from({ length: n }, () => new Float64Array(n));
-      for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) { const v = clamp(sys.Wdiff[i][j] + randn() * sigma, -0.45, 0.45); Wn[i][j] = v; Wn[j][i] = -v; }
-      const bn = new Float64Array(n);
-      for (let i = 0; i < n; i++) bn[i] = clamp(sys.bDiff[i] + randn() * sigma, -0.45, 0.45);
-      const q = solveQRE({ ...sys, Wdiff: Wn, bDiff: bn }, beta, 160);
-      for (let i = 0; i < n; i++) { sumP[i] += q[i]; sumP2[i] += q[i] * q[i]; }
-    }
-    return Array.from({ length: n }, (_, i) => {
-      const mean = sumP[i] / runs;
-      return { mean, sd: Math.sqrt(Math.max(0, sumP2[i] / runs - mean * mean)) };
-    });
   }
 
   function computeSensitivityTop3(env, mode, sys, beta) {
@@ -4059,202 +3703,417 @@
     if (shInfo.isOver) {
       $('eqContent').innerHTML = `<div class="empty-state-card">
         <div class="empty-state-title" style="color:var(--danger);">環境シェア合計が100%を超過しています</div>
-        <div class="empty-state-desc">現在 ${shInfo.totalShare.toFixed(1)}%（+${shInfo.overBy.toFixed(1)}%）。「設定」タブで100%以下に調整してから均衡計算してください。</div>
+        <div class="empty-state-desc">現在 ${shInfo.totalShare.toFixed(1)}%（+${shInfo.overBy.toFixed(1)}%）。「設定」タブで100%以下に調整してから分析してください。</div>
         <div class="empty-state-actions"><button type="button" class="btn btn-primary" data-jump-settings="1">設定タブを開く</button></div>
       </div>`;
       return;
     }
     const sys = buildEqSystem(env, mode, ui.miscBg, ui.speedOn);
     if (sys.n < 2) {
-      $('eqContent').innerHTML = renderEmptyStateHtml('均衡計算には2つ以上のデッキが必要です');
+      $('eqContent').innerHTML = renderEmptyStateHtml('予測・選定には2つ以上のデッキが必要です');
       return;
     }
 
-    const nash = solveNash(sys, 5000);
+    const next15 = calcNext15thInfo();
+    const daysD = clamp(Number(ui.daysHorizon) || next15.days, 1, 20);
+    const isAuto15 = !ui.daysHorizon || Number(ui.daysHorizon) === next15.days;
+    const lagL = clamp(Number(ui.lagL ?? 2.0), 0, 5);
+    const eta = clamp(Number(ui.eta ?? 3.0), 0.5, 10);
+    const gamma = clamp(Number(ui.gamma ?? 0.12), 0.02, 0.40);
+    const shareSig = clamp(Number(ui.shareSigma ?? 4.0), 1, 10);
+    const priorM = Number(appState.syncCfg?.priorM ?? 6);
+    const activeScale = 1 - sys.miscWeight;
+
+    // 1. アンカー & 日次予測（今日 → +D日）
+    const { anchor, hist } = buildAnchorAndHistory(sys);
+    const traj = runDailyForecast(sys, anchor, hist, daysD, eta, gamma, lagL);
+    const predP = traj[daysD];
+
+    // 2. 直近期待勝率 & D日後予測勝率
+    const curU = new Float64Array(sys.n);
+    const predU = new Float64Array(sys.n);
+    calcEqWinDiff(sys, sys.curP, curU);
+    calcEqWinDiff(sys, predP, predU);
+
+    // 3. ロバスト下振れ耐性(20%点) & 1手先メタ(上位3デッキ+10%)
+    const selData = computeRobustSelection(env, mode, sys, predP, shareSig, priorM);
+
+    // 4. モデル診断（3日先バックテスト）
+    const diag = evaluateBacktest3Day(sys, anchor, hist, eta, gamma, lagL, 3);
+    const lagSweep = hist && hist.length >= 6 ? [0, 1, 2, 3, 5].map(L => ({
+      L, ev: evaluateBacktest3Day(sys, anchor, hist, eta, gamma, L, 3)
+    })) : null;
+
+    // 5. 行データ生成
+    const rows = sys.entries.map((d, i) => {
+      const curWR = (0.5 + curU[i]) * 100;
+      const predWR = (0.5 + predU[i]) * 100;
+      const p20 = selData.robust[i].p20;
+      const mcMean = selData.robust[i].mean;
+      const counterWR = selData.counterWR[i];
+      const curAbs = sys.curP[i] * activeScale * 100;
+      const predAbs = predP[i] * activeScale * 100;
+      const speedEff = (curWR - 50) / sys.Ti[i];
+      const cov = calcExpectedWR(env, mode, d.id).coverage;
+      return {
+        idx: i, name: d.name, color: PALETTE[i % PALETTE.length],
+        curWR, predWR, wrDelta: predWR - curWR,
+        p20, mcMean, counterWR, counterDelta: counterWR - curWR,
+        curAbs, predAbs, shareDelta: predAbs - curAbs,
+        Ti: sys.Ti[i], speedEff, cov
+      };
+    });
+
+    const bestNow = [...rows].sort((a, b) => (ui.speedOn ? b.speedEff - a.speedEff : b.curWR - a.curWR))[0];
+    const bestRobust = [...rows].sort((a, b) => b.p20 - a.p20)[0];
+    const bestCounter = [...rows].sort((a, b) => b.counterWR - a.counterWR)[0];
+
+    const sortKey = ui.tableSort || 'robust20';
+    const sortedRows = [...rows].sort((a, b) => {
+      if (sortKey === 'curWR') return b.curWR - a.curWR;
+      if (sortKey === 'predWR') return b.predWR - a.predWR;
+      if (sortKey === 'counterWR') return b.counterWR - a.counterWR;
+      if (sortKey === 'predShare') return b.predAbs - a.predAbs;
+      if (sortKey === 'speedEff') return b.speedEff - a.speedEff;
+      return b.p20 - a.p20;
+    });
+
+    // 6. 参考：定常QRE・ナッシュ均衡・要検証トップ3
     const qre = solveQRE(sys, ui.beta, 600);
+    const nash = solveNash(sys, 3000);
     const sensTop3 = computeSensitivityTop3(env, mode, sys, ui.beta);
     const qreU = new Float64Array(sys.n);
     calcEqWinDiff(sys, qre, qreU);
-    let qreMae = 0;
-    for (let i = 0; i < sys.n; i++) qreMae += Math.abs(qre[i] - sys.curP[i]);
-    qreMae = (qreMae / sys.n) * 100;
+    const refRows = sys.entries.map((d, i) => ({
+      name: d.name, color: PALETTE[i % PALETTE.length],
+      curAbs: sys.curP[i] * activeScale * 100,
+      qreAbs: qre[i] * activeScale * 100,
+      qreW: (0.5 + qreU[i]) * 100,
+      nashAbs: nash.p[i] * activeScale * 100
+    })).sort((a, b) => b.qreAbs - a.qreAbs);
 
-    const isQreDyn = ui.dynMode !== 'replicator';
-    const maxT = isQreDyn ? ui.qreT : ui.stepsT;
-    const dt = isQreDyn ? Math.min(0.05, 1.0 / Math.max(20, ui.beta)) : ui.lr;
-    const steps = Math.max(20, Math.round(maxT / dt));
-    const traj = new Array(steps + 1);
-    let p = new Float64Array(sys.n);
-    if (ui.initMode === 'uniform') p.fill(1 / sys.n);
-    else for (let i = 0; i < sys.n; i++) p[i] = Math.max(1e-6, sys.curP[i]);
-    const s0 = p.reduce((a, b) => a + b, 0) || 1; for (let i = 0; i < sys.n; i++) p[i] /= s0;
-    traj[0] = Float64Array.from(p);
-    const u = new Float64Array(sys.n), br = new Float64Array(sys.n);
-
-    for (let s = 1; s <= steps; s++) {
-      calcEqUtil(sys, p, u);
-      const next = new Float64Array(sys.n);
-      if (isQreDyn) {
-        let mv = -Infinity;
-        for (let i = 0; i < sys.n; i++) if (ui.beta * u[i] > mv) mv = ui.beta * u[i];
-        let z = 0;
-        for (let i = 0; i < sys.n; i++) { br[i] = Math.exp(ui.beta * u[i] - mv); z += br[i]; }
-        let sum = 0;
-        for (let i = 0; i < sys.n; i++) { next[i] = Math.max(1e-12, p[i] + dt * (br[i] / z - p[i])); sum += next[i]; }
-        for (let i = 0; i < sys.n; i++) next[i] /= sum;
+    // 診断HTML
+    let diagHtml = '';
+    if (diag) {
+      let badgeCls = 'badge-amber', msg = '';
+      if (diag.improvePct >= 10) {
+        badgeCls = 'badge-green';
+        msg = `相性表ベースのメタ回転が効いています（横ばい比 -${diag.improvePct.toFixed(1)}% 改善）。15日予測シェアを参考にしてOKです。`;
+      } else if (diag.improvePct > 0) {
+        badgeCls = 'badge-blue';
+        msg = `弱い予測効果あり（横ばい比 -${diag.improvePct.toFixed(1)}%）。予測シェアは方向感の参考にとどめ、下振れ耐性も併用してください。`;
       } else {
-        let uBar = 0; for (let i = 0; i < sys.n; i++) uBar += p[i] * u[i];
-        let sum = 0;
-        for (let i = 0; i < sys.n; i++) { next[i] = Math.max(1e-12, p[i] + dt * p[i] * (u[i] - uBar)); sum += next[i]; }
-        for (let i = 0; i < sys.n; i++) next[i] /= sum;
+        badgeCls = 'badge-amber';
+        msg = `現在は外部トレンドや日次ノイズが支配的（横ばい比 +${Math.abs(diag.improvePct).toFixed(1)}%）。シェア1点予想より「下振れ耐性」「1手先メタ」重視を推奨します。`;
       }
-      p = next; traj[s] = p;
+      diagHtml = `
+        <div class="ctrl-box" style="margin-top:10px; flex-direction:column; align-items:stretch; gap:8px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+            <strong style="font-size:12.5px;">🔬 モデル効き目検査器（過去 ${diag.sampleDays}日分の ${diag.horizon}日先バックテスト）</strong>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <span class="badge">横ばいMAE: ${diag.naiveMae.toFixed(2)}%</span>
+              <span class="badge ${badgeCls}">モデルMAE: ${diag.modelMae.toFixed(2)}% (${diag.improvePct >= 0 ? '-' : '+'}${Math.abs(diag.improvePct).toFixed(1)}%)</span>
+            </div>
+          </div>
+          <div style="font-size:11.5px; color:var(--text-sub);">${msg}</div>
+          <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center; font-size:11px;">
+            <span class="muted">ラグ別3日先MAE:</span>
+            ${lagSweep.map(item => {
+              const isCur = Math.abs(item.L - lagL) < 0.26;
+              return `<span class="badge ${isCur ? 'badge-blue' : ''}">L=${item.L}日: ${item.ev.modelMae.toFixed(2)}%</span>`;
+            }).join('')}
+          </div>
+        </div>`;
+    } else {
+      diagHtml = `<div class="ctrl-box" style="margin-top:10px;"><span class="muted">🔬 モデル診断：日次推移データ（6日分以上）を取り込むと、横ばい予測との3日先バックテスト比較と最適校正が有効になります。</span></div>`;
     }
 
-    const activeScale = 1 - sys.miscWeight; // 全体シェア換算用係数
-    const rows = sys.entries.map((d, i) => {
-      let sSum = 0; for (let j = 0; j < sys.n; j++) sSum += sys.Wdiff[i][j];
-      const mc = ui.mcResult && ui.mcResult[i] ? ui.mcResult[i] : null;
-      return {
-        name: d.name, color: PALETTE[i % PALETTE.length],
-        cur: sys.curP[i] * 100, curAbs: Number(d.share) || 0,
-        simple: 50 + (sSum / sys.n) * 100,
-        qreP: qre[i] * 100, qreAbs: qre[i] * activeScale * 100,
-        qreW: (0.5 + qreU[i]) * 100, nashP: nash.p[i] * 100,
-        mc, diff: (qre[i] - sys.curP[i]) * 100
-      };
-    }).sort((a, b) => b.qreP - a.qreP);
-
-    const miscNote = sys.miscWeight > 0 ? `※シェア列は雑多(${(sys.miscWeight * 100).toFixed(1)}%)固定下での上位デッキ内相対比率（合計100%）。カッコ内は全体換算%。` : '';
+    const targetTitle = isAuto15 ? `次の15日 (${next15.label} 24:00 / 残${daysD}日)` : `${daysD}日後予測`;
 
     $('eqContent').innerHTML = `
+      <div class="pick-grid">
+        <div class="pick-card pick-primary">
+          <div class="pick-label">⚡ 今すぐ握る候補（${ui.speedOn ? '時速効率1位' : '直近期待勝率1位'}）</div>
+          <div class="pick-name">${escapeHtml(bestNow.name)}</div>
+          <div class="pick-sub">直近 <strong>${bestNow.curWR.toFixed(1)}%</strong>${ui.speedOn ? ` / Ti=${bestNow.Ti.toFixed(1)} (効率 ${bestNow.speedEff >= 0 ? '+' : ''}${bestNow.speedEff.toFixed(2)})` : ` / 網羅 ${bestNow.cov.toFixed(0)}%`}</div>
+        </div>
+        <div class="pick-card pick-green">
+          <div class="pick-label">🛡️ 15日へ練度を上げる本命（下振れ耐性1位）</div>
+          <div class="pick-name">${escapeHtml(bestRobust.name)}</div>
+          <div class="pick-sub">下位20%点 <strong>${bestRobust.p20.toFixed(1)}%</strong> / 予測時 ${bestRobust.predWR.toFixed(1)}%</div>
+        </div>
+        <div class="pick-card pick-amber">
+          <div class="pick-label">🎯 1手先カウンター候補（上位3デッキ+10%時1位）</div>
+          <div class="pick-name">${escapeHtml(bestCounter.name)}</div>
+          <div class="pick-sub">集中時 <strong>${bestCounter.counterWR.toFixed(1)}%</strong> (${bestCounter.counterDelta >= 0 ? '+' : ''}${bestCounter.counterDelta.toFixed(1)}%)</div>
+        </div>
+      </div>
+
       <div class="card">
         <div class="card-header">
           <div>
-            <h2 class="card-title">⚖️ メタ均衡・将来予測（Logit QRE基準 / ${mode === 'rank' ? 'ランクマ' : '大会'}）</h2>
-            <div class="card-sub">均衡計算のみ未入力マスを内部50.0%として扱います。有限の合理性 β による QRE を主軸に、β→∞ の極限としてナッシュ均衡を併記。${miscNote}</div>
-          </div>
-          <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <span class="badge badge-green">実測MAE: ${qreMae.toFixed(2)}%</span>
-            <span class="badge badge-blue">Nash精度 ε=${(nash.eps * 100).toFixed(3)}%</span>
+            <h2 class="card-title">🎯 15日予測＆デッキ選定テーブル（${escapeHtml(targetTitle)} / ${mode === 'rank' ? 'ランクマ' : '大会'}）</h2>
+            <div class="card-sub">未入力は内部50.0%計算。下振れ耐性は「メタ±${shareSig.toFixed(1)}%変動＋${selData.hasAnyGames ? '各対面の試合数に応じた標準誤差' : '勝率誤差'}」300通りの下位20%点。上位集中＝<strong>${escapeHtml(selData.topNames.join('・'))}</strong>が合計+10%増えた仮想環境。</div>
           </div>
         </div>
         <div class="ctrl-box">
-          <label class="ctrl-item">QRE合理性 β = <strong style="color:var(--primary);">${ui.beta}</strong> <input type="range" id="rngEqBeta" min="1" max="100" step="1" value="${ui.beta}" style="width:100px;"></label>
-          <button type="button" class="btn btn-sm" id="btnFitBeta">✨ 実測にβを最適化</button>
+          <div class="ctrl-item">
+            <span>並び替え:</span>
+            <select id="selEqSort" class="select">
+              <option value="robust20" ${sortKey === 'robust20' ? 'selected' : ''}>下振れ耐性 (20%点)</option>
+              <option value="curWR" ${sortKey === 'curWR' ? 'selected' : ''}>直近期待勝率</option>
+              <option value="predWR" ${sortKey === 'predWR' ? 'selected' : ''}>15日予測勝率</option>
+              <option value="counterWR" ${sortKey === 'counterWR' ? 'selected' : ''}>上位集中時 (1手先)</option>
+              <option value="predShare" ${sortKey === 'predShare' ? 'selected' : ''}>15日予測シェア</option>
+              <option value="speedEff" ${sortKey === 'speedEff' ? 'selected' : ''}>時速効率 (Ti補正)</option>
+            </select>
+          </div>
           <label class="ctrl-item" style="cursor:pointer;"><input type="checkbox" id="chkEqSpeed" ${ui.speedOn ? 'checked' : ''}> 試合速度(Ti)補正</label>
-          <label class="ctrl-item" style="cursor:pointer;"><input type="checkbox" id="chkEqMiscBg" ${ui.miscBg ? 'checked' : ''}> 雑多を固定背景に含める</label>
-          <label class="ctrl-item">MCノイズ σ=±<strong>${ui.mcSigma.toFixed(1)}%</strong> <input type="range" id="rngMcSigma" min="1" max="8" step="0.5" value="${ui.mcSigma}" style="width:75px;"></label>
-          <button type="button" class="btn btn-primary btn-sm" id="btnRunMc300">🎲 MC(QRE) 300回検証</button>
+          <label class="ctrl-item" style="cursor:pointer;"><input type="checkbox" id="chkEqMiscBg" ${ui.miscBg ? 'checked' : ''}> 雑多(${(sys.miscWeight * 100).toFixed(1)}%)を背景固定</label>
+          <label class="ctrl-item" title="下振れ耐性シナリオでのシェア揺れ幅">メタ変動 σ=±<strong>${shareSig.toFixed(1)}%</strong> <input type="range" id="rngShareSig" min="1" max="10" step="0.5" value="${shareSig}" style="width:76px;"></label>
         </div>
-        <div class="table-wrap"><table class="data-table" style="min-width:760px;">
-          <thead><tr><th class="sticky-col">デッキ</th><th class="num">現行シェア</th><th class="num">単純平均</th><th class="num">QRE(β=${ui.beta})</th><th class="num">QRE均衡勝率</th><th class="num">MC(QRE)平均 (±SD)</th><th class="num">ナッシュ(参考)</th><th class="num">現行比(QRE)</th></tr></thead>
-          <tbody>${rows.map(r => `<tr>
-            <td class="sticky-col"><span class="dot" style="background:${r.color}; margin-right:5px;"></span>${escapeHtml(r.name)}</td>
-            <td class="num">${r.cur.toFixed(1)}%${sys.miscWeight > 0 ? ` <small class="muted">(${r.curAbs.toFixed(1)}%)</small>` : ''}</td>
-            <td class="num">${r.simple.toFixed(1)}%</td>
-            <td class="num" style="font-weight:800; color:var(--success);">${r.qreP.toFixed(1)}%${sys.miscWeight > 0 ? ` <small class="muted" style="font-weight:600;">(${r.qreAbs.toFixed(1)}%)</small>` : ''}</td>
-            <td class="num">${r.qreW.toFixed(1)}%</td>
-            <td class="num">${r.mc ? `${(r.mc.mean * 100).toFixed(1)}% <small class="muted">(±${(r.mc.sd * 100).toFixed(1)}%)</small>` : '<span class="muted">-</span>'}</td>
-            <td class="num" style="color:${r.nashP < 0.05 ? 'var(--text-muted)' : 'var(--primary)'};">${r.nashP.toFixed(1)}%</td>
-            <td class="num ${r.diff > 1 ? 'pos-g' : (r.diff < -1 ? 'neg' : 'muted')}">${r.diff >= 0 ? '+' : ''}${r.diff.toFixed(1)}%</td>
-          </tr>`).join('')}</tbody>
+        <div class="table-wrap"><table class="data-table" style="min-width:740px;">
+          <thead><tr>
+            <th class="sticky-col">デッキ</th>
+            <th class="num">直近期待勝率${ui.speedOn ? '<br><small class="muted">(時速効率)</small>' : ''}</th>
+            <th class="num">${isAuto15 ? '15日予測勝率' : `${daysD}日後勝率`}</th>
+            <th class="num">下振れ耐性<br><small class="muted">(下位20%点)</small></th>
+            <th class="num">上位集中時<br><small class="muted">(1手先メタ)</small></th>
+            <th class="num">${isAuto15 ? '15日予測シェア' : `${daysD}日後シェア`}<br><small class="muted">(全体% / 現行比)</small></th>
+          </tr></thead>
+          <tbody>${sortedRows.map(r => {
+            const p20Cls = r.p20 >= 50 ? 'pos-g' : (r.p20 < 47 ? 'neg' : '');
+            const cCls = r.counterWR >= 52 ? 'pos' : (r.counterWR < 48 ? 'neg' : '');
+            const shCls = r.shareDelta > 0.8 ? 'pos-g' : (r.shareDelta < -0.8 ? 'neg' : 'muted');
+            return `<tr>
+              <td class="sticky-col"><span class="dot" style="background:${r.color}; margin-right:5px;"></span>${escapeHtml(r.name)}</td>
+              <td class="num"><strong>${r.curWR.toFixed(1)}%</strong>${ui.speedOn ? `<br><small class="muted">${r.speedEff >= 0 ? '+' : ''}${r.speedEff.toFixed(2)} (Ti ${r.Ti.toFixed(1)})</small>` : ''}</td>
+              <td class="num"><strong>${r.predWR.toFixed(1)}%</strong> <small class="${r.wrDelta > 0.3 ? 'pos-g' : (r.wrDelta < -0.3 ? 'neg' : 'muted')}">(${r.wrDelta >= 0 ? '+' : ''}${r.wrDelta.toFixed(1)}%)</small></td>
+              <td class="num ${p20Cls}"><strong>${r.p20.toFixed(1)}%</strong> <small class="muted">(平均${r.mcMean.toFixed(1)}%)</small></td>
+              <td class="num ${cCls}"><strong>${r.counterWR.toFixed(1)}%</strong> <small class="muted">(${r.counterDelta >= 0 ? '+' : ''}${r.counterDelta.toFixed(1)}%)</small></td>
+              <td class="num"><strong>${r.predAbs.toFixed(1)}%</strong> <small class="${shCls}">(${r.shareDelta >= 0 ? '+' : ''}${r.shareDelta.toFixed(1)}%)</small></td>
+            </tr>`;
+          }).join('')}</tbody>
         </table></div>
       </div>
 
       <div class="card">
         <div class="card-header">
           <div>
-            <h3 class="card-title">📈 メタ動態・将来推移（${isQreDyn ? 'QRE収束 / Logit最良応答動学' : '純レプリケーター'}）</h3>
-            <div class="card-sub">${isQreDyn ? '環境交代速度に基づく平滑推移で、βの大小に関わらず右端の丸印（Logit QRE均衡点）へ滑らかに収束します。' : '比較用：ゼロ和ゲームでは均衡周辺を周回・極端化しやすい古典レプリケーター推移です。'}</div>
+            <h3 class="card-title">📅 ${escapeHtml(targetTitle)} カウントダウン動態（認識ラグ＋人気アンカー）</h3>
+            <div class="card-sub">累計人気をアンカー p₀ にしつつ、平均ラグ L 日遅れの環境認識で日次更新します。凡例をタップするとそのデッキの <strong>±1σ ブレ幅バンド</strong> と人気アンカーを表示します。</div>
           </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-            <div class="seg" id="segEqDyn">
-              <button type="button" data-v="qre" class="${isQreDyn ? 'active' : ''}">QRE収束</button>
-              <button type="button" data-v="replicator" class="${!isQreDyn ? 'active' : ''}">純レプリケーター</button>
-            </div>
-            <div class="seg" id="segEqInit">
-              <button type="button" data-v="current" class="${ui.initMode === 'current' ? 'active' : ''}">現行シェアから</button>
-              <button type="button" data-v="uniform" class="${ui.initMode === 'uniform' ? 'active' : ''}">均等スタート</button>
-            </div>
-            <label class="ctrl-item">${isQreDyn ? '収束時間' : '時間'} T=${maxT} <input type="range" id="rngEqSteps" min="${isQreDyn ? 1 : 5}" max="${isQreDyn ? 12 : 80}" step="${isQreDyn ? 1 : 5}" value="${maxT}" style="width:80px;"></label>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            ${!isAuto15 ? `<button type="button" class="btn btn-xs" id="btnReset15th">次の15日(${next15.label})に戻す</button>` : ''}
+            ${hist && hist.length >= 6 ? `<button type="button" class="btn btn-primary btn-sm" id="btnAutoFitDyn">✨ 過去データから(η,γ,L)を最適校正</button>` : ''}
           </div>
         </div>
-        <div class="canvas-box" id="eqSimWrap" style="height:260px;"><canvas id="eqSimCanvas"></canvas></div>
-        <div class="legend-wrap">${sys.entries.map((d, i) => `<button type="button" class="legend-chip ${ui.highlightIdx === i ? 'active' : ''}" data-eq-hi="${i}"><span class="dot" style="background:${PALETTE[i % PALETTE.length]};"></span>${escapeHtml(d.name)} (${(traj[steps][i] * 100).toFixed(1)}%${isQreDyn ? ` → QRE ${(qre[i] * 100).toFixed(1)}%` : ''})</button>`).join('')}</div>
+        <div class="ctrl-box">
+          <label class="ctrl-item">予測日数 D=<strong>${daysD}日</strong> <input type="range" id="rngDaysD" min="1" max="20" step="1" value="${daysD}" style="width:74px;"></label>
+          <label class="ctrl-item" title="環境変化にプレイヤーが気づいて乗り換えるまでの平均遅れ日数">認識ラグ L=<strong>${lagL.toFixed(1)}日</strong> <input type="range" id="rngLagL" min="0" max="5" step="0.5" value="${lagL}" style="width:74px;"></label>
+          <label class="ctrl-item" title="勝率差1%あたりの日次移動速度">反応速度 η=<strong>${eta.toFixed(1)}</strong> <input type="range" id="rngEta" min="0.5" max="10" step="0.5" value="${eta}" style="width:74px;"></label>
+          <label class="ctrl-item" title="資産・人気の壁による累計比率への引き戻し強さ">アンカー γ=<strong>${gamma.toFixed(2)}</strong> <small class="muted">(実質β≈${Math.round(eta / gamma)})</small> <input type="range" id="rngGamma" min="0.02" max="0.40" step="0.02" value="${gamma}" style="width:74px;"></label>
+        </div>
+        <div class="canvas-box" id="eqSimWrap" style="height:275px;"><canvas id="eqSimCanvas"></canvas></div>
+        <div class="legend-wrap">${sys.entries.map((d, i) => {
+          const curA = sys.curP[i] * activeScale * 100;
+          const endA = predP[i] * activeScale * 100;
+          return `<button type="button" class="legend-chip ${ui.highlightIdx === i ? 'active' : ''}" data-eq-hi="${i}"><span class="dot" style="background:${PALETTE[i % PALETTE.length]};"></span>${escapeHtml(d.name)} (${curA.toFixed(1)}%→${endA.toFixed(1)}%)</button>`;
+        }).join('')}</div>
+        ${diagHtml}
       </div>
 
-      <div class="card">
-        <div class="card-header"><div><h3 class="card-title">🔍 感度分析：要検証トップ3対面</h3><div class="card-sub">未入力または不確実な対面の勝率を ±10% 振ったとき、QRE(β=${ui.beta}) 均衡シェアに最も大きく影響する3対面です。</div></div></div>
-        <div class="table-wrap"><table class="data-table">
-          <thead><tr><th class="sticky-col">優先</th><th>対象対面</th><th>状態</th><th class="num">QRE変動インパクト</th><th class="num">遭遇重み</th></tr></thead>
-          <tbody>${sensTop3.map((s, idx) => `<tr>
-            <td class="sticky-col">#${idx + 1}</td>
-            <td style="font-weight:700;">${escapeHtml(s.nameA)} vs ${escapeHtml(s.nameB)}</td>
-            <td>${s.isUnk ? '<span class="unk-badge">未入力</span>' : '<span class="badge">入力済</span>'}</td>
-            <td class="num pos">${s.impact.toFixed(1)}%</td>
-            <td class="num">${s.weight.toFixed(2)}</td>
-          </tr>`).join('')}</tbody>
-        </table></div>
-      </div>`;
+      <details class="ref-details">
+        <summary>
+          <span>📐 理論均衡（参考：定常Logit QRE・ナッシュ均衡・要検証トップ3）</span>
+          <span style="font-size:11px; color:var(--text-muted);">クリックで開閉</span>
+        </summary>
+        <div class="ref-details-body">
+          <div class="ctrl-box">
+            <label class="ctrl-item">定常QRE合理性 β = <strong style="color:var(--primary);">${ui.beta}</strong> <input type="range" id="rngEqBeta" min="1" max="100" step="1" value="${ui.beta}" style="width:100px;"></label>
+            <button type="button" class="btn btn-sm" id="btnFitBeta">✨ 実測にβを最適化</button>
+            <span class="badge badge-blue">Nash精度 ε=${(nash.eps * 100).toFixed(3)}%</span>
+          </div>
+          <div class="table-wrap" style="margin-bottom:12px;"><table class="data-table">
+            <thead><tr><th class="sticky-col">デッキ</th><th class="num">現行シェア(全体%)</th><th class="num">定常QRE(β=${ui.beta})</th><th class="num">QRE均衡勝率</th><th class="num">ナッシュ(参考)</th></tr></thead>
+            <tbody>${refRows.map(r => `<tr>
+              <td class="sticky-col"><span class="dot" style="background:${r.color}; margin-right:5px;"></span>${escapeHtml(r.name)}</td>
+              <td class="num">${r.curAbs.toFixed(1)}%</td>
+              <td class="num" style="font-weight:800; color:var(--success);">${r.qreAbs.toFixed(1)}%</td>
+              <td class="num">${r.qreW.toFixed(1)}%</td>
+              <td class="num" style="color:${r.nashAbs < 0.05 ? 'var(--text-muted)' : 'var(--primary)'};">${r.nashAbs.toFixed(1)}%</td>
+            </tr>`).join('')}</tbody>
+          </table></div>
+          <div style="font-weight:800; font-size:12.5px; margin-bottom:6px;">🔍 感度分析：要検証トップ3対面（勝率±10%時のQRE変動）</div>
+          <div class="table-wrap"><table class="data-table">
+            <thead><tr><th class="sticky-col">優先</th><th>対象対面</th><th>状態</th><th class="num">QRE変動インパクト</th><th class="num">遭遇重み</th></tr></thead>
+            <tbody>${sensTop3.map((s, idx) => `<tr>
+              <td class="sticky-col">#${idx + 1}</td>
+              <td style="font-weight:700;">${escapeHtml(s.nameA)} vs ${escapeHtml(s.nameB)}</td>
+              <td>${s.isUnk ? '<span class="unk-badge">未入力</span>' : '<span class="badge">入力済</span>'}</td>
+              <td class="num pos">${s.impact.toFixed(1)}%</td>
+              <td class="num">${s.weight.toFixed(2)}</td>
+            </tr>`).join('')}</tbody>
+          </table></div>
+        </div>
+      </details>`;
 
-    $('rngEqBeta').addEventListener('input', e => { ui.beta = Number(e.target.value); ui.mcResult = null; persistOnly(); renderEqView(); });
+    // Event bindings for 15-day view
+    $('selEqSort').addEventListener('change', e => { ui.tableSort = e.target.value; persistOnly(); renderEqView(); });
+    $('chkEqSpeed').addEventListener('change', e => { ui.speedOn = e.target.checked; persistOnly(); renderEqView(); });
+    $('chkEqMiscBg').addEventListener('change', e => { ui.miscBg = e.target.checked; persistOnly(); renderEqView(); });
+    $('rngShareSig').addEventListener('input', e => { ui.shareSigma = Number(e.target.value); persistOnly(); renderEqView(); });
+    $('rngDaysD').addEventListener('input', e => { ui.daysHorizon = Number(e.target.value); persistOnly(); renderEqView(); });
+    $('rngLagL').addEventListener('input', e => { ui.lagL = Number(e.target.value); persistOnly(); renderEqView(); });
+    $('rngEta').addEventListener('input', e => { ui.eta = Number(e.target.value); persistOnly(); renderEqView(); });
+    $('rngGamma').addEventListener('input', e => { ui.gamma = Number(e.target.value); persistOnly(); renderEqView(); });
+    if ($('btnReset15th')) $('btnReset15th').addEventListener('click', () => { ui.daysHorizon = null; persistOnly(); renderEqView(); });
+    if ($('btnAutoFitDyn')) $('btnAutoFitDyn').addEventListener('click', () => {
+      const best = autoFitLagAnchor(sys, anchor, hist);
+      if (best) {
+        ui.eta = best.eta; ui.gamma = best.gamma; ui.lagL = best.lagL;
+        persistOnly(); renderEqView();
+        showToast(`最適校正: η=${best.eta}, γ=${best.gamma}, L=${best.lagL}日（3日先MAE ${best.mae.toFixed(2)}%）`);
+      }
+    });
+    $('rngEqBeta').addEventListener('input', e => { ui.beta = Number(e.target.value); persistOnly(); renderEqView(); });
     $('btnFitBeta').addEventListener('click', () => {
       const fit = fitBetaToCurrent(sys);
-      ui.beta = fit.beta; ui.mcResult = null; persistOnly(); renderEqView();
+      ui.beta = fit.beta; persistOnly(); renderEqView();
       showToast(`実測に最適な β=${fit.beta}（MAE ${(fit.mae * 100).toFixed(2)}%）を適用しました`);
     });
-    $('chkEqSpeed').addEventListener('change', e => { ui.speedOn = e.target.checked; ui.mcResult = null; persistOnly(); renderEqView(); });
-    $('chkEqMiscBg').addEventListener('change', e => { ui.miscBg = e.target.checked; ui.mcResult = null; persistOnly(); renderEqView(); });
-    $('rngMcSigma').addEventListener('input', e => { ui.mcSigma = Number(e.target.value); renderEqView(); });
-    $('btnRunMc300').addEventListener('click', () => { ui.mcResult = runMonteCarlo300(sys, ui.mcSigma, ui.beta); renderEqView(); showToast(`QRE(β=${ui.beta}) モンテカルロ300回検証が完了しました`); });
-    $('segEqDyn').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; ui.dynMode = b.dataset.v; persistOnly(); renderEqView(); });
-    $('segEqInit').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; ui.initMode = b.dataset.v; persistOnly(); renderEqView(); });
-    $('rngEqSteps').addEventListener('input', e => { if (isQreDyn) ui.qreT = Number(e.target.value); else ui.stepsT = Number(e.target.value); persistOnly(); renderEqView(); });
-    $('eqContent').querySelectorAll('[data-eq-hi]').forEach(b => b.addEventListener('click', () => { const i = Number(b.dataset.eqHi); ui.highlightIdx = ui.highlightIdx === i ? null : i; renderEqView(); }));
+    $('eqContent').querySelectorAll('[data-eq-hi]').forEach(b => b.addEventListener('click', () => {
+      const i = Number(b.dataset.eqHi);
+      ui.highlightIdx = ui.highlightIdx === i ? null : i;
+      renderEqView();
+    }));
 
-    const cRes = setupCanvas('eqSimWrap', 'eqSimCanvas', 260);
+    // Draw 15-day Countdown Chart (Overall share % + optional ±1σ band & anchor for highlighted deck)
+    const cRes = setupCanvas('eqSimWrap', 'eqSimCanvas', 275);
     if (cRes) {
-      const { ctx, W, H } = cRes, padL = 38, padR = isQreDyn ? 20 : 14, padT = 14, padB = 24, pW = W - padL - padR, pH = H - padT - padB;
+      const { ctx, W, H } = cRes, padL = 38, padR = 16, padT = 16, padB = 26, pW = W - padL - padR, pH = H - padT - padB;
       ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
-      let maxY = 0.25;
-      for (let s = 0; s <= steps; s += 2) for (let i = 0; i < sys.n; i++) if (traj[s][i] > maxY) maxY = traj[s][i];
-      if (isQreDyn) for (let i = 0; i < sys.n; i++) if (qre[i] > maxY) maxY = qre[i];
-      maxY = Math.ceil(maxY * 10) / 10;
-      const xOf = s => padL + (s / steps) * pW, yOf = v => padT + pH - (v / maxY) * pH;
+
+      const hiIdx = (ui.highlightIdx !== null && ui.highlightIdx < sys.n) ? ui.highlightIdx : null;
+      const sd3Arr = diag ? diag.deckSd3 : Array.from({ length: sys.n }, (_, i) => Math.max(1.2, Math.min(4.5, sys.curP[i] * activeScale * 100 * 0.28 + 0.8)));
+
+      let maxY = 18;
+      for (let d = 0; d <= daysD; d++) {
+        for (let i = 0; i < sys.n; i++) {
+          const val = traj[d][i] * activeScale * 100;
+          if (val > maxY) maxY = val;
+        }
+      }
+      if (hiIdx !== null) {
+        const sdHi = sd3Arr[hiIdx] * Math.sqrt(Math.min(daysD, 9) / 3);
+        const hiPeak = Math.max(...traj.map(t => t[hiIdx] * activeScale * 100)) + sdHi;
+        if (hiPeak > maxY) maxY = hiPeak;
+      }
+      maxY = Math.ceil(maxY / 5) * 5;
+
+      const xOf = d => padL + (daysD > 0 ? (d / daysD) * pW : 0);
+      const yOf = v => padT + pH - (clamp(v, 0, maxY) / maxY) * pH;
+
+      // Grid & Y labels
       ctx.font = '700 10px sans-serif'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
       for (let g = 0; g <= 4; g++) {
         const v = (maxY / 4) * g, y = yOf(v);
-        ctx.strokeStyle = '#e2e8f0'; ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + pW, y); ctx.stroke();
-        ctx.fillStyle = '#64748b'; ctx.fillText(`${Math.round(v * 100)}%`, padL - 5, y);
+        ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + pW, y); ctx.stroke();
+        ctx.fillStyle = '#64748b'; ctx.fillText(`${Math.round(v)}%`, padL - 5, y);
       }
+
+      // X calendar date labels
+      const baseDate = new Date();
       ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-      for (let g = 0; g <= 4; g++) {
-        const tv = (maxT / 4) * g, x = padL + (g / 4) * pW;
-        ctx.fillStyle = '#64748b'; ctx.fillText(`T=${Number.isInteger(tv) ? tv : tv.toFixed(1)}`, x, padT + pH + 6);
+      const xTicks = Math.min(4, daysD);
+      for (let g = 0; g <= xTicks; g++) {
+        const dIdx = Math.round((daysD / xTicks) * g);
+        const dt = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate() + dIdx);
+        const lbl = dIdx === 0 ? '今日' : `${dt.getMonth() + 1}/${dt.getDate()}`;
+        ctx.fillStyle = dIdx === daysD && isAuto15 ? '#2563eb' : '#64748b';
+        ctx.fillText(lbl, xOf(dIdx), padT + pH + 7);
       }
+
+      // If a deck is highlighted, draw ±1σ band and anchor p0 first
+      if (hiIdx !== null) {
+        const col = PALETTE[hiIdx % PALETTE.length];
+        const baseSd = sd3Arr[hiIdx];
+        ctx.save();
+        ctx.fillStyle = col;
+        ctx.globalAlpha = 0.14;
+        ctx.beginPath();
+        for (let d = 0; d <= daysD; d++) {
+          const mid = traj[d][hiIdx] * activeScale * 100;
+          const sd = d === 0 ? 0 : baseSd * Math.sqrt(Math.min(d, 9) / 3);
+          const x = xOf(d), y = yOf(mid + sd);
+          if (d === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        for (let d = daysD; d >= 0; d--) {
+          const mid = traj[d][hiIdx] * activeScale * 100;
+          const sd = d === 0 ? 0 : baseSd * Math.sqrt(Math.min(d, 9) / 3);
+          ctx.lineTo(xOf(d), yOf(Math.max(0, mid - sd)));
+        }
+        ctx.closePath();
+        ctx.fill();
+
+        // Anchor p0 dotted line
+        const yAnc = yOf(anchor[hiIdx] * activeScale * 100);
+        ctx.globalAlpha = 0.65; ctx.strokeStyle = col; ctx.lineWidth = 1.3; ctx.setLineDash([4, 3]);
+        ctx.beginPath(); ctx.moveTo(padL, yAnc); ctx.lineTo(padL + pW, yAnc); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = col; ctx.font = '700 10px sans-serif'; ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
+        ctx.fillText(`人気アンカー ${(anchor[hiIdx] * activeScale * 100).toFixed(1)}% (±1σバンド表示中)`, padL + pW - 4, Math.max(padT + 12, yAnc - 3));
+        ctx.restore();
+      }
+
+      // Draw trajectories
       for (let i = 0; i < sys.n; i++) {
-        const hi = ui.highlightIdx === i, dim = ui.highlightIdx !== null && !hi;
+        const hi = hiIdx === i, dim = hiIdx !== null && !hi;
         const col = PALETTE[i % PALETTE.length];
         ctx.save(); ctx.globalAlpha = dim ? 0.14 : 0.92; ctx.strokeStyle = col; ctx.lineWidth = hi ? 3.0 : 1.9;
         ctx.beginPath();
-        for (let s = 0; s <= steps; s++) { const x = xOf(s), y = yOf(traj[s][i]); if (s === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); }
-        ctx.stroke();
-        if (isQreDyn) {
-          const yq = yOf(qre[i]);
-          ctx.setLineDash([3, 3]); ctx.lineWidth = hi ? 1.8 : 1.0; ctx.globalAlpha = dim ? 0.12 : 0.55;
-          ctx.beginPath(); ctx.moveTo(padL, yq); ctx.lineTo(padL + pW, yq); ctx.stroke();
-          ctx.setLineDash([]); ctx.globalAlpha = dim ? 0.18 : 1.0; ctx.fillStyle = col;
-          ctx.beginPath(); ctx.arc(padL + pW, yq, hi ? 4.5 : 3.2, 0, Math.PI * 2); ctx.fill();
-          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.2; ctx.stroke();
+        for (let d = 0; d <= daysD; d++) {
+          const x = xOf(d), y = yOf(traj[d][i] * activeScale * 100);
+          if (d === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
         }
+        ctx.stroke();
+        const yEnd = yOf(traj[daysD][i] * activeScale * 100);
+        ctx.fillStyle = col; ctx.beginPath(); ctx.arc(xOf(daysD), yEnd, hi ? 4.2 : 2.8, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
       }
     }
   }
 
-  /* ----- TAB: Tierlog取込 & 減衰ニュートン法MLEバイアス補正 ----- */
-  function solveBiasMLE(pool, useBias, useFS) {
+  /* ----- TAB: Tierlog取込 & 統一ベイズ縮小ロジットMAP（バイアス補正） ----- */
+  function solveMiscMAP(fw, fl, sw, sl, tw, tl, delta, useBias, useFS, priorM = 6) {
+    const sig = x => 1 / (1 + Math.exp(-clamp(x, -20, 20)));
+    const d = useBias ? delta : 0;
+    const solve1D = (w, l, lam) => {
+      const tot = w + l;
+      if (tot <= 0) return 0;
+      let a = 0;
+      for (let it = 0; it < 40; it++) {
+        const p = sig(a + d);
+        const g = (w - tot * p) - lam * a;
+        const h = tot * p * (1 - p) + lam;
+        const step = clamp(g / Math.max(h, 1e-6), -0.6, 0.6) * 0.85;
+        a = clamp(a + step, -6, 6);
+        if (Math.abs(step) < 1e-7) break;
+      }
+      return a;
+    };
+    if (useFS && (fw + fl + sw + sl) > 0) {
+      const lamDir = Math.max(0.04, priorM / 8);
+      const af = (fw + fl > 0) ? solve1D(fw, fl, lamDir) : 0;
+      const as_ = (sw + sl > 0) ? solve1D(sw, sl, lamDir) : 0;
+      return round1(0.5 * (sig(af) + sig(as_)) * 100);
+    }
+    const lamSingle = Math.max(0.08, priorM / 4);
+    return round1(sig(solve1D(tw, tl, lamSingle)) * 100);
+  }
+
+  function solveBiasMLE(pool, useBias, useFS, priorM = 6) {
     const names = pool.map(p => p.deckName), n = names.length;
     const idxMap = new Map(names.map((nm, i) => [nm, i]));
     const obs = [];
@@ -4284,7 +4143,9 @@
     const a = Array.from({ length: n }, () => new Float64Array(n));
     let delta = 0;
     const sig = x => 1 / (1 + Math.exp(-clamp(x, -20, 20)));
-    const lambdaA = 0.08, lambdaD = 0.05;
+    // 先後合計で仮想試合数 priorM 戦（50/50）の事前分布となるよう片側 lambdaA = priorM / 8
+    const lambdaA = Math.max(0.04, priorM / 8);
+    const lambdaD = 0.05;
     if (obs.length > 0) {
       for (let it = 0; it < 120; it++) {
         const gA = Array.from({ length: n }, () => new Float64Array(n));
@@ -4336,7 +4197,7 @@
         }
       }
     }
-    return { names, mat, rawMat, pairGames, delta, biasPct: (sig(delta) - 0.5) * 100, sig };
+    return { names, mat, rawMat, pairGames, delta, biasPct: (sig(delta) - 0.5) * 100, sig, priorM };
   }
 
   function applyBundleV1(bundle) {
@@ -4345,7 +4206,8 @@
       return;
     }
     const cfg = appState.syncCfg;
-    const minG = Number(cfg.minGames) || 3;
+    const minG = Number(cfg.minGames ?? 1);
+    const priorM = Number(cfg.priorM ?? 6);
 
     // 1. Trend rows
     if (Array.isArray(bundle.deck_trend) && bundle.deck_trend.length > 0) {
@@ -4370,7 +4232,7 @@
       })).filter(r => r.opponent_name && r.total > 0)
     }));
 
-    // 3. Determine topN decks & shares (capped <= 100.0; remainder is automatic 雑多!)
+    // 3. Determine topN decks & shares (capped <= 100.0; remainder is automatic 雑多)
     const td = analyzeTrendData(appState.trendRows);
     let topList = [];
     if (td && cfg.shareMode !== 'cum') {
@@ -4385,15 +4247,14 @@
     }
     const safeTop = capSharesAt100(topList);
 
-    // 4. Target environment (preserving custom fields, values, speed Ti, and variants for matched deck names!)
-    const mle = solveBiasMLE(appState.tlPool, cfg.biasOn, true);
+    // 4. Unified Bayesian Shrinkage Logit MAP
+    const mle = solveBiasMLE(appState.tlPool, cfg.biasOn, true, priorM);
     const mode = appState.mode;
     commitChange(() => {
       let env;
       const curEnv = getActiveEnv();
       if (cfg.target === 'new') {
         env = createEmptyEnvironment(`Tierlog ${bundle.format || 'ND'} (${bundle.end_date || ''})`);
-        // 新規環境でもカスタム項目定義だけ引き継ぐ
         env.fields = deepClone(curEnv.fields || []);
         env.pivot.summaryCols = [
           { key: 'expectedWR', visible: true },
@@ -4421,28 +4282,31 @@
       const store = getStore(env, mode);
       store.matchups = {};
       store.miscWR = {};
+      store.pairGames = {};
+      store.miscGames = {};
       const byName = new Map(decks.map(d => [d.name, d]));
       const activeNames = new Set(decks.map(d => d.name));
 
       for (let i = 0; i < mle.names.length; i++) {
         const dA = byName.get(mle.names[i]); if (!dA) continue;
+        if (!store.pairGames[dA.id]) store.pairGames[dA.id] = {};
         for (let j = 0; j < mle.names.length; j++) {
           if (i === j) continue;
           const dB = byName.get(mle.names[j]); if (!dB) continue;
-          if (mle.pairGames[i][j] / 2 >= minG && mle.mat[i][j] !== null) {
+          store.pairGames[dA.id][dB.id] = mle.pairGames[i][j];
+          if (mle.pairGames[i][j] >= minG && mle.mat[i][j] !== null) {
             setMatchupVal(env, mode, dA.id, dB.id, mle.mat[i][j]);
           }
         }
-        // 表外対面 → 対雑多勝率 (store.miscWR[dA.id])
+        // 表外対面 → 統一ベイズ縮小ロジットMAPで対雑多勝率を算出
         let fw = 0, fl = 0, sw = 0, sl = 0, tw = 0, tl = 0;
         for (const r of appState.tlPool[i].records) {
           if (activeNames.has(r.opponent_name)) continue;
           fw += r.first_wins; fl += r.first_losses; sw += r.second_wins; sl += r.second_losses; tw += r.wins; tl += r.losses;
         }
+        store.miscGames[dA.id] = tw + tl;
         if (tw + tl >= minG) {
-          let rawP = (fw + fl > 0 && sw + sl > 0) ? 0.5 * (fw / (fw + fl)) + 0.5 * (sw / (sw + sl)) : tw / (tw + tl);
-          rawP = clamp(rawP, 0.02, 0.98);
-          const adj = round1(mle.sig(Math.log(rawP / (1 - rawP)) - (cfg.biasOn ? mle.delta : 0)) * 100);
+          const adj = solveMiscMAP(fw, fl, sw, sl, tw, tl, mle.delta, cfg.biasOn, true, priorM);
           setMiscWR(env, mode, dA.id, adj);
         }
       }
@@ -4459,13 +4323,13 @@
         end_date: bundle.end_date || '',
         deckCount: appState.tlPool.length,
         delta: mle.delta,
-        biasPct: mle.biasPct
+        biasPct: mle.biasPct,
+        priorM
       };
-      if (appState.eqUI) appState.eqUI.mcResult = null;
     });
 
     renderAll();
-    showToast(`最新Tierlogを展開しました（バイアス ${mle.biasPct >= 0 ? '+' : ''}${mle.biasPct.toFixed(1)}%）`);
+    showToast(`最新Tierlogを展開しました（バイアス ${mle.biasPct >= 0 ? '+' : ''}${mle.biasPct.toFixed(1)}% / 縮小m=${priorM}戦）`);
   }
 
   async function fetchLatestTierlog() {
@@ -4615,11 +4479,15 @@
 
   function renderTierlogView() {
     const cfg = appState.syncCfg;
+    const priorM = Number(cfg.priorM ?? 6);
+    const minG = Number(cfg.minGames ?? 1);
     $('inpSyncUrl').value = cfg.url;
     $('rngSyncTopN').value = cfg.topN;
     $('lblSyncTopN').textContent = cfg.topN;
-    $('rngSyncMinGames').value = cfg.minGames ?? 3;
-    $('lblSyncMinGames').textContent = cfg.minGames ?? 3;
+    $('rngSyncPriorM').value = priorM;
+    $('lblSyncPriorM').textContent = priorM;
+    $('rngSyncMinGames').value = minG;
+    $('lblSyncMinGames').textContent = minG;
     $('selSyncShareMode').value = cfg.shareMode;
     $('chkSyncBias').checked = cfg.biasOn;
     $('selSyncTarget').value = cfg.target;
@@ -4631,12 +4499,14 @@
         <span class="badge badge-green">更新: ${escapeHtml(dtStr)}</span>
         <span class="badge badge-blue">期間: ${escapeHtml(m.start_date)}〜${escapeHtml(m.end_date)} (${escapeHtml(m.format)} / ${escapeHtml(m.mode || 'ランクマ')})</span>
         <span class="badge">取得: ${m.deckCount}デッキ</span>
-        <span class="badge badge-amber">推定バイアス δ=${m.delta.toFixed(3)} (${m.biasPct >= 0 ? '+' : ''}${m.biasPct.toFixed(1)}%)</span>`;
+        <span class="badge badge-amber">バイアス δ=${m.delta.toFixed(3)} (${m.biasPct >= 0 ? '+' : ''}${m.biasPct.toFixed(1)}%) / 縮小m=${m.priorM ?? priorM}戦</span>`;
     }
 
     renderDetectBox();
-    $('rngMinGames').value = cfg.minGames ?? 3;
-    $('lblMinGames').textContent = cfg.minGames ?? 3;
+    $('rngPoolPriorM').value = priorM;
+    $('lblPoolPriorM').textContent = priorM;
+    $('rngMinGames').value = minG;
+    $('lblMinGames').textContent = minG;
     $('segTlTarget').querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.v === appState.tlTargetMode));
 
     if (appState.tlPool.length === 0) {
@@ -4644,8 +4514,8 @@
       $('tlBiasBadge').textContent = '推定バイアス: -';
       $('tlPreviewWrap').innerHTML = '';
     } else {
-      const mle = solveBiasMLE(appState.tlPool, $('chkTlBias').checked, $('chkTlFS').checked);
-      $('tlBiasBadge').textContent = `推定バイアス: δ=${mle.delta.toFixed(3)} (${mle.biasPct >= 0 ? '+' : ''}${mle.biasPct.toFixed(1)}%)`;
+      const mle = solveBiasMLE(appState.tlPool, $('chkTlBias').checked, $('chkTlFS').checked, priorM);
+      $('tlBiasBadge').textContent = `推定バイアス: δ=${mle.delta.toFixed(3)} (${mle.biasPct >= 0 ? '+' : ''}${mle.biasPct.toFixed(1)}%) / m=${priorM}`;
       $('tlPoolList').innerHTML = appState.tlPool.map((p, idx) => {
         const w = p.records.reduce((s, r) => s + r.wins, 0), l = p.records.reduce((s, r) => s + r.losses, 0);
         return `<span class="badge" style="padding:5px 9px;">${escapeHtml(p.deckName)} (${w + l}戦) <button type="button" class="btn btn-danger btn-xs" style="padding:0 5px; margin-left:4px;" data-rm-pool="${idx}">×</button></span>`;
@@ -4654,12 +4524,12 @@
         appState.tlPool.splice(Number(b.dataset.rmPool), 1); persistOnly(); renderTierlogView();
       }));
 
-      let pHtml = `<div class="table-wrap"><table class="data-table"><thead><tr><th class="sticky-col">補正後 (生勝率)</th>${mle.names.map(nm => `<th class="num">${escapeHtml(nm)}</th>`).join('')}</tr></thead><tbody>`;
+      let pHtml = `<div class="table-wrap"><table class="data-table"><thead><tr><th class="sticky-col">補正後 (生勝率 / 戦数)</th>${mle.names.map(nm => `<th class="num">${escapeHtml(nm)}</th>`).join('')}</tr></thead><tbody>`;
       mle.names.forEach((nm, i) => {
         pHtml += `<tr><td class="sticky-col">${escapeHtml(nm)}</td>${mle.names.map((_, j) => {
           if (i === j) return `<td class="num muted">M</td>`;
-          const v = mle.mat[i][j], rv = mle.rawMat[i][j];
-          return `<td class="num">${v === null ? '<span class="unk-badge">未</span>' : `<strong>${v.toFixed(1)}%</strong>${rv !== null ? ` <small class="muted">(${rv.toFixed(0)}%)</small>` : ''}`}</td>`;
+          const v = mle.mat[i][j], rv = mle.rawMat[i][j], g = mle.pairGames[i][j];
+          return `<td class="num">${v === null ? '<span class="unk-badge">未</span>' : `<strong>${v.toFixed(1)}%</strong> <small class="muted">(${rv !== null ? rv.toFixed(0) + '%/' : ''}${g}戦)</small>`}</td>`;
         }).join('')}</tr>`;
       });
       pHtml += `</tbody></table></div>`;
@@ -4676,8 +4546,9 @@
     if (appState.tlPool.length === 0) { showToast('ログプールが空です', true); return; }
     const env = getActiveEnv(), mode = appState.mode;
     const useBias = $('chkTlBias').checked, useFS = $('chkTlFS').checked, useMiscWR = $('chkTlMiscWR').checked;
-    const minG = Number($('rngMinGames').value) || 3;
-    const mle = solveBiasMLE(appState.tlPool, useBias, useFS);
+    const minG = Number($('rngMinGames').value) || 1;
+    const priorM = Number(appState.syncCfg.priorM ?? 6);
+    const mle = solveBiasMLE(appState.tlPool, useBias, useFS, priorM);
 
     commitChange(() => {
       if (appState.tlTargetMode === 'pool') {
@@ -4691,15 +4562,18 @@
         }
         if (added.length > 0 && defShare > 0) env.decks = capSharesAt100(env.decks);
       }
+      const store = getStore(env, mode);
       const byName = new Map(env.decks.map(d => [d.name, d]));
       const activeNames = new Set(env.decks.map(d => d.name));
 
       for (let i = 0; i < mle.names.length; i++) {
         const dA = byName.get(mle.names[i]); if (!dA) continue;
+        if (!store.pairGames[dA.id]) store.pairGames[dA.id] = {};
         for (let j = 0; j < mle.names.length; j++) {
           if (i === j) continue;
           const dB = byName.get(mle.names[j]); if (!dB) continue;
-          if (mle.pairGames[i][j] / 2 >= minG && mle.mat[i][j] !== null) {
+          store.pairGames[dA.id][dB.id] = mle.pairGames[i][j];
+          if (mle.pairGames[i][j] >= minG && mle.mat[i][j] !== null) {
             setMatchupVal(env, mode, dA.id, dB.id, mle.mat[i][j]);
           }
         }
@@ -4709,22 +4583,34 @@
             if (activeNames.has(r.opponent_name)) continue;
             fw += r.first_wins; fl += r.first_losses; sw += r.second_wins; sl += r.second_losses; tw += r.wins; tl += r.losses;
           }
+          store.miscGames[dA.id] = tw + tl;
           if (tw + tl >= minG) {
-            let rawP = (useFS && fw + fl > 0 && sw + sl > 0) ? 0.5 * (fw / (fw + fl)) + 0.5 * (sw / (sw + sl)) : tw / (tw + tl);
-            rawP = clamp(rawP, 0.02, 0.98);
-            const adj = round1(mle.sig(Math.log(rawP / (1 - rawP)) - (useBias ? mle.delta : 0)) * 100);
+            const adj = solveMiscMAP(fw, fl, sw, sl, tw, tl, mle.delta, useBias, useFS, priorM);
             setMiscWR(env, mode, dA.id, adj);
           }
         }
       }
       normalizeEnv(env);
-      if (appState.eqUI) appState.eqUI.mcResult = null;
     });
     switchTab('matrix');
-    showToast('補正後勝率を相性表へ反映しました');
+    showToast(`補正後勝率を相性表へ反映しました（縮小m=${priorM}戦）`);
   }
 
   // Event bindings for Tierlog sync & pool
+  const syncPriorM = v => {
+    appState.syncCfg.priorM = v;
+    $('lblSyncPriorM').textContent = v; $('rngSyncPriorM').value = v;
+    $('lblPoolPriorM').textContent = v; $('rngPoolPriorM').value = v;
+    persistOnly();
+    if (activeView === 'tierlog') renderTierlogView();
+  };
+  const syncMinG = v => {
+    appState.syncCfg.minGames = v;
+    $('lblSyncMinGames').textContent = v; $('rngSyncMinGames').value = v;
+    $('lblMinGames').textContent = v; $('rngMinGames').value = v;
+    persistOnly();
+  };
+
   $('btnSyncHeader').addEventListener('click', fetchLatestTierlog);
   $('btnSyncTab').addEventListener('click', fetchLatestTierlog);
   $('btnLocalBundleFile').addEventListener('click', () => $('fileBundleInput').click());
@@ -4736,28 +4622,16 @@
   });
   $('inpSyncUrl').addEventListener('change', e => { appState.syncCfg.url = e.target.value.trim() || './tierlog_latest.json'; persistOnly(); });
   $('rngSyncTopN').addEventListener('input', e => { appState.syncCfg.topN = Number(e.target.value); $('lblSyncTopN').textContent = appState.syncCfg.topN; persistOnly(); });
-  $('rngSyncMinGames').addEventListener('input', e => {
-    const v = Number(e.target.value);
-    appState.syncCfg.minGames = v;
-    $('lblSyncMinGames').textContent = v;
-    $('rngMinGames').value = v;
-    $('lblMinGames').textContent = v;
-    persistOnly();
-  });
+  $('rngSyncPriorM').addEventListener('input', e => syncPriorM(Number(e.target.value)));
+  $('rngPoolPriorM').addEventListener('input', e => syncPriorM(Number(e.target.value)));
+  $('rngSyncMinGames').addEventListener('input', e => syncMinG(Number(e.target.value)));
+  $('rngMinGames').addEventListener('input', e => syncMinG(Number(e.target.value)));
   $('selSyncShareMode').addEventListener('change', e => { appState.syncCfg.shareMode = e.target.value; persistOnly(); });
   $('chkSyncBias').addEventListener('change', e => { appState.syncCfg.biasOn = e.target.checked; persistOnly(); });
   $('selSyncTarget').addEventListener('change', e => { appState.syncCfg.target = e.target.value; persistOnly(); });
 
   $('tlRawInput').addEventListener('input', e => { detectedPaste = detectTierlogPaste(e.target.value); renderDetectBox(); });
   ['chkTlBias', 'chkTlFS', 'chkTlMiscWR'].forEach(id => $(id).addEventListener('change', renderTierlogView));
-  $('rngMinGames').addEventListener('input', e => {
-    const v = Number(e.target.value);
-    appState.syncCfg.minGames = v;
-    $('lblMinGames').textContent = v;
-    $('rngSyncMinGames').value = v;
-    $('lblSyncMinGames').textContent = v;
-    persistOnly();
-  });
   $('segTlTarget').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; appState.tlTargetMode = b.dataset.v; persistOnly(); renderTierlogView(); });
   $('btnApplyTlPool').addEventListener('click', applyTlPoolToEnv);
   $('btnClearTlPool').addEventListener('click', () => { appState.tlPool = []; persistOnly('ログプールをクリアしました'); renderTierlogView(); });
