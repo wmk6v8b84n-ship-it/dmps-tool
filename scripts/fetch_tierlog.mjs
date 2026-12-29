@@ -6,7 +6,7 @@ const ANON_KEY =
 
 const FORMAT = process.env.TIERLOG_FORMAT || "ND";
 const DAYS = Number(process.env.TIERLOG_DAYS || 14);
-const TOP_N = Number(process.env.TIERLOG_TOP_N || 8);
+const TOP_N = Number(process.env.TIERLOG_TOP_N || 15);
 const SLEEP_MS = 1500;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
