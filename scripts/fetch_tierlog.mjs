@@ -70,13 +70,61 @@ async function callRpc(path, body, accessToken) {
   return res.json();
 }
 
+function selectTopDecksByLatestDay(trend, opponentStats, topN) {
+  if (Array.isArray(trend) && trend.length > 0) {
+    let latestDate = "";
+    const latestCounts = new Map();
+    const totalCounts = new Map();
+
+    for (const r of trend) {
+      const dt = String(r.period_start || "");
+      const nm = String(r.deck_name || "");
+      const cnt = Number(r.battle_count) || 0;
+      if (!dt || !nm) continue;
+      if (dt > latestDate) latestDate = dt;
+      totalCounts.set(nm, (totalCounts.get(nm) || 0) + cnt);
+    }
+
+    for (const r of trend) {
+      if (String(r.period_start || "") !== latestDate) continue;
+      const nm = String(r.deck_name || "");
+      const cnt = Number(r.battle_count) || 0;
+      if (!nm) continue;
+      latestCounts.set(nm, (latestCounts.get(nm) || 0) + cnt);
+    }
+
+    if (latestCounts.size > 0) {
+      const sorted = Array.from(totalCounts.keys()).sort((a, b) => {
+        const diff = (latestCounts.get(b) || 0) - (latestCounts.get(a) || 0);
+        if (diff !== 0) return diff;
+        return (totalCounts.get(b) || 0) - (totalCounts.get(a) || 0);
+      });
+      const dayTotal = Array.from(latestCounts.values()).reduce((s, v) => s + v, 0);
+      return {
+        latestDate,
+        dayTotal,
+        topDecks: sorted.slice(0, topN),
+      };
+    }
+  }
+
+  // フォールバック（trendが空だった場合のみ全体分布から選定）
+  const fallback = [...(opponentStats || [])]
+    .sort((a, b) => (Number(b.total) || 0) - (Number(a.total) || 0))
+    .slice(0, topN)
+    .map((d) => d.deck_name);
+  return { latestDate: "", dayTotal: 0, topDecks: fallback };
+}
+
 async function main() {
   const now = new Date();
-  const start = new Date(now.getTime() - (DAYS - 1) * 24 * 60 * 60 * 1000);
+  // 当日分の途中集計が混ざるのを防ぐため、終了日はJSTの前日（丸1日確定分）に固定
+  const end = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+  const start = new Date(end.getTime() - (DAYS - 1) * 24 * 60 * 60 * 1000);
   const startDate = formatJstDate(start);
-  const endDate = formatJstDate(now);
+  const endDate = formatJstDate(end);
 
-  console.log(`Fetching Tierlog (${FORMAT}) ${startDate} ~ ${endDate}, Top ${TOP_N}`);
+  console.log(`Fetching Tierlog (${FORMAT}) ${startDate} ~ ${endDate}, Top ${TOP_N} (by latest day)`);
 
   const accessToken = await signInAsGuest();
   await sleep(SLEEP_MS);
@@ -90,9 +138,9 @@ async function main() {
     );
     await sleep(SLEEP_MS);
 
-    // 2. 日次シェア推移（1〜2リクエスト）
+    // 2. 日次シェア推移（1000件ずつ取得）
     const trend = [];
-    for (let offset = 0; offset <= 1000; offset += 1000) {
+    for (let offset = 0; offset < 10000; offset += 1000) {
       const chunk = await callRpc(
         `get_deck_trend_range?order=period_start.asc,deck_name.asc&offset=${offset}&limit=1000`,
         { p_start_date: startDate, p_end_date: endDate, p_format: FORMAT },
@@ -103,11 +151,15 @@ async function main() {
       await sleep(SLEEP_MS);
     }
 
-    // 3. 上位Nデッキの詳細戦績（Nリクエスト）
-    const topDecks = [...opponentStats]
-      .sort((a, b) => (b.total || 0) - (a.total || 0))
-      .slice(0, TOP_N)
-      .map((d) => d.deck_name);
+    // 3. 前日（最新日）シェア上位Nデッキの詳細戦績を取得（相性勝率は期間全体で集計）
+    const { latestDate, dayTotal, topDecks } = selectTopDecksByLatestDay(
+      trend,
+      opponentStats,
+      TOP_N
+    );
+    console.log(
+      `Selected Top ${topDecks.length} decks by ${latestDate || endDate} (${dayTotal} games)`
+    );
 
     const deckDetails = {};
     for (const deckName of topDecks) {
@@ -131,13 +183,16 @@ async function main() {
       fetched_at: new Date().toISOString(),
       start_date: startDate,
       end_date: endDate,
+      share_date: latestDate || endDate,
       opponent_stats: opponentStats,
       deck_trend: trend,
       deck_details: deckDetails,
     };
 
     await fs.writeFile("tierlog_latest.json", JSON.stringify(bundle, null, 2), "utf8");
-    console.log(`Saved tierlog_latest.json (${topDecks.length} decks, ${trend.length} trend rows)`);
+    console.log(
+      `Saved tierlog_latest.json (${topDecks.length} decks, ${trend.length} trend rows, share_date=${bundle.share_date})`
+    );
   } finally {
     await signOut(accessToken);
   }
