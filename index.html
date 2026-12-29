@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>デュエプレ 環境相性表&amp;メタ分析ツール v8.1</title>
+  <title>デュエプレ 環境相性表&amp;メタ分析ツール v8.2</title>
   <style>
     :root {
       --bg-page: #f8fafc;
@@ -285,10 +285,6 @@
     .muted { color: var(--text-muted); }
 
     .hm-cell { text-align: center !important; font-weight: 800; font-size: 11px; min-width: 44px; border-right: 1px solid #ffffff; }
-    .diff-bar-wrap { display: flex; align-items: center; gap: 6px; min-width: 130px; }
-    .diff-track { flex: 1; height: 8px; background: var(--bg-sub); border-radius: 999px; position: relative; overflow: hidden; }
-    .diff-mid { position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: #94a3b8; }
-    .diff-fill { position: absolute; top: 0; bottom: 0; border-radius: 999px; }
 
     /* Modals */
     .modal-backdrop {
@@ -345,7 +341,7 @@
       <div class="header-row1">
         <div class="brand">
           デュエプレ 環境相性表&amp;メタ分析ツール
-          <span class="pill-ver">v8.1</span>
+          <span class="pill-ver">v8.2</span>
         </div>
         <div class="mode-seg" id="modeSeg">
           <button type="button" data-mode="ランクマ">ランクマ</button>
@@ -378,7 +374,6 @@
       <nav class="nav-tabs" role="tablist">
         <button type="button" class="nav-tab active" data-tab="matrix">相性表</button>
         <button type="button" class="nav-tab" data-tab="single">単体デッキ分析</button>
-        <button type="button" class="nav-tab" data-tab="compare">派生比較</button>
         <button type="button" class="nav-tab" data-tab="trend">📈 シェア推移・トレンド</button>
         <button type="button" class="nav-tab" data-tab="eq">⚖️ メタ均衡・将来予測</button>
         <button type="button" class="nav-tab" data-tab="tierlog">📥 Tierlog取込</button>
@@ -417,11 +412,6 @@
       <div id="singleContent"></div>
     </section>
 
-    <!-- ==================== TAB 3: 派生比較 ==================== -->
-    <section id="tab-compare" class="tab-panel">
-      <div id="compareContent"></div>
-    </section>
-
     <!-- ==================== TAB 4: シェア推移・トレンド ==================== -->
     <section id="tab-trend" class="tab-panel">
       <div id="trendContent"></div>
@@ -453,8 +443,8 @@
             <input type="text" id="inpSyncUrl" class="form-control" style="flex:1; padding:4px 8px; font-size:12px;" value="./tierlog_latest.json">
           </label>
           <label class="ctrl-item">
-            上位反映数: <strong id="lblSyncTopN" style="color:var(--primary);">8</strong>
-            <input type="range" id="rngSyncTopN" min="4" max="15" step="1" value="8" style="width:80px;">
+            上位反映数: <strong id="lblSyncTopN" style="color:var(--primary);">15</strong>
+            <input type="range" id="rngSyncTopN" min="4" max="15" step="1" value="15" style="width:80px;">
           </label>
           <div class="ctrl-item">
             <span>シェア方式:</span>
@@ -612,12 +602,12 @@
 
   <div class="modal-backdrop" id="helpModal">
     <div class="modal-box" style="max-width:540px;">
-      <h3 class="modal-title">📖 デュエプレ 環境相性表&amp;メタ分析ツール v8.1</h3>
+      <h3 class="modal-title">📖 デュエプレ 環境相性表&amp;メタ分析ツール v8.2</h3>
       <div style="font-size:12.5px; color:var(--text-sub); display:flex; flex-direction:column; gap:8px;">
         <div><strong>1. 完全空スタート＆自動保存：</strong>初期サンプルデータは入っていません。<code>🔄 最新Tierlog読込</code>、<code>📥 Tierlog取込</code>、または <code>+ デッキを追加</code> から開始してください（保存キー: <code>dmps_meta_analyzer_v8_1</code>）。</div>
         <div><strong>2. GitHub Actions 自動同期：</strong>ヘッダーまたは取込タブの <code>🔄 最新Tierlog読込</code> で <code>./tierlog_latest.json</code>（<code>tierlog_bundle_v1</code>）を1タップ展開します。ローカル <code>file://</code> で開いている場合は「📂 ローカルJSONファイルを選択」またはペースト枠から同じように展開できます。</div>
         <div><strong>3. 単体デッキ分析の3大仕様：</strong>「雑多」は入力済み／未入力ブロックそれぞれの最下部に固定、サマリー表記は「有利対面」「苦手対面」、未入力マスは表示上「未入力」のまま内部計算はすべて <strong>50.0%（五分）</strong> で算入します。</div>
-        <div><strong>4. メタ均衡・将来予測：</strong>高精度ナッシュ均衡、QRE、試合速度 $T_i$ 補正、レプリケーター推移、モンテカルロ300回検証、要検証トップ3感度分析を搭載しています。</div>
+        <div><strong>4. メタ均衡・将来予測：</strong>Logit QRE（量的応答均衡）収束ダイナミクス（Logit最良応答動学）、実測シェアからのβ自動推定、試合速度 Ti 補正、QREベース・モンテカルロ300回検証、要検証トップ3感度分析（参考値としてナッシュ均衡・純レプリケーター切替あり）を搭載しています。</div>
       </div>
       <div class="modal-actions">
         <button type="button" class="btn btn-primary" id="btnHelpClose">閉じる</button>
@@ -665,14 +655,12 @@
     symAuto: true,
     showTiCol: true,
     singleTargetId: '',
-    compareA: '',
-    compareB: '',
     trendRows: [],
     tlPool: [],
     tlTargetMode: 'pool',
     syncCfg: {
       url: './tierlog_latest.json',
-      topN: 8,
+      topN: 15,
       shareMode: 'ema',     // 'ema' | 'recent3' | 'cum'
       biasOn: true,
       target: 'overwrite'   // 'overwrite' | 'new'
@@ -681,7 +669,7 @@
     trendUI: {
       calcMode: 'ema',      // 'ema' | 'recent3' | 'recent7' | 'cum' | 'extrap'
       halfLife: 3,
-      topN: 8,
+      topN: 15,
       viewType: 'heatmap',
       dailyMode: 'single',
       calibSpeed: 10,
@@ -689,6 +677,8 @@
     },
     eqUI: {
       beta: 25,
+      dynMode: 'qre',       // 'qre' | 'replicator'
+      qreT: 6,
       speedOn: false,
       miscBg: true,
       initMode: 'current',
@@ -939,7 +929,7 @@
   }
 
   function drawAreaChart(ctx, W, H, data) {
-    const padL = 38, padR = 16, padT = 36, padB = 24;
+    const padL = 38, padR = 16, padT = 50, padB = 24;
     const plotW = W - padL - padR, plotH = H - padT - padB;
     ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
 
@@ -992,20 +982,31 @@
     const x50 = xOf(50);
     ctx.save(); ctx.setLineDash([4, 3]); ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.2;
     ctx.beginPath(); ctx.moveTo(x50, padT - 4); ctx.lineTo(x50, padT + plotH); ctx.stroke(); ctx.restore();
-    ctx.fillStyle = '#64748b'; ctx.font = '700 10px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
-    ctx.fillText('50%', x50, padT - 5);
 
+    // 期待総合勝率ライン（上段バッジと接続）
     const xWR = xOf(data.weightedWR);
     ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 2.2;
-    ctx.beginPath(); ctx.moveTo(xWR, padT - 6); ctx.lineTo(xWR, padT + plotH); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(xWR, 28); ctx.lineTo(xWR, padT + plotH); ctx.stroke();
+
+    // 50%ラベル（下段・白背景チップで青線・青バッジとの重なりを防止）
+    ctx.font = '700 10px sans-serif';
+    const lbl50W = ctx.measureText('50%').width + 8;
+    const lbl50H = 14;
+    const lbl50Y = padT - 3 - lbl50H;
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.96)';
+    ctx.beginPath(); ctx.roundRect(x50 - lbl50W / 2, lbl50Y, lbl50W, lbl50H, 4); ctx.fill();
+    ctx.fillStyle = '#64748b'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('50%', x50, lbl50Y + lbl50H / 2 + 0.5);
+
+    // 総合勝率バッジ（上段 y=6..28、50%ラベルと縦方向に5px以上の余白）
     const pill = `総合勝率 ${data.weightedWR.toFixed(1)}%`;
     ctx.font = '800 11px sans-serif';
     const tw = ctx.measureText(pill).width + 16;
     const px = clamp(xWR - tw / 2, padL, W - padR - tw);
     ctx.fillStyle = '#eff6ff'; ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 1.4;
-    ctx.beginPath(); ctx.roundRect(px, 5, tw, 22, 11); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.roundRect(px, 6, tw, 22, 11); ctx.fill(); ctx.stroke();
     ctx.fillStyle = '#1d4ed8'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(pill, px + tw / 2, 16.5);
+    ctx.fillText(pill, px + tw / 2, 17.5);
 
     ctx.fillStyle = '#64748b'; ctx.font = '700 10px sans-serif';
     ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
@@ -1120,71 +1121,13 @@
 
     const wrap = $('areaCanvasWrap'), canvas = $('areaCanvas');
     const w = Math.max(300, wrap.clientWidth || 340);
-    const h = clamp(data.orderedRows.length * 26 + 90, 280, 460);
+    const h = clamp(data.orderedRows.length * 26 + 104, 294, 520);
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.style.height = `${h}px`;
     canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
     const ctx = canvas.getContext('2d');
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     drawAreaChart(ctx, w, h, data);
-  }
-
-  /* =====================================================================
-     6. TAB 3: 派生比較
-     ===================================================================== */
-  function renderCompareTab() {
-    const sheet = getSheet();
-    const cands = sheet.decks.filter(d => !isMiscDeck(d));
-    if (cands.length < 2) {
-      $('compareContent').innerHTML = `<div class="empty-card"><h3>比較には2つ以上のデッキが必要です</h3><p>相性表に2つ以上のデッキを追加してください。</p></div>`;
-      return;
-    }
-    if (!cands.some(d => d.id === app.compareA)) app.compareA = cands[0].id;
-    if (!cands.some(d => d.id === app.compareB) || app.compareB === app.compareA) {
-      app.compareB = (cands.find(d => d.id !== app.compareA) || cands[0]).id;
-    }
-    const dA = cands.find(d => d.id === app.compareA), dB = cands.find(d => d.id === app.compareB);
-    const wrA = calcExpectedWR(sheet, dA.id), wrB = calcExpectedWR(sheet, dB.id), diff = wrA - wrB;
-    const totShare = sheet.decks.reduce((s, d) => s + (Number(d.share) || 0), 0) || 1;
-
-    const rows = sheet.decks.map(opp => {
-      const mA = getMatchup(sheet, dA.id, opp.id), mB = getMatchup(sheet, dB.id, opp.id);
-      const wDiff = mA.eff - mB.eff, cDiff = ((Number(opp.share) || 0) / totShare) * wDiff;
-      return { opp, mA, mB, wDiff, cDiff };
-    }).sort((a, b) => Math.abs(b.cDiff) - Math.abs(a.cDiff));
-
-    $('compareContent').innerHTML = `
-      <div class="card">
-        <div class="ctrl-box">
-          <div class="ctrl-item"><label>デッキA:</label><select id="cmpSelA" class="sheet-select">${cands.map(d => `<option value="${d.id}" ${d.id === dA.id ? 'selected' : ''}>${d.name}</option>`).join('')}</select></div>
-          <span style="font-weight:800;">vs</span>
-          <div class="ctrl-item"><label>デッキB:</label><select id="cmpSelB" class="sheet-select">${cands.map(d => `<option value="${d.id}" ${d.id === dB.id ? 'selected' : ''}>${d.name}</option>`).join('')}</select></div>
-        </div>
-        <div class="kpi-grid-3">
-          <div class="kpi-card"><div class="kpi-label">${dA.name} 期待勝率</div><div class="kpi-val" style="color:var(--red);">${wrA.toFixed(2)}%</div></div>
-          <div class="kpi-card"><div class="kpi-label">${dB.name} 期待勝率</div><div class="kpi-val" style="color:var(--primary);">${wrB.toFixed(2)}%</div></div>
-          <div class="kpi-card highlight"><div class="kpi-label">差分 (A − B)</div><div class="kpi-val" style="color:${diff >= 0 ? 'var(--red)' : 'var(--primary)'};">${diff >= 0 ? '+' : ''}${diff.toFixed(2)}%</div></div>
-        </div>
-        <div class="table-wrap"><table class="data-table" style="min-width:560px;">
-          <thead><tr><th class="sticky-col">対面 (シェア)</th><th class="num">${dA.name}</th><th class="num">${dB.name}</th><th class="num">勝率差(A−B)</th><th>寄与差バー</th><th class="num">寄与差</th></tr></thead>
-          <tbody>${rows.map(r => {
-            const pct = clamp(Math.abs(r.cDiff) / 3 * 50, 0, 50);
-            const left = r.cDiff >= 0 ? 50 : 50 - pct;
-            const col = r.cDiff >= 0 ? '#dc2626' : '#2563eb';
-            return `<tr>
-              <td class="sticky-col">${r.opp.name} <small class="muted">(${(Number(r.opp.share)||0).toFixed(1)}%)</small></td>
-              <td class="num">${r.mA.raw === null ? '<span class="unk-badge">未入力</span>' : `${r.mA.eff.toFixed(1)}%`}</td>
-              <td class="num">${r.mB.raw === null ? '<span class="unk-badge">未入力</span>' : `${r.mB.eff.toFixed(1)}%`}</td>
-              <td class="num ${r.wDiff > 0 ? 'pos' : (r.wDiff < 0 ? 'neg' : 'muted')}">${r.wDiff >= 0 ? '+' : ''}${r.wDiff.toFixed(1)}%</td>
-              <td><div class="diff-bar-wrap"><div class="diff-track"><div class="diff-mid"></div><div class="diff-fill" style="left:${left}%; width:${pct}%; background:${col};"></div></div></div></td>
-              <td class="num ${r.cDiff > 0 ? 'pos' : (r.cDiff < -0.01 ? 'neg' : 'muted')}">${r.cDiff >= 0 ? '+' : ''}${r.cDiff.toFixed(2)}%</td>
-            </tr>`;
-          }).join('')}</tbody>
-        </table></div>
-      </div>`;
-
-    $('cmpSelA').addEventListener('change', e => { app.compareA = e.target.value; renderCompareTab(); });
-    $('cmpSelB').addEventListener('change', e => { app.compareB = e.target.value; renderCompareTab(); });
   }
 
   /* =====================================================================
@@ -1665,22 +1608,52 @@
     return p;
   }
 
-  function runMonteCarlo300(sys, sigmaPct) {
+  function fitBetaToCurrent(sys) {
+    const n = sys.n;
+    const evalBeta = beta => {
+      const q = solveQRE(sys, beta, 240);
+      let kl = 0, mae = 0;
+      for (let i = 0; i < n; i++) {
+        const p = Math.max(0, sys.curP[i]);
+        const qi = Math.max(1e-12, q[i]);
+        if (p > 0) kl += p * Math.log(p / qi);
+        mae += Math.abs(p - qi);
+      }
+      return { kl, mae: mae / Math.max(1, n) };
+    };
+    let bestB = 25, best = evalBeta(25);
+    for (let b = 1; b <= 100; b += 2) {
+      const res = evalBeta(b);
+      if (res.kl < best.kl) { best = res; bestB = b; }
+    }
+    const lo = Math.max(1, bestB - 2), hi = Math.min(100, bestB + 2);
+    for (let b = lo; b <= hi; b += 1) {
+      const res = evalBeta(b);
+      if (res.kl < best.kl) { best = res; bestB = b; }
+    }
+    return { beta: Math.round(clamp(bestB, 1, 100)), kl: best.kl, mae: best.mae };
+  }
+
+  function runMonteCarlo300(sys, sigmaPct, beta) {
     const runs = 300, n = sys.n, sigma = sigmaPct / 100;
-    const sumP = new Float64Array(n), surv = new Int32Array(n);
+    const sumP = new Float64Array(n), sumP2 = new Float64Array(n);
     const randn = () => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
     for (let r = 0; r < runs; r++) {
       const Wn = Array.from({ length: n }, () => new Float64Array(n));
       for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) { const v = clamp(sys.Wdiff[i][j] + randn() * sigma, -0.45, 0.45); Wn[i][j] = v; Wn[j][i] = -v; }
       const bn = new Float64Array(n);
       for (let i = 0; i < n; i++) bn[i] = clamp(sys.bDiff[i] + randn() * sigma, -0.45, 0.45);
-      const res = solveNash({ ...sys, Wdiff: Wn, bDiff: bn }, 300);
-      for (let i = 0; i < n; i++) { sumP[i] += res.p[i]; if (res.p[i] >= 0.01) surv[i]++; }
+      const q = solveQRE({ ...sys, Wdiff: Wn, bDiff: bn }, beta, 160);
+      for (let i = 0; i < n; i++) { sumP[i] += q[i]; sumP2[i] += q[i] * q[i]; }
     }
-    return Array.from({ length: n }, (_, i) => ({ mean: sumP[i] / runs, surv: surv[i] / runs }));
+    return Array.from({ length: n }, (_, i) => {
+      const mean = sumP[i] / runs;
+      const variance = Math.max(0, sumP2[i] / runs - mean * mean);
+      return { mean, sd: Math.sqrt(variance) };
+    });
   }
 
-  function computeSensitivityTop3(sheet, sys) {
+  function computeSensitivityTop3(sheet, sys, beta) {
     const results = [], n = sys.n;
     for (let i = 0; i < n; i++) {
       for (let j = i + 1; j < n; j++) {
@@ -1688,16 +1661,15 @@
         const isUnk = getMatchup(sheet, dA.id, dB.id).raw === null;
         const origIJ = sys.Wdiff[i][j], origJI = sys.Wdiff[j][i];
         sys.Wdiff[i][j] = clamp(origIJ + 0.10, -0.45, 0.45); sys.Wdiff[j][i] = -sys.Wdiff[i][j];
-        const pHi = solveNash(sys, 400).p;
+        const pHi = solveQRE(sys, beta, 140);
         sys.Wdiff[i][j] = clamp(origIJ - 0.10, -0.45, 0.45); sys.Wdiff[j][i] = -sys.Wdiff[i][j];
-        const pLo = solveNash(sys, 400).p;
+        const pLo = solveQRE(sys, beta, 140);
         sys.Wdiff[i][j] = origIJ; sys.Wdiff[j][i] = origJI;
 
         let l1 = 0; for (let k = 0; k < n; k++) l1 += Math.abs(pHi[k] - pLo[k]);
         results.push({ nameA: dA.name, nameB: dB.name, isUnk, impact: l1 * 50, weight: sys.curP[i] * sys.curP[j] * 100 });
       }
     }
-    // Prioritize unentered first, then highest impact
     return results.sort((a, b) => (b.isUnk - a.isUnk) || (b.impact - a.impact)).slice(0, 3);
   }
 
@@ -1708,22 +1680,47 @@
       $('eqContent').innerHTML = `<div class="empty-card"><h3>均衡計算には2つ以上のデッキが必要です</h3><p>相性表に2つ以上のデッキを追加してください。</p></div>`;
       return;
     }
-    const nash = solveNash(sys, 5000), qre = solveQRE(sys, ui.beta, 600), sensTop3 = computeSensitivityTop3(sheet, sys);
+    const nash = solveNash(sys, 5000);
+    const qre = solveQRE(sys, ui.beta, 600);
+    const sensTop3 = computeSensitivityTop3(sheet, sys, ui.beta);
+    const qreU = new Float64Array(sys.n);
+    calcEqWinDiff(sys, qre, qreU);
 
-    const dt = ui.lr, steps = Math.max(5, Math.round(ui.stepsT / dt));
+    let qreMae = 0;
+    for (let i = 0; i < sys.n; i++) qreMae += Math.abs(qre[i] - sys.curP[i]);
+    qreMae = (qreMae / sys.n) * 100;
+
+    // 動態シミュレーション: 'qre'=Logit最良応答動学(βの大きさに関わらず一意なQREへ安定収束) / 'replicator'=純レプリケーター(比較用)
+    const isQreDyn = ui.dynMode !== 'replicator';
+    const maxT = isQreDyn ? ui.qreT : ui.stepsT;
+    const dt = isQreDyn ? Math.min(0.05, 1.0 / Math.max(20, ui.beta)) : ui.lr;
+    const steps = Math.max(20, Math.round(maxT / dt));
     const traj = new Array(steps + 1);
     let p = new Float64Array(sys.n);
     if (ui.initMode === 'uniform') p.fill(1 / sys.n);
     else for (let i = 0; i < sys.n; i++) p[i] = Math.max(1e-6, sys.curP[i]);
     const s0 = p.reduce((a, b) => a + b, 0) || 1; for (let i = 0; i < sys.n; i++) p[i] /= s0;
     traj[0] = Float64Array.from(p);
-    const u = new Float64Array(sys.n);
+    const u = new Float64Array(sys.n), br = new Float64Array(sys.n);
+
     for (let s = 1; s <= steps; s++) {
       calcEqUtil(sys, p, u);
-      let uBar = 0; for (let i = 0; i < sys.n; i++) uBar += p[i] * u[i];
-      const next = new Float64Array(sys.n); let sum = 0;
-      for (let i = 0; i < sys.n; i++) { next[i] = Math.max(1e-12, p[i] + dt * p[i] * (u[i] - uBar)); sum += next[i]; }
-      for (let i = 0; i < sys.n; i++) next[i] /= sum;
+      const next = new Float64Array(sys.n);
+      if (isQreDyn) {
+        // Logit最良応答動学: dp/dt = softmax(β * u(p)) - p
+        let mv = -Infinity;
+        for (let i = 0; i < sys.n; i++) if (ui.beta * u[i] > mv) mv = ui.beta * u[i];
+        let z = 0;
+        for (let i = 0; i < sys.n; i++) { br[i] = Math.exp(ui.beta * u[i] - mv); z += br[i]; }
+        let sum = 0;
+        for (let i = 0; i < sys.n; i++) { next[i] = Math.max(1e-12, p[i] + dt * (br[i] / z - p[i])); sum += next[i]; }
+        for (let i = 0; i < sys.n; i++) next[i] /= sum;
+      } else {
+        let uBar = 0; for (let i = 0; i < sys.n; i++) uBar += p[i] * u[i];
+        let sum = 0;
+        for (let i = 0; i < sys.n; i++) { next[i] = Math.max(1e-12, p[i] + dt * p[i] * (u[i] - uBar)); sum += next[i]; }
+        for (let i = 0; i < sys.n; i++) next[i] /= sum;
+      }
       p = next; traj[s] = p;
     }
 
@@ -1732,7 +1729,7 @@
       const mc = ui.mcResult && ui.mcResult[i] ? ui.mcResult[i] : null;
       return {
         name: d.name, color: PALETTE[i % PALETTE.length], cur: sys.curP[i] * 100,
-        simple: 50 + (sSum / sys.n) * 100, nashP: nash.p[i] * 100, nashW: (0.5 + nash.w[i]) * 100,
+        simple: 50 + (sSum / sys.n) * 100, nashP: nash.p[i] * 100, qreW: (0.5 + qreU[i]) * 100,
         qreP: qre[i] * 100, mc, diff: (qre[i] - sys.curP[i]) * 100
       };
     }).sort((a, b) => b.qreP - a.qreP);
@@ -1740,26 +1737,30 @@
     $('eqContent').innerHTML = `
       <div class="card">
         <div class="card-head">
-          <div><h2 class="card-title">⚖️ メタ均衡・将来予測</h2><p class="card-sub">未入力マスは内部50.0%として計算。均衡精度 ε = ${(nash.eps * 100).toFixed(3)}%</p></div>
-          <span class="badge badge-blue">均衡精度 ε = ${(nash.eps * 100).toFixed(3)}%</span>
+          <div><h2 class="card-title">⚖️ メタ均衡・将来予測（Logit QRE基準）</h2><p class="card-sub">未入力マスは内部50.0%として計算。有限の合理性 β による QRE を主軸に、β→∞ の極限としてナッシュ均衡を併記しています。</p></div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <span class="badge badge-green">実測MAE: ${qreMae.toFixed(2)}%</span>
+            <span class="badge badge-blue">Nash精度 ε=${(nash.eps * 100).toFixed(3)}%</span>
+          </div>
         </div>
         <div class="ctrl-box">
-          <label class="ctrl-item">QRE合理性 β = <strong style="color:var(--primary);">${ui.beta}</strong> <input type="range" id="rngEqBeta" min="5" max="100" step="1" value="${ui.beta}" style="width:100px;"></label>
+          <label class="ctrl-item">QRE合理性 β = <strong style="color:var(--primary);">${ui.beta}</strong> <input type="range" id="rngEqBeta" min="1" max="100" step="1" value="${ui.beta}" style="width:100px;"></label>
+          <button type="button" class="btn btn-sm" id="btnFitBeta">✨ 実測にβを最適化</button>
           <label class="ctrl-item"><input type="checkbox" id="chkEqSpeed" ${ui.speedOn ? 'checked' : ''}> 試合速度(Ti)補正</label>
           <label class="ctrl-item"><input type="checkbox" id="chkEqMiscBg" ${ui.miscBg ? 'checked' : ''}> 雑多を固定背景に含める</label>
           <label class="ctrl-item">MCノイズ σ=±<strong>${ui.mcSigma.toFixed(1)}%</strong> <input type="range" id="rngMcSigma" min="1" max="8" step="0.5" value="${ui.mcSigma}" style="width:75px;"></label>
-          <button type="button" class="btn btn-primary btn-sm" id="btnRunMc300">🎲 モンテカルロ300回検証</button>
+          <button type="button" class="btn btn-primary btn-sm" id="btnRunMc300">🎲 MC(QRE) 300回検証</button>
         </div>
-        <div class="table-wrap"><table class="data-table" style="min-width:720px;">
-          <thead><tr><th class="sticky-col">デッキ</th><th class="num">現行シェア</th><th class="num">単純平均</th><th class="num">ナッシュ均衡</th><th class="num">均衡後勝率</th><th class="num">QRE(β=${ui.beta})</th><th class="num">MC平均(生存率)</th><th class="num">現行比(QRE)</th></tr></thead>
+        <div class="table-wrap"><table class="data-table" style="min-width:740px;">
+          <thead><tr><th class="sticky-col">デッキ</th><th class="num">現行シェア</th><th class="num">単純平均</th><th class="num">QRE(β=${ui.beta})</th><th class="num">QRE均衡勝率</th><th class="num">MC(QRE)平均 (±SD)</th><th class="num">ナッシュ(参考)</th><th class="num">現行比(QRE)</th></tr></thead>
           <tbody>${rows.map(r => `<tr>
             <td class="sticky-col"><span class="dot" style="background:${r.color}; margin-right:5px;"></span>${r.name}</td>
             <td class="num">${r.cur.toFixed(1)}%</td>
             <td class="num">${r.simple.toFixed(1)}%</td>
-            <td class="num" style="font-weight:800; color:${r.nashP < 0.05 ? 'var(--text-muted)' : 'var(--primary)'};">${r.nashP.toFixed(1)}%</td>
-            <td class="num">${r.nashW.toFixed(1)}%</td>
             <td class="num" style="font-weight:800; color:var(--green);">${r.qreP.toFixed(1)}%</td>
-            <td class="num">${r.mc ? `${(r.mc.mean * 100).toFixed(1)}% <small class="muted">(${Math.round(r.mc.surv * 100)}%)</small>` : '<span class="muted">-</span>'}</td>
+            <td class="num">${r.qreW.toFixed(1)}%</td>
+            <td class="num">${r.mc ? `${(r.mc.mean * 100).toFixed(1)}% <small class="muted">(±${(r.mc.sd * 100).toFixed(1)}%)</small>` : '<span class="muted">-</span>'}</td>
+            <td class="num" style="color:${r.nashP < 0.05 ? 'var(--text-muted)' : 'var(--primary)'};">${r.nashP.toFixed(1)}%</td>
             <td class="num ${r.diff > 1 ? 'pos-g' : (r.diff < -1 ? 'neg' : 'muted')}">${r.diff >= 0 ? '+' : ''}${r.diff.toFixed(1)}%</td>
           </tr>`).join('')}</tbody>
         </table></div>
@@ -1767,23 +1768,30 @@
 
       <div class="card">
         <div class="card-head">
-          <h3 class="card-title">📈 レプリケーター・ダイナミクス将来推移</h3>
+          <div>
+            <h3 class="card-title">📈 メタ動態・将来推移（${isQreDyn ? 'QRE収束 / Logit最良応答動学' : '純レプリケーター'}）</h3>
+            <p class="card-sub">${isQreDyn ? '環境交代速度に基づく平滑推移で、βの大小に関わらず右端の丸印（Logit QRE均衡点）へ滑らかに収束します。' : '比較用：ゼロ和ゲームでは均衡周辺を周回・極端化しやすい古典レプリケーター推移です。'}</p>
+          </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <div class="seg" id="segEqDyn">
+              <button type="button" data-v="qre" class="${isQreDyn ? 'active' : ''}">QRE収束</button>
+              <button type="button" data-v="replicator" class="${!isQreDyn ? 'active' : ''}">純レプリケーター</button>
+            </div>
             <div class="seg" id="segEqInit">
               <button type="button" data-v="current" class="${ui.initMode === 'current' ? 'active' : ''}">現行シェアから</button>
               <button type="button" data-v="uniform" class="${ui.initMode === 'uniform' ? 'active' : ''}">均等スタート</button>
             </div>
-            <label class="ctrl-item">時間 T=${ui.stepsT} <input type="range" id="rngEqSteps" min="5" max="80" step="5" value="${ui.stepsT}" style="width:80px;"></label>
+            <label class="ctrl-item">${isQreDyn ? '収束時間' : '時間'} T=${maxT} <input type="range" id="rngEqSteps" min="${isQreDyn ? 1 : 5}" max="${isQreDyn ? 12 : 80}" step="${isQreDyn ? 1 : 5}" value="${maxT}" style="width:80px;"></label>
           </div>
         </div>
-        <div class="canvas-box" id="eqSimWrap" style="height:250px;"><canvas id="eqSimCanvas"></canvas></div>
-        <div class="legend-wrap">${sys.entries.map((d, i) => `<button type="button" class="legend-chip ${ui.highlightIdx === i ? 'active' : ''}" data-eq-hi="${i}"><span class="dot" style="background:${PALETTE[i % PALETTE.length]};"></span>${d.name} (${(traj[steps][i] * 100).toFixed(1)}%)</button>`).join('')}</div>
+        <div class="canvas-box" id="eqSimWrap" style="height:260px;"><canvas id="eqSimCanvas"></canvas></div>
+        <div class="legend-wrap">${sys.entries.map((d, i) => `<button type="button" class="legend-chip ${ui.highlightIdx === i ? 'active' : ''}" data-eq-hi="${i}"><span class="dot" style="background:${PALETTE[i % PALETTE.length]};"></span>${d.name} (${(traj[steps][i] * 100).toFixed(1)}%${isQreDyn ? ` → QRE ${(qre[i] * 100).toFixed(1)}%` : ''})</button>`).join('')}</div>
       </div>
 
       <div class="card">
-        <div class="card-head"><div><h3 class="card-title">🔍 感度分析：要検証トップ3対面</h3><p class="card-sub">未入力または不確実な対面の勝率を ±10% 振ったとき、ナッシュ均衡シェアに最も大きく影響する3対面です。</p></div></div>
+        <div class="card-head"><div><h3 class="card-title">🔍 感度分析：要検証トップ3対面</h3><p class="card-sub">未入力または不確実な対面の勝率を ±10% 振ったとき、QRE(β=${ui.beta}) 均衡シェアに最も大きく影響する3対面です。</p></div></div>
         <div class="table-wrap"><table class="data-table">
-          <thead><tr><th class="sticky-col">優先</th><th>対象対面</th><th>状態</th><th class="num">均衡変動インパクト</th><th class="num">遭遇重み</th></tr></thead>
+          <thead><tr><th class="sticky-col">優先</th><th>対象対面</th><th>状態</th><th class="num">QRE変動インパクト</th><th class="num">遭遇重み</th></tr></thead>
           <tbody>${sensTop3.map((s, idx) => `<tr>
             <td class="sticky-col">#${idx + 1}</td>
             <td style="font-weight:700;">${s.nameA} vs ${s.nameB}</td>
@@ -1794,20 +1802,28 @@
         </table></div>
       </div>`;
 
-    $('rngEqBeta').addEventListener('input', e => { ui.beta = Number(e.target.value); renderEqTab(); });
+    $('rngEqBeta').addEventListener('input', e => { ui.beta = Number(e.target.value); ui.mcResult = null; renderEqTab(); });
+    $('btnFitBeta').addEventListener('click', () => {
+      const fit = fitBetaToCurrent(sys);
+      ui.beta = fit.beta; ui.mcResult = null; renderEqTab();
+      showToast(`実測に最適な β=${fit.beta}（MAE ${(fit.mae * 100).toFixed(2)}%）を適用しました`);
+    });
     $('chkEqSpeed').addEventListener('change', e => { ui.speedOn = e.target.checked; ui.mcResult = null; renderEqTab(); });
     $('chkEqMiscBg').addEventListener('change', e => { ui.miscBg = e.target.checked; ui.mcResult = null; renderEqTab(); });
     $('rngMcSigma').addEventListener('input', e => { ui.mcSigma = Number(e.target.value); renderEqTab(); });
-    $('btnRunMc300').addEventListener('click', () => { ui.mcResult = runMonteCarlo300(sys, ui.mcSigma); renderEqTab(); showToast('モンテカルロ300回検証が完了しました'); });
+    $('btnRunMc300').addEventListener('click', () => { ui.mcResult = runMonteCarlo300(sys, ui.mcSigma, ui.beta); renderEqTab(); showToast(`QRE(β=${ui.beta}) モンテカルロ300回検証が完了しました`); });
+    $('segEqDyn').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; ui.dynMode = b.dataset.v; renderEqTab(); });
     $('segEqInit').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; ui.initMode = b.dataset.v; renderEqTab(); });
-    $('rngEqSteps').addEventListener('input', e => { ui.stepsT = Number(e.target.value); renderEqTab(); });
+    $('rngEqSteps').addEventListener('input', e => { if (isQreDyn) ui.qreT = Number(e.target.value); else ui.stepsT = Number(e.target.value); renderEqTab(); });
     $('eqContent').querySelectorAll('[data-eq-hi]').forEach(b => b.addEventListener('click', () => { const i = Number(b.dataset.eqHi); ui.highlightIdx = ui.highlightIdx === i ? null : i; renderEqTab(); }));
 
-    const cRes = setupCanvas('eqSimWrap', 'eqSimCanvas', 250);
+    const cRes = setupCanvas('eqSimWrap', 'eqSimCanvas', 260);
     if (cRes) {
-      const { ctx, W, H } = cRes, padL = 38, padR = 14, padT = 14, padB = 24, pW = W - padL - padR, pH = H - padT - padB;
+      const { ctx, W, H } = cRes, padL = 38, padR = isQreDyn ? 20 : 14, padT = 14, padB = 24, pW = W - padL - padR, pH = H - padT - padB;
       ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
-      let maxY = 0.30; for (let s = 0; s <= steps; s += 2) for (let i = 0; i < sys.n; i++) if (traj[s][i] > maxY) maxY = traj[s][i];
+      let maxY = 0.25;
+      for (let s = 0; s <= steps; s += 2) for (let i = 0; i < sys.n; i++) if (traj[s][i] > maxY) maxY = traj[s][i];
+      if (isQreDyn) for (let i = 0; i < sys.n; i++) if (qre[i] > maxY) maxY = qre[i];
       maxY = Math.ceil(maxY * 10) / 10;
       const xOf = s => padL + (s / steps) * pW, yOf = v => padT + pH - (v / maxY) * pH;
       ctx.font = '700 10px sans-serif'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
@@ -1816,12 +1832,27 @@
         ctx.strokeStyle = '#e2e8f0'; ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + pW, y); ctx.stroke();
         ctx.fillStyle = '#64748b'; ctx.fillText(`${Math.round(v * 100)}%`, padL - 5, y);
       }
+      ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      for (let g = 0; g <= 4; g++) {
+        const tv = (maxT / 4) * g, x = padL + (g / 4) * pW;
+        ctx.fillStyle = '#64748b'; ctx.fillText(`T=${Number.isInteger(tv) ? tv : tv.toFixed(1)}`, x, padT + pH + 6);
+      }
       for (let i = 0; i < sys.n; i++) {
         const hi = ui.highlightIdx === i, dim = ui.highlightIdx !== null && !hi;
-        ctx.save(); ctx.globalAlpha = dim ? 0.14 : 0.92; ctx.strokeStyle = PALETTE[i % PALETTE.length]; ctx.lineWidth = hi ? 3.0 : 1.9;
+        const col = PALETTE[i % PALETTE.length];
+        ctx.save(); ctx.globalAlpha = dim ? 0.14 : 0.92; ctx.strokeStyle = col; ctx.lineWidth = hi ? 3.0 : 1.9;
         ctx.beginPath();
         for (let s = 0; s <= steps; s++) { const x = xOf(s), y = yOf(traj[s][i]); if (s === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); }
-        ctx.stroke(); ctx.restore();
+        ctx.stroke();
+        if (isQreDyn) {
+          const yq = yOf(qre[i]);
+          ctx.setLineDash([3, 3]); ctx.lineWidth = hi ? 1.8 : 1.0; ctx.globalAlpha = dim ? 0.12 : 0.55;
+          ctx.beginPath(); ctx.moveTo(padL, yq); ctx.lineTo(padL + pW, yq); ctx.stroke();
+          ctx.setLineDash([]); ctx.globalAlpha = dim ? 0.18 : 1.0; ctx.fillStyle = col;
+          ctx.beginPath(); ctx.arc(padL + pW, yq, hi ? 4.5 : 3.2, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.2; ctx.stroke();
+        }
+        ctx.restore();
       }
     }
   }
@@ -2126,7 +2157,7 @@
     } else if (detectedPaste.type === 'dist') {
       const sorted = [...detectedPaste.rows].sort((a, b) => (Number(b.total) || 0) - (Number(a.total) || 0));
       const grand = sorted.reduce((s, r) => s + (Number(r.total) || 0), 0) || 1;
-      let distN = 8;
+      let distN = Math.min(15, sorted.length);
       const drawD = () => {
         const top = sorted.slice(0, distN);
         const miscPct = Math.max(0, (1 - top.reduce((s, r) => s + (Number(r.total) || 0), 0) / grand) * 100);
@@ -2289,7 +2320,6 @@
     renderHeader();
     if (app.activeTab === 'matrix') renderMatrixTab();
     else if (app.activeTab === 'single') renderSingleTab();
-    else if (app.activeTab === 'compare') renderCompareTab();
     else if (app.activeTab === 'trend') renderTrendTab();
     else if (app.activeTab === 'eq') renderEqTab();
     else if (app.activeTab === 'tierlog') renderTierlogTab();
@@ -2367,7 +2397,7 @@
 
   $('btnJsonSave').addEventListener('click', () => {
     const blob = new Blob([JSON.stringify({ sheets: app.sheets, activeSheetId: app.activeSheetId, trendRows: app.trendRows, tlPool: app.tlPool, syncCfg: app.syncCfg }, null, 2)], { type: 'application/json' });
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `dmps_meta_v8_1_${new Date().toISOString().slice(0, 10)}.json`; a.click();
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `dmps_meta_v8_2_${new Date().toISOString().slice(0, 10)}.json`; a.click();
     showToast('JSONを保存しました');
   });
   $('btnJsonLoad').addEventListener('click', () => $('fileJsonInput').click());
