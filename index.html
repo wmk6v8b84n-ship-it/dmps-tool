@@ -1859,19 +1859,50 @@
     const a = Array.from({ length: n }, () => new Float64Array(n));
     let delta = 0;
     const sig = x => 1 / (1 + Math.exp(-clamp(x, -20, 20)));
+    const lambdaA = 0.08, lambdaD = 0.05;
     if (obs.length > 0) {
-      for (let it = 0; it < 420; it++) {
-        const lr = 0.14 / (1 + it * 0.015);
+      for (let it = 0; it < 120; it++) {
         const gA = Array.from({ length: n }, () => new Float64Array(n));
-        let gD = 0;
+        const hA = Array.from({ length: n }, () => new Float64Array(n));
         for (const o of obs) {
+          const tot = o.w + o.l;
           const z = o.isFirst ? (a[o.i][o.j] + (useBias ? delta : 0)) : (-a[o.j][o.i] + (useBias ? delta : 0));
-          const diff = o.w - (o.w + o.l) * sig(z);
-          if (o.isFirst) gA[o.i][o.j] += diff; else gA[o.j][o.i] -= diff;
-          if (useBias) gD += diff;
+          const p = sig(z);
+          const diff = o.w - tot * p;
+          const hess = tot * p * (1 - p);
+          if (o.isFirst) {
+            gA[o.i][o.j] += diff;
+            hA[o.i][o.j] += hess;
+          } else {
+            gA[o.j][o.i] -= diff;
+            hA[o.j][o.i] += hess;
+          }
         }
-        for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) a[i][j] += lr * (gA[i][j] - 0.08 * a[i][j]);
-        if (useBias) delta += lr * (gD - 0.05 * delta);
+        let maxStep = 0;
+        for (let i = 0; i < n; i++) {
+          for (let j = 0; j < n; j++) {
+            const denom = hA[i][j] + lambdaA;
+            const grad = gA[i][j] - lambdaA * a[i][j];
+            const step = clamp(grad / denom, -0.5, 0.5) * 0.8;
+            a[i][j] = clamp(a[i][j] + step, -6, 6);
+            if (Math.abs(step) > maxStep) maxStep = Math.abs(step);
+          }
+        }
+        if (useBias) {
+          let gD = -lambdaD * delta;
+          let hD = lambdaD;
+          for (const o of obs) {
+            const tot = o.w + o.l;
+            const z = o.isFirst ? (a[o.i][o.j] + delta) : (-a[o.j][o.i] + delta);
+            const p = sig(z);
+            gD += o.w - tot * p;
+            hD += tot * p * (1 - p);
+          }
+          const stepD = clamp(gD / hD, -0.5, 0.5) * 0.8;
+          delta = clamp(delta + stepD, -3, 3);
+          if (Math.abs(stepD) > maxStep) maxStep = Math.abs(stepD);
+        }
+        if (maxStep < 1e-6) break;
       }
     }
 
