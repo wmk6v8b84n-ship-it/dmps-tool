@@ -1,8 +1,7 @@
 {
-  "type": "tierlog_bundle_v1",
-  "format": "tierlog_bundle_v1",
-  "fetched_at": "2026-12-29T12:06:24.864Z",
-  "game_format": "ND",
+  "schema_version": "tierlog_bundle_v1",
+  "format": "ND",
+  "fetched_at": "2026-12-29T12:19:02.673Z",
   "start_date": "2026-12-16",
   "end_date": "2026-12-29",
   "opponent_stats": [
@@ -1591,7 +1590,7 @@
       "win_rate": 100
     }
   ],
-  "trend": [
+  "deck_trend": [
     {
       "period_start": "2026-12-16",
       "deck_name": "5cスターゲイザー",
