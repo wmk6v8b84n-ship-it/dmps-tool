@@ -126,14 +126,13 @@ async function main() {
     }
 
     const bundle = {
-      type: "tierlog_bundle_v1",
-      format: "tierlog_bundle_v1",
+      schema_version: "tierlog_bundle_v1",
+      format: FORMAT,
       fetched_at: new Date().toISOString(),
-      game_format: FORMAT,
       start_date: startDate,
       end_date: endDate,
       opponent_stats: opponentStats,
-      trend,
+      deck_trend: trend,
       deck_details: deckDetails,
     };
 
