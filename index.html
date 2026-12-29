@@ -9,7 +9,7 @@
   <meta name="theme-color" content="#ffffff">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ffffff' stroke='%23e2e8f0' stroke-width='2'/%3E%3Crect x='8' y='8' width='21' height='21' rx='5' fill='%23fca5a5'/%3E%3Crect x='35' y='8' width='21' height='21' rx='5' fill='%23fed7aa'/%3E%3Crect x='8' y='35' width='21' height='21' rx='5' fill='%23bae6fd'/%3E%3Crect x='35' y='35' width='21' height='21' rx='5' fill='%2393c5fd'/%3E%3C/svg%3E">
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='36' fill='%23ffffff'/%3E%3Crect x='24' y='24' width='60' height='60' rx='14' fill='%23fca5a5'/%3E%3Crect x='96' y='24' width='60' height='60' rx='14' fill='%23fed7aa'/%3E%3Crect x='24' y='96' width='60' height='60' rx='14' fill='%23bae6fd'/%3E%3Crect x='96' y='96' width='60' height='60' rx='14' fill='%2393c5fd'/%3E%3C/svg%3E">
-  <title>デュエプレ 環境相性表＆メタ分析ツール v9.3</title>
+  <title>デュエプレ 環境相性表＆メタ分析ツール v9.4</title>
   <style>
     :root {
       --bg-page: #f8fafc;
@@ -385,8 +385,9 @@
     .modal-backdrop.open { display: flex; }
     .modal-box {
       background: #fff; border-radius: var(--radius); box-shadow: var(--shadow-lg);
-      width: 100%; max-width: 440px; padding: 16px; max-height: 85vh; overflow-y: auto;
+      width: 100%; max-width: 440px; padding: 16px; max-height: 88vh; overflow-y: auto;
     }
+    .modal-box.modal-wide { max-width: 760px; }
     .modal-title { font-size: 14.5px; font-weight: 800; margin: 0 0 10px; }
     .modal-body { font-size: 12.5px; color: var(--text-sub); line-height: 1.6; }
     .modal-actions { display: flex; justify-content: flex-end; gap: 6px; margin-top: 14px; }
@@ -549,7 +550,7 @@
   <!-- Header -->
   <header class="app-header">
     <div class="header-left">
-      <div class="app-title">デュエプレ 環境相性表＆メタ分析ツール <span class="pill-ver">v9.3</span></div>
+      <div class="app-title">デュエプレ 環境相性表＆メタ分析ツール <span class="pill-ver">v9.4</span></div>
       <div class="mode-toggle" role="group" aria-label="モード切替">
         <button type="button" id="btnModeRank" class="active-rank">ランクマ</button>
         <button type="button" id="btnModeTourney">大会</button>
@@ -959,7 +960,7 @@
   function createInitialAppState() {
     const env = createEmptyEnvironment('新規環境');
     return {
-      version: 9.3,
+      version: 9.4,
       activeEnvId: env.id,
       mode: 'rank', // 左=ランクマ（デフォルト）, 右=大会
       displayMode: 'both',
@@ -1164,7 +1165,7 @@
       if (mergedEq.tableSort === 'counterWR') mergedEq.tableSort = 'wave2WR';
     }
     return {
-      version: 9.3,
+      version: 9.4,
       activeEnvId,
       mode,
       displayMode: ['both', 'percent', 'label'].includes(parsed.displayMode) ? parsed.displayMode : 'both',
@@ -2158,9 +2159,10 @@
     const totalW = pad * 2 + nameW + (leftSum.length + (showMisc ? 1 : 0)) * sumW + leafCols.length * colW;
     const totalH = pad * 2 + titleH + headerH + pivotRows.length * rowH;
 
+    const scale = (totalW * totalH * 4 > 14000000) ? 1.5 : 2;
     const canvas = document.createElement('canvas');
-    canvas.width = totalW * 2; canvas.height = totalH * 2;
-    const ctx = canvas.getContext('2d'); ctx.scale(2, 2);
+    canvas.width = Math.round(totalW * scale); canvas.height = Math.round(totalH * scale);
+    const ctx = canvas.getContext('2d'); ctx.scale(scale, scale);
 
     ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, totalW, totalH);
     ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, totalW, titleH);
@@ -2217,12 +2219,11 @@
       if (showMisc) {
         const v = rItem.type === 'deck' ? getMiscWR(env, mode, rItem.deck.id) : null;
         const col = getHeatmapHex(v, false);
-        drawCell(cx, y, sumW, rowH, col.bg, col.fg, v !== null ? `${v}%` : '?');
+        drawCell(cx, y, sumW, rowH, col.bg, col.fg, v !== null ? getLabel(v) : '未入力', v !== null ? `${v}%` : '');
       }
     });
 
-    const a = document.createElement('a'); a.download = `dmps_matrix_${env.name}_${dateStamp()}.png`; a.href = canvas.toDataURL('image/png'); a.click();
-    showToast('相性表をPNG保存しました');
+    openPngPreviewModal(canvas, `dmps_matrix_${env.name}_${dateStamp()}.png`, `相性表PNG（${env.name}）`);
   }
 
   function exportAnalysisPng() {
@@ -2302,14 +2303,111 @@
     ctx.fillStyle = '#64748b'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText('50%', x50, padT - 10);
 
-    const a = document.createElement('a'); a.download = `dmps_area_${data.targetLabel}_${dateStamp()}.png`; a.href = canvas.toDataURL('image/png'); a.click();
-    showToast('面積チャートをPNG保存しました');
+    openPngPreviewModal(canvas, `dmps_area_${data.targetLabel}_${dateStamp()}.png`, `単体分析PNG（${data.targetLabel}）`);
+  }
+
+  let activePreviewBlobUrl = null;
+  function revokePreviewBlobUrl() {
+    if (activePreviewBlobUrl) {
+      const oldUrl = activePreviewBlobUrl;
+      activePreviewBlobUrl = null;
+      setTimeout(() => URL.revokeObjectURL(oldUrl), 1500);
+    }
+  }
+
+  function dataUrlToBlob(dataUrl) {
+    const parts = dataUrl.split(',');
+    const mime = (parts[0].match(/:(.*?);/) || [])[1] || 'image/png';
+    const bin = atob(parts[1]);
+    const arr = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    return new Blob([arr], { type: mime });
+  }
+
+  function openPngPreviewModal(canvas, filename, titleText) {
+    const handleBlob = blob => {
+      if (!blob) { showToast('PNG画像の生成に失敗しました', true); return; }
+      revokePreviewBlobUrl();
+      const url = URL.createObjectURL(blob);
+      activePreviewBlobUrl = url;
+
+      let canShareFile = false;
+      let shareFile = null;
+      try {
+        if (typeof File === 'function') {
+          shareFile = new File([blob], filename, { type: 'image/png' });
+          canShareFile = !!(navigator.share && navigator.canShare && navigator.canShare({ files: [shareFile] }));
+        }
+      } catch (e) { canShareFile = false; }
+
+      const buttons = [];
+      if (canShareFile && shareFile) {
+        buttons.push({
+          label: '📤 共有 / 写真に保存',
+          cls: 'btn-primary',
+          keepOpen: true,
+          onClick: async () => {
+            try {
+              await navigator.share({ files: [shareFile], title: titleText });
+            } catch (err) {
+              if (err && err.name !== 'AbortError') showToast('共有に失敗しました。画像を長押しして保存してください', true);
+            }
+          }
+        });
+      }
+      buttons.push({
+        label: '⬇ PNGダウンロード',
+        cls: canShareFile ? '' : 'btn-primary',
+        keepOpen: true,
+        onClick: () => {
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          a.rel = 'noopener';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          showToast('PNGダウンロードを開始しました');
+        }
+      });
+      buttons.push({ label: '閉じる' });
+
+      showModal({
+        title: titleText,
+        wide: true,
+        bodyHtml: `
+          <div style="font-size:11.5px; color:var(--text-sub); margin-bottom:8px; background:var(--primary-soft); border:1px solid #bfdbfe; border-radius:6px; padding:7px 9px;">
+            <strong>📱 iPhoneでの保存方法：</strong>下の画像を<strong>長押し →「"写真"に保存」</strong>${canShareFile ? '、または下の<strong>「📤 共有 / 写真に保存」</strong>' : ''}でカメラロールに直接保存できます（PCは「⬇ PNGダウンロード」）。
+          </div>
+          <div style="overflow:auto; max-height:56vh; border:1px solid var(--border); border-radius:8px; background:#ffffff; padding:4px; text-align:center;">
+            <img src="${url}" alt="${escapeHtml(filename)}" style="display:block; width:100%; height:auto; -webkit-touch-callout:default; user-select:auto;">
+          </div>`,
+        buttons
+      });
+    };
+
+    try {
+      if (typeof canvas.toBlob === 'function') {
+        canvas.toBlob(b => {
+          if (b) handleBlob(b);
+          else {
+            try { handleBlob(dataUrlToBlob(canvas.toDataURL('image/png'))); }
+            catch (e) { showToast('PNG画像の生成に失敗しました', true); }
+          }
+        }, 'image/png');
+      } else {
+        handleBlob(dataUrlToBlob(canvas.toDataURL('image/png')));
+      }
+    } catch (e) {
+      showToast('PNG画像の生成に失敗しました', true);
+    }
   }
 
   function downloadFile(content, filename, mime) {
     const blob = new Blob([content], { type: mime }), url = URL.createObjectURL(blob);
-    const a = document.createElement('a'); a.href = url; a.download = filename;
-    document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    const a = document.createElement('a'); a.href = url; a.download = filename; a.rel = 'noopener';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
   }
   function csvCell(v) { const s = String(v ?? ''); return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; }
 
@@ -2408,7 +2506,10 @@
     }
   }
 
-  function showModal({ title, bodyHtml, buttons }) {
+  function showModal({ title, bodyHtml, buttons, wide = false }) {
+    const backdrop = document.getElementById('modalBackdrop');
+    const box = backdrop.querySelector('.modal-box');
+    if (box) box.classList.toggle('modal-wide', !!wide);
     document.getElementById('modalTitle').textContent = title;
     document.getElementById('modalBody').innerHTML = bodyHtml;
     const act = document.getElementById('modalActions'); act.innerHTML = '';
@@ -2418,9 +2519,12 @@
       btn.addEventListener('click', () => { if (!b.keepOpen) closeModal(); if (b.onClick) b.onClick(); });
       act.appendChild(btn);
     }
-    document.getElementById('modalBackdrop').classList.add('open');
+    backdrop.classList.add('open');
   }
-  function closeModal() { document.getElementById('modalBackdrop').classList.remove('open'); }
+  function closeModal() {
+    document.getElementById('modalBackdrop').classList.remove('open');
+    revokePreviewBlobUrl();
+  }
   function showToast(msg, isError = false) {
     const c = document.getElementById('toastContainer'), t = document.createElement('div');
     t.className = `toast ${isError ? 'toast-error' : ''}`; t.textContent = msg;
