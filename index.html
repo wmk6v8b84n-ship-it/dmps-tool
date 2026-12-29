@@ -9,7 +9,7 @@
   <meta name="theme-color" content="#ffffff">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ffffff' stroke='%23e2e8f0' stroke-width='2'/%3E%3Crect x='8' y='8' width='21' height='21' rx='5' fill='%23fca5a5'/%3E%3Crect x='35' y='8' width='21' height='21' rx='5' fill='%23fed7aa'/%3E%3Crect x='8' y='35' width='21' height='21' rx='5' fill='%23bae6fd'/%3E%3Crect x='35' y='35' width='21' height='21' rx='5' fill='%2393c5fd'/%3E%3C/svg%3E">
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='36' fill='%23ffffff'/%3E%3Crect x='24' y='24' width='60' height='60' rx='14' fill='%23fca5a5'/%3E%3Crect x='96' y='24' width='60' height='60' rx='14' fill='%23fed7aa'/%3E%3Crect x='24' y='96' width='60' height='60' rx='14' fill='%23bae6fd'/%3E%3Crect x='96' y='96' width='60' height='60' rx='14' fill='%2393c5fd'/%3E%3C/svg%3E">
-  <title>デュエプレ 環境相性表＆メタ分析ツール v9.2</title>
+  <title>デュエプレ 環境相性表＆メタ分析ツール v9.3</title>
   <style>
     :root {
       --bg-page: #f8fafc;
@@ -549,7 +549,7 @@
   <!-- Header -->
   <header class="app-header">
     <div class="header-left">
-      <div class="app-title">デュエプレ 環境相性表＆メタ分析ツール <span class="pill-ver">v9.2</span></div>
+      <div class="app-title">デュエプレ 環境相性表＆メタ分析ツール <span class="pill-ver">v9.3</span></div>
       <div class="mode-toggle" role="group" aria-label="モード切替">
         <button type="button" id="btnModeRank" class="active-rank">ランクマ</button>
         <button type="button" id="btnModeTourney">大会</button>
@@ -708,7 +708,7 @@
         <div class="card-header">
           <div>
             <h2 class="card-title">🔄 GitHub Actions連携（<code>./tierlog_latest.json</code> 自動同期）</h2>
-            <div class="card-sub">定時バッチで保存された <code>tierlog_bundle_v1</code> JSONを1タップで展開します（既存のカスタム項目値・Ti・ピボット設定は同名デッキで維持）。</div>
+            <div class="card-sub">定時バッチで保存された <code>tierlog_bundle_v1</code> JSONを1タップで展開します。上位デッキ選定・環境シェアは<strong>常に前日（最新日）基準</strong>で反映します（既存のカスタム項目値・Ti・ピボット設定は同名デッキで維持）。</div>
           </div>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
             <button type="button" class="btn btn-primary btn-sm" id="btnSyncTab">🔄 最新Tierlog読込</button>
@@ -732,14 +732,6 @@
             最低試合数: <strong id="lblSyncMinGames" style="color:var(--primary);">1</strong>戦
             <input type="range" id="rngSyncMinGames" min="1" max="20" step="1" value="1" style="width:66px;">
           </label>
-          <div class="ctrl-item">
-            <span>シェア方式:</span>
-            <select id="selSyncShareMode" class="select">
-              <option value="ema">直近EMA加重</option>
-              <option value="recent3">直近3日平均</option>
-              <option value="cum">全期間累計</option>
-            </select>
-          </div>
           <label class="ctrl-item" style="cursor:pointer;"><input type="checkbox" id="chkSyncBias" checked> 記録者バイアス自動補正</label>
           <div class="ctrl-item">
             <span>反映先:</span>
@@ -967,7 +959,7 @@
   function createInitialAppState() {
     const env = createEmptyEnvironment('新規環境');
     return {
-      version: 9.2,
+      version: 9.3,
       activeEnvId: env.id,
       mode: 'rank', // 左=ランクマ（デフォルト）, 右=大会
       displayMode: 'both',
@@ -979,7 +971,6 @@
       syncCfg: {
         url: './tierlog_latest.json',
         topN: 15,
-        shareMode: 'ema',
         biasOn: true,
         priorM: 6,
         minGames: 1,
@@ -987,8 +978,6 @@
       },
       lastSyncMeta: null,
       trendUI: {
-        calcMode: 'ema',
-        halfLife: 3,
         topN: 15,
         viewType: 'heatmap',
         dailyMode: 'single',
@@ -1175,7 +1164,7 @@
       if (mergedEq.tableSort === 'counterWR') mergedEq.tableSort = 'wave2WR';
     }
     return {
-      version: 9.2,
+      version: 9.3,
       activeEnvId,
       mode,
       displayMode: ['both', 'percent', 'label'].includes(parsed.displayMode) ? parsed.displayMode : 'both',
@@ -2870,7 +2859,7 @@
         <li><strong>相性表</strong>：期待勝率・シェア・カスタム項目は左固定、対雑多は右端配置（固定なし）。未入力マスは表示上「未入力」のまま内部50.0%で計算します。</li>
         <li><strong>単体デッキ分析</strong>：閲覧専用の階段状面積チャート。雑多対面は入力済・未入力それぞれの最下部に固定され、未入力は内部50.0%で計算されます。</li>
         <li><strong>シェア推移 / 15日予測・選定</strong>：毎月15日24:00に向けた遅延付きロジット流入モデル（アンカー非依存・A→B→C世代交代波）、第1波〜第3波マップ、対主流A勝率＆未注目ブレイク判定、サンプル数連動の20%点下振れ耐性、3日先バックテスト診断を搭載（定常QRE・ナッシュ均衡は参考折りたたみ枠）。</li>
-        <li><strong>Tierlog取込</strong>：<code>./tierlog_latest.json</code>（<code>tierlog_bundle_v1</code>）を1タップ同期し、仮想試合数 m によるベイズ縮小＋バイアス補正＋先後50/50均等化を全対面・対雑多に統一適用します。</li>
+        <li><strong>Tierlog取込</strong>：<code>./tierlog_latest.json</code>（<code>tierlog_bundle_v1</code>）を1タップ同期。上位デッキ選定・環境シェアは常に<strong>前日（最新日）基準</strong>、相性勝率は期間全体のデータに仮想試合数 m のベイズ縮小＋バイアス補正＋先後50/50均等化を統一適用します。</li>
         <li><strong>設定</strong>：上段でカスタム項目、下段でデッキ一覧・環境シェア・対雑多勝率・試合速度Tiを管理します。</li>
       </ul>`,
       buttons: [{ label: '閉じる', cls: 'btn-primary' }]
@@ -2938,17 +2927,21 @@
     }
 
     const dates = Array.from(datesSet).sort();
+    const latestDate = dates[dates.length - 1] || '';
+    const latestMap = byDate.get(latestDate) || new Map();
+    const latestTotal = dateTotals.get(latestDate) || 0;
     const allDecksSorted = Array.from(deckTotals.entries()).sort((a, b) => b[1] - a[1]).map(e => e[0]);
+    // 前日（最新日）のシェア順（同数時は期間累計でタイブレーク）
+    const latestDecksSorted = Array.from(deckTotals.keys()).sort((a, b) => {
+      const diff = (latestMap.get(b) || 0) - (latestMap.get(a) || 0);
+      if (diff !== 0) return diff;
+      return (deckTotals.get(b) || 0) - (deckTotals.get(a) || 0);
+    });
+    const getLatestShare = nm => latestTotal > 0 ? ((latestMap.get(nm) || 0) / latestTotal) * 100 : 0;
     const getSeries = nm => dates.map(dt => ((byDate.get(dt)?.get(nm) || 0) / (dateTotals.get(dt) || 1)) * 100);
     const getCumSeries = nm => {
       let cc = 0, ct = 0;
       return dates.map(dt => { ct += dateTotals.get(dt) || 0; cc += byDate.get(dt)?.get(nm) || 0; return ct > 0 ? (cc / ct) * 100 : 0; });
-    };
-    const calcEMA = (ser, hl) => {
-      const a = 1 - Math.pow(0.5, 1 / Math.max(0.5, hl));
-      let v = ser[0] || 0;
-      for (let i = 1; i < ser.length; i++) v = a * ser[i] + (1 - a) * v;
-      return v;
     };
     const calcSlope = arr => {
       const m = arr.length; if (m < 2) return 0;
@@ -2957,20 +2950,8 @@
       for (let i = 0; i < m; i++) { num += (i - xb) * (arr[i] - yb); den += (i - xb) * (i - xb); }
       return den > 0 ? num / den : 0;
     };
-    const calcShareForDeck = (nm, mode = appState.trendUI.calcMode, hl = appState.trendUI.halfLife) => {
-      const ser = getSeries(nm), m = ser.length;
-      if (m === 0) return 0;
-      if (mode === 'cum') return grandTotal > 0 ? ((deckTotals.get(nm) || 0) / grandTotal) * 100 : 0;
-      if (mode === 'recent3' || mode === 'recent7') {
-        const k = Math.min(m, mode === 'recent3' ? 3 : 7);
-        let c = 0, t = 0;
-        for (let i = m - k; i < m; i++) { t += dateTotals.get(dates[i]) || 0; c += byDate.get(dates[i])?.get(nm) || 0; }
-        return t > 0 ? (c / t) * 100 : 0;
-      }
-      if (mode === 'extrap') return Math.max(0, calcEMA(ser, hl) + calcSlope(ser));
-      return calcEMA(ser, hl);
-    };
-    return { dates, grandTotal, allDecksSorted, getSeries, getCumSeries, calcSlope, calcShareForDeck };
+    const calcShareForDeck = nm => getLatestShare(nm);
+    return { dates, latestDate, latestTotal, grandTotal, allDecksSorted, latestDecksSorted, getLatestShare, getSeries, getCumSeries, calcSlope, calcShareForDeck };
   }
 
   function applySharesToEnv(list, rebuild) {
@@ -3056,7 +3037,7 @@
     }
 
     const env = getActiveEnv(), mode = appState.mode, ui = appState.trendUI;
-    const topDecks = td.allDecksSorted.slice(0, ui.topN);
+    const topDecks = td.latestDecksSorted.slice(0, ui.topN);
     let viewHtml = '';
     if (ui.viewType === 'heatmap') {
       const shortDates = td.dates.map(d => d.slice(5).replace('-', '/'));
@@ -3080,22 +3061,13 @@
     $('trendContent').innerHTML = `
       <div class="card">
         <div class="card-header">
-          <div><h2 class="card-title">📈 シェア推移・トレンド分析</h2><div class="card-sub">期間: <strong>${escapeHtml(td.dates[0])} 〜 ${escapeHtml(td.dates[td.dates.length - 1])}</strong>（${td.dates.length}日間 / 総試合数 ${td.grandTotal.toLocaleString()}件）</div></div>
+          <div><h2 class="card-title">📈 シェア推移・トレンド分析</h2><div class="card-sub">期間: <strong>${escapeHtml(td.dates[0])} 〜 ${escapeHtml(td.latestDate)}</strong>（${td.dates.length}日間 / 総試合数 ${td.grandTotal.toLocaleString()}件 / 前日 ${escapeHtml(td.latestDate)}: ${td.latestTotal.toLocaleString()}戦）</div></div>
+          <span class="badge badge-blue">シェア基準: 前日 (${escapeHtml(td.latestDate)}) 固定</span>
         </div>
         <div class="ctrl-box">
-          <div class="seg" id="segTrCalc">
-            <button type="button" data-v="ema" class="${ui.calcMode === 'ema' ? 'active' : ''}">直近EMA加重</button>
-            <button type="button" data-v="recent3" class="${ui.calcMode === 'recent3' ? 'active' : ''}">直近3日平均</button>
-            <button type="button" data-v="recent7" class="${ui.calcMode === 'recent7' ? 'active' : ''}">直近7日平均</button>
-            <button type="button" data-v="cum" class="${ui.calcMode === 'cum' ? 'active' : ''}">全期間累計</button>
-            <button type="button" data-v="extrap" class="${ui.calcMode === 'extrap' ? 'active' : ''}">明日トレンド予測</button>
-          </div>
-          ${ui.calcMode === 'ema' || ui.calcMode === 'extrap' ? `<label class="ctrl-item">半減期: <strong>${ui.halfLife}日</strong> <input type="range" id="rngHalfLife" min="1" max="10" step="1" value="${ui.halfLife}" style="width:80px;"></label>` : ''}
-          <label class="ctrl-item">上位: <strong>${ui.topN}デッキ</strong> <input type="range" id="rngTrTopN" min="4" max="15" step="1" value="${ui.topN}" style="width:80px;"></label>
-        </div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button type="button" class="btn btn-primary btn-sm" id="btnApplyTrendRebuild">上位${ui.topN}デッキで相性表を再構成（勝率・項目保持）</button>
-          <button type="button" class="btn btn-sm" id="btnApplyTrendUpdate">既存デッキのシェアのみ更新</button>
+          <label class="ctrl-item">前日シェア上位: <strong>${ui.topN}デッキ</strong> <input type="range" id="rngTrTopN" min="4" max="15" step="1" value="${ui.topN}" style="width:90px;"></label>
+          <button type="button" class="btn btn-primary btn-sm" id="btnApplyTrendRebuild">前日上位${ui.topN}デッキで相性表を再構成（勝率・項目保持）</button>
+          <button type="button" class="btn btn-sm" id="btnApplyTrendUpdate">既存デッキのシェアを前日基準で更新</button>
         </div>
       </div>
 
@@ -3146,19 +3118,17 @@
         </div>
       ` : ''}`;
 
-    $('segTrCalc').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; ui.calcMode = b.dataset.v; persistOnly(); renderTrendView(); });
-    if ($('rngHalfLife')) $('rngHalfLife').addEventListener('input', e => { ui.halfLife = Number(e.target.value); persistOnly(); renderTrendView(); });
     $('rngTrTopN').addEventListener('input', e => { ui.topN = Number(e.target.value); persistOnly(); renderTrendView(); });
     $('segTrView').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; ui.viewType = b.dataset.v; persistOnly(); renderTrendView(); });
     $('segTrDaily').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; ui.dailyMode = b.dataset.v; persistOnly(); renderTrendView(); });
 
     $('btnApplyTrendRebuild').addEventListener('click', () => {
-      applySharesToEnv(topDecks.map(nm => ({ name: nm, share: td.calcShareForDeck(nm) })), true);
-      showToast(`上位${ui.topN}デッキで相性表を再構成しました`);
+      applySharesToEnv(topDecks.map(nm => ({ name: nm, share: td.getLatestShare(nm) })), true);
+      showToast(`前日(${td.latestDate})上位${ui.topN}デッキで相性表を再構成しました`);
     });
     $('btnApplyTrendUpdate').addEventListener('click', () => {
-      applySharesToEnv(td.allDecksSorted.map(nm => ({ name: nm, share: td.calcShareForDeck(nm) })), false);
-      showToast('既存デッキのシェアを更新しました');
+      applySharesToEnv(td.latestDecksSorted.map(nm => ({ name: nm, share: td.getLatestShare(nm) })), false);
+      showToast(`既存デッキのシェアを前日(${td.latestDate})基準で更新しました`);
     });
 
     if (ui.viewType === 'line') drawTrendLineCanvas(td, topDecks);
@@ -4365,18 +4335,15 @@
       })).filter(r => r.opponent_name && r.total > 0)
     }));
 
-    // 3. Determine topN decks & shares (capped <= 100.0; remainder is automatic 雑多)
+    // 3. Always determine topN decks & shares from 前日（最新日）のシェア順 (capped <= 100.0; remainder = 雑多)
     const td = analyzeTrendData(appState.trendRows);
     let topList = [];
-    if (td && cfg.shareMode !== 'cum') {
-      const mKey = cfg.shareMode === 'recent3' ? 'recent3' : 'ema';
-      topList = td.allDecksSorted.slice(0, cfg.topN).map(nm => ({ name: nm, share: td.calcShareForDeck(nm, mKey, 3) }));
+    if (td && td.latestTotal > 0) {
+      topList = td.latestDecksSorted.slice(0, cfg.topN).map(nm => ({ name: nm, share: td.getLatestShare(nm) }));
     } else if (Array.isArray(bundle.opponent_stats) && bundle.opponent_stats.length > 0) {
       const sorted = [...bundle.opponent_stats].sort((a, b) => (Number(b.total) || 0) - (Number(a.total) || 0));
       const grand = sorted.reduce((s, r) => s + (Number(r.total) || 0), 0) || 1;
       topList = sorted.slice(0, cfg.topN).map(r => ({ name: r.deck_name, share: ((Number(r.total) || 0) / grand) * 100 }));
-    } else if (td) {
-      topList = td.allDecksSorted.slice(0, cfg.topN).map(nm => ({ name: nm, share: td.calcShareForDeck(nm, 'cum', 3) }));
     }
     const safeTop = capSharesAt100(topList);
 
@@ -4454,6 +4421,8 @@
         mode: mode === 'rank' ? 'ランクマ' : '大会',
         start_date: bundle.start_date || '',
         end_date: bundle.end_date || '',
+        share_date: td?.latestDate || bundle.end_date || '',
+        share_day_games: td?.latestTotal || 0,
         deckCount: appState.tlPool.length,
         delta: mle.delta,
         biasPct: mle.biasPct,
@@ -4462,7 +4431,8 @@
     });
 
     renderAll();
-    showToast(`最新Tierlogを展開しました（バイアス ${mle.biasPct >= 0 ? '+' : ''}${mle.biasPct.toFixed(1)}% / 縮小m=${priorM}戦）`);
+    const sDt = td?.latestDate ? ` / 前日${td.latestDate}` : '';
+    showToast(`最新Tierlogを展開しました（バイアス ${mle.biasPct >= 0 ? '+' : ''}${mle.biasPct.toFixed(1)}% / 縮小m=${priorM}戦${sDt}）`);
   }
 
   async function fetchLatestTierlog() {
@@ -4621,7 +4591,6 @@
     $('lblSyncPriorM').textContent = priorM;
     $('rngSyncMinGames').value = minG;
     $('lblSyncMinGames').textContent = minG;
-    $('selSyncShareMode').value = cfg.shareMode;
     $('chkSyncBias').checked = cfg.biasOn;
     $('selSyncTarget').value = cfg.target;
 
@@ -4630,7 +4599,8 @@
       const dtStr = m.fetched_at ? new Date(m.fetched_at).toLocaleString('ja-JP') : '-';
       $('syncStatusBar').innerHTML = `
         <span class="badge badge-green">更新: ${escapeHtml(dtStr)}</span>
-        <span class="badge badge-blue">期間: ${escapeHtml(m.start_date)}〜${escapeHtml(m.end_date)} (${escapeHtml(m.format)} / ${escapeHtml(m.mode || 'ランクマ')})</span>
+        <span class="badge badge-blue">相性期間: ${escapeHtml(m.start_date)}〜${escapeHtml(m.end_date)} (${escapeHtml(m.format)} / ${escapeHtml(m.mode || 'ランクマ')})</span>
+        ${m.share_date ? `<span class="badge badge-blue">シェア基準(前日): ${escapeHtml(m.share_date)}${m.share_day_games ? ` (${Number(m.share_day_games).toLocaleString()}戦)` : ''}</span>` : ''}
         <span class="badge">取得: ${m.deckCount}デッキ</span>
         <span class="badge badge-amber">バイアス δ=${m.delta.toFixed(3)} (${m.biasPct >= 0 ? '+' : ''}${m.biasPct.toFixed(1)}%) / 縮小m=${m.priorM ?? priorM}戦</span>`;
     }
@@ -4759,7 +4729,6 @@
   $('rngPoolPriorM').addEventListener('input', e => syncPriorM(Number(e.target.value)));
   $('rngSyncMinGames').addEventListener('input', e => syncMinG(Number(e.target.value)));
   $('rngMinGames').addEventListener('input', e => syncMinG(Number(e.target.value)));
-  $('selSyncShareMode').addEventListener('change', e => { appState.syncCfg.shareMode = e.target.value; persistOnly(); });
   $('chkSyncBias').addEventListener('change', e => { appState.syncCfg.biasOn = e.target.checked; persistOnly(); });
   $('selSyncTarget').addEventListener('change', e => { appState.syncCfg.target = e.target.value; persistOnly(); });
 
