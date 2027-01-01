@@ -3518,11 +3518,27 @@
     for (let i = 0; i < n; i++) pPercNew[i] = (1 - alpha) * pPerc[i] + alpha * pCur[i];
     const u = new Float64Array(n);
     calcEqUtil(sys, pPercNew, u);
-    const br = softmaxBR(u, flowBeta);
+
+    // 事前分布付きロジット流入: q_i ∝ (p_i + eps)^gamma * exp(beta * u_i)
+    const gamma = 0.85;
+    const eps = 0.005;
+    const logits = new Float64Array(n);
+    let mx = -Infinity;
+    for (let i = 0; i < n; i++) {
+      const v = gamma * Math.log(Math.max(1e-9, pCur[i]) + eps) + flowBeta * u[i];
+      logits[i] = v;
+      if (v > mx) mx = v;
+    }
+    const q = new Float64Array(n);
+    let z = 0;
+    for (let i = 0; i < n; i++) {
+      q[i] = Math.exp(logits[i] - mx);
+      z += q[i];
+    }
     const next = new Float64Array(n);
     let sum = 0;
     for (let i = 0; i < n; i++) {
-      next[i] = Math.max(1e-9, (1 - kappa) * pCur[i] + kappa * br[i]);
+      next[i] = Math.max(1e-9, (1 - kappa) * pCur[i] + kappa * (q[i] / (z || 1)));
       sum += next[i];
     }
     for (let i = 0; i < n; i++) next[i] /= (sum || 1);
@@ -3663,8 +3679,8 @@
   function autoFitDelayedInflow(sys, hist) {
     if (!hist || hist.length < 6) return null;
     let best = { kappa: 0.22, flowBeta: 45, lagL: 2.5, mae: Infinity, improvePct: 0 };
-    const kappas = [0.06, 0.12, 0.18, 0.25, 0.35];
-    const betas = [15, 25, 35, 50, 65];
+    const kappas = [0.05, 0.10, 0.16, 0.22, 0.30];
+    const betas = [10, 20, 30, 45, 60];
     const lags = [0, 1, 2, 3, 5];
     for (const lagL of lags) {
       for (const kappa of kappas) {
