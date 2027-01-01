@@ -15,27 +15,36 @@ function formatJstDate(date) {
   return new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Tokyo" }).format(date);
 }
 
-async function signInAsGuest() {
-  const res = await fetch(`${SUPABASE_URL}/auth/v1/signup`, {
-    method: "POST",
-    headers: {
-      apikey: ANON_KEY,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({}),
-  });
+async function getAccessToken() {
+  const email = (process.env.TIERLOG_EMAIL || "").trim();
+  const password = (process.env.TIERLOG_PASSWORD || "").trim();
 
-  if (!res.ok) {
-    const text = await res.text();
-    throw new Error(`Guest sign-in failed (${res.status}): ${text}`);
+  if (email && password) {
+    console.log("Auth mode: email/password");
+    const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+      method: "POST",
+      headers: {
+        apikey: ANON_KEY,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ email, password }),
+    });
+
+    if (!res.ok) {
+      const text = await res.text();
+      throw new Error(`Password sign-in failed (${res.status}): ${text}`);
+    }
+
+    const data = await res.json();
+    const token = data.access_token || data.session?.access_token;
+    if (!token) {
+      throw new Error("Password sign-in succeeded but access_token was missing.");
+    }
+    return { accessToken: token, shouldSignOut: true };
   }
 
-  const data = await res.json();
-  const token = data.access_token || data.session?.access_token;
-  if (!token) {
-    throw new Error("Guest sign-in succeeded but access_token was missing.");
-  }
-  return token;
+  console.log("Auth mode: anon key (no login)");
+  return { accessToken: ANON_KEY, shouldSignOut: false };
 }
 
 async function signOut(accessToken) {
@@ -126,8 +135,10 @@ async function main() {
 
   console.log(`Fetching Tierlog (${FORMAT}) ${startDate} ~ ${endDate}, Top ${TOP_N} (by latest day)`);
 
-  const accessToken = await signInAsGuest();
-  await sleep(SLEEP_MS);
+  const { accessToken, shouldSignOut } = await getAccessToken();
+  if (shouldSignOut) {
+    await sleep(SLEEP_MS);
+  }
 
   try {
     // 1. 全体対面分布（1リクエスト）
@@ -194,7 +205,9 @@ async function main() {
       `Saved tierlog_latest.json (${topDecks.length} decks, ${trend.length} trend rows, share_date=${bundle.share_date})`
     );
   } finally {
-    await signOut(accessToken);
+    if (shouldSignOut) {
+      await signOut(accessToken);
+    }
   }
 }
 
