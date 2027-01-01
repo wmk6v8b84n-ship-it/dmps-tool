@@ -797,6 +797,32 @@
         </div>
         <div id="tlTrendStatus" class="muted">まだ取り込まれていません。</div>
       </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">☁️ GitHub 自動アップロード設定（Chrome中継用）</h3>
+            <div class="card-sub">Tierlogのブックマークレットからデータを受け取った際、自動でGitHubの <code>tierlog_latest.json</code> を上書きします。トークンはこの端末のブラウザ専用領域に保存され、JSON保存ファイルには含まれません。</div>
+          </div>
+          <span id="ghRelayBadge" class="badge">トークン未設定</span>
+        </div>
+        <div class="ctrl-box">
+          <label class="ctrl-item" style="flex:1; min-width:220px;">
+            GitHubトークン:
+            <input type="password" id="inpGhToken" class="form-control" style="flex:1; padding:4px 8px; font-size:12px;" placeholder="github_pat_...">
+          </label>
+          <button type="button" class="btn btn-primary btn-sm" id="btnSaveGhRelay">保存</button>
+          <button type="button" class="btn btn-danger btn-sm" id="btnClearGhRelay">削除</button>
+        </div>
+        <div class="ctrl-box" style="margin-bottom:6px;">
+          <label class="ctrl-item">Owner: <input type="text" id="inpGhOwner" class="input" style="width:150px;" value="wmk6v8b84n-ship-it"></label>
+          <label class="ctrl-item">Repo: <input type="text" id="inpGhRepo" class="input" style="width:110px;" value="dmps-tool"></label>
+          <label class="ctrl-item">Branch: <input type="text" id="inpGhBranch" class="input" style="width:75px;" value="main"></label>
+          <button type="button" class="btn btn-sm" id="btnRetryGhUpload" style="display:none;">☁️ 直近受信データをGitHubへ再送信</button>
+        </div>
+        <div id="ghRelayStatus" class="muted" style="font-size:11.5px;">トークンを保存しておくと、ブックマークレット実行時に自動反映＋GitHub更新まで完了します。</div>
+      </div>
+      
     </section>
 
     <!-- VIEW 7: 設定（上段：カスタム項目管理 ／ 下段：デッキ一覧） -->
@@ -4843,6 +4869,177 @@
   $('btnClearTlPool').addEventListener('click', () => { appState.tlPool = []; persistOnly('ログプールをクリアしました'); renderTierlogView(); });
   $('btnClearTrend').addEventListener('click', () => { appState.trendRows = []; persistOnly('日次推移データをクリアしました'); renderTierlogView(); });
 
+/* =====================================================================
+     13. Chrome中継（postMessage受信）＆ GitHub自動アップロード
+     ===================================================================== */
+  const GH_RELAY_KEY = 'dmps_gh_relay_cfg_v1';
+  let lastRelayBundle = null;
+  let relayOverlayEl = null;
+
+  function loadGhRelayCfg() {
+    try {
+      const raw = localStorage.getItem(GH_RELAY_KEY);
+      const parsed = raw ? JSON.parse(raw) : {};
+      return {
+        token: typeof parsed.token === 'string' ? parsed.token.trim() : '',
+        owner: (typeof parsed.owner === 'string' && parsed.owner.trim()) ? parsed.owner.trim() : 'wmk6v8b84n-ship-it',
+        repo: (typeof parsed.repo === 'string' && parsed.repo.trim()) ? parsed.repo.trim() : 'dmps-tool',
+        branch: (typeof parsed.branch === 'string' && parsed.branch.trim()) ? parsed.branch.trim() : 'main'
+      };
+    } catch {
+      return { token: '', owner: 'wmk6v8b84n-ship-it', repo: 'dmps-tool', branch: 'main' };
+    }
+  }
+
+  function saveGhRelayCfg(cfg) {
+    localStorage.setItem(GH_RELAY_KEY, JSON.stringify({
+      token: (cfg.token || '').trim(),
+      owner: (cfg.owner || 'wmk6v8b84n-ship-it').trim(),
+      repo: (cfg.repo || 'dmps-tool').trim(),
+      branch: (cfg.branch || 'main').trim()
+    }));
+  }
+
+  function showRelayBox(msg, bg = '#0f172a') {
+    if (!relayOverlayEl) {
+      relayOverlayEl = document.createElement('div');
+      relayOverlayEl.style.cssText = 'position:fixed;right:16px;bottom:16px;z-index:2147483647;color:#fff;padding:12px 16px;border-radius:10px;font:600 13px/1.5 sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.3);max-width:380px;cursor:pointer;';
+      relayOverlayEl.title = 'クリックで閉じる';
+      relayOverlayEl.addEventListener('click', () => { relayOverlayEl.remove(); relayOverlayEl = null; });
+      document.body.appendChild(relayOverlayEl);
+    }
+    relayOverlayEl.style.background = bg;
+    relayOverlayEl.textContent = msg;
+  }
+
+  function syncGhRelayUI() {
+    const cfg = loadGhRelayCfg();
+    if ($('inpGhToken')) $('inpGhToken').value = cfg.token;
+    if ($('inpGhOwner')) $('inpGhOwner').value = cfg.owner;
+    if ($('inpGhRepo')) $('inpGhRepo').value = cfg.repo;
+    if ($('inpGhBranch')) $('inpGhBranch').value = cfg.branch;
+    if ($('ghRelayBadge')) {
+      $('ghRelayBadge').textContent = cfg.token ? 'トークン設定済' : 'トークン未設定';
+      $('ghRelayBadge').className = `badge ${cfg.token ? 'badge-green' : 'badge-amber'}`;
+    }
+    if ($('btnRetryGhUpload')) {
+      $('btnRetryGhUpload').style.display = lastRelayBundle ? 'inline-flex' : 'none';
+    }
+  }
+
+  async function uploadBundleToGithub(bundle) {
+    const cfg = loadGhRelayCfg();
+    if (!cfg.token) {
+      return { ok: false, skipped: true, message: 'GitHubトークン未設定のためローカル反映のみ実行しました' };
+    }
+    if (/[^\x20-\x7E]/.test(cfg.token)) {
+      return { ok: false, skipped: false, message: 'GitHubトークンに半角英数字以外の文字が含まれています' };
+    }
+    const apiUrl = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/tierlog_latest.json`;
+    const headers = {
+      Authorization: `Bearer ${cfg.token}`,
+      Accept: 'application/vnd.github+json',
+      'Content-Type': 'application/json'
+    };
+    let sha;
+    const gRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(cfg.branch)}`, { headers });
+    if (gRes.ok) {
+      sha = (await gRes.json()).sha;
+    } else if (gRes.status !== 404) {
+      throw new Error(`GitHub読込(${gRes.status}): ${await gRes.text()}`);
+    }
+    const jsonStr = JSON.stringify(bundle, null, 2);
+    const bytes = new TextEncoder().encode(jsonStr);
+    let bin = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) {
+      bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    }
+    const payload = {
+      message: `chore: update tierlog_latest.json (${bundle.share_date || bundle.end_date || ''})`,
+      content: btoa(bin),
+      branch: cfg.branch
+    };
+    if (sha) payload.sha = sha;
+    const pRes = await fetch(apiUrl, { method: 'PUT', headers, body: JSON.stringify(payload) });
+    if (!pRes.ok) {
+      throw new Error(`GitHub保存(${pRes.status}): ${await pRes.text()}`);
+    }
+    return { ok: true, skipped: false, message: `GitHubを更新しました (基準日: ${bundle.share_date || bundle.end_date || ''})` };
+  }
+
+  if ($('btnSaveGhRelay')) {
+    $('btnSaveGhRelay').addEventListener('click', () => {
+      saveGhRelayCfg({
+        token: $('inpGhToken').value,
+        owner: $('inpGhOwner').value,
+        repo: $('inpGhRepo').value,
+        branch: $('inpGhBranch').value
+      });
+      syncGhRelayUI();
+      showToast('GitHubアップロード設定を保存しました');
+    });
+  }
+  if ($('btnClearGhRelay')) {
+    $('btnClearGhRelay').addEventListener('click', () => {
+      const cfg = loadGhRelayCfg();
+      cfg.token = '';
+      saveGhRelayCfg(cfg);
+      syncGhRelayUI();
+      showToast('GitHubトークンを削除しました');
+    });
+  }
+  if ($('btnRetryGhUpload')) {
+    $('btnRetryGhUpload').addEventListener('click', async () => {
+      if (!lastRelayBundle) return;
+      showRelayBox('☁️ GitHubへアップロード中...');
+      try {
+        const res = await uploadBundleToGithub(lastRelayBundle);
+        showRelayBox(res.ok ? `✅ ${res.message}` : `⚠️ ${res.message}`, res.ok ? '#059669' : '#d97706');
+        if ($('ghRelayStatus')) $('ghRelayStatus').textContent = res.message;
+        showToast(res.message, !res.ok);
+      } catch (err) {
+        showRelayBox(`❌ GitHub送信失敗: ${err.message}`, '#dc2626');
+        if ($('ghRelayStatus')) $('ghRelayStatus').textContent = `送信失敗: ${err.message}`;
+        showToast('GitHub送信に失敗しました', true);
+      }
+    });
+  }
+
+  window.addEventListener('message', async (ev) => {
+    const d = ev.data;
+    if (!d || typeof d !== 'object') return;
+    if (d.type === 'dmps_relay_progress') {
+      showRelayBox(String(d.message || 'Tierlog集計中...'), d.bg || '#0f172a');
+      return;
+    }
+    if (d.type === 'dmps_tierlog_bundle' && d.bundle && d.bundle.schema_version === 'tierlog_bundle_v1') {
+      try { ev.source?.postMessage({ type: 'dmps_relay_ack', reqId: d.reqId }, '*'); } catch {}
+      lastRelayBundle = d.bundle;
+      applyBundleV1(d.bundle);
+      syncGhRelayUI();
+      showRelayBox('☁️ データ反映完了！GitHubへアップロード中...');
+      try {
+        const res = await uploadBundleToGithub(d.bundle);
+        const bg = res.ok ? '#059669' : (res.skipped ? '#2563eb' : '#d97706');
+        const text = res.ok ? `✅ 完了！反映＆${res.message}` : `ℹ️ ${res.message}`;
+        showRelayBox(text, bg);
+        if ($('ghRelayStatus')) $('ghRelayStatus').textContent = `${nowIso()} ${res.message}`;
+        try { ev.source?.postMessage({ type: 'dmps_relay_result', ok: res.ok, skipped: res.skipped, message: res.message }, '*'); } catch {}
+      } catch (err) {
+        const msg = `GitHub送信失敗: ${err.message}`;
+        showRelayBox(`⚠️ ローカル反映は完了しましたが${msg}`, '#d97706');
+        if ($('ghRelayStatus')) $('ghRelayStatus').textContent = msg;
+        try { ev.source?.postMessage({ type: 'dmps_relay_result', ok: false, skipped: false, message: msg }, '*'); } catch {}
+      }
+    }
+  });
+
+  if (new URLSearchParams(location.search).get('relay') === '1') {
+    showRelayBox('🔄 Tierlogからのデータ転送を待機中...');
+    try { window.opener?.postMessage({ type: 'dmps_relay_ready' }, '*'); } catch {}
+  }
+  syncGhRelayUI();
+  
   // 初回描画
   try {
     renderAll();
