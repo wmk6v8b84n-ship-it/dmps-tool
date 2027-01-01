@@ -38,6 +38,8 @@ jobs:
           TIERLOG_FORMAT: ${{ github.event.inputs.format || 'ND' }}
           TIERLOG_DAYS: ${{ github.event.inputs.days || '14' }}
           TIERLOG_TOP_N: ${{ github.event.inputs.top_n || '15' }}
+          TIERLOG_EMAIL: ${{ secrets.TIERLOG_EMAIL }}
+          TIERLOG_PASSWORD: ${{ secrets.TIERLOG_PASSWORD }}
         run: node scripts/fetch_tierlog.mjs
 
       - name: Commit updated JSON
